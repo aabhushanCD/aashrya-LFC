@@ -4,7 +4,7 @@ from rest_framework.decorators import action
 from django.contrib.auth import authenticate
 
 from .models import *
-from .serializers import *
+from .serializer import *
 
 class AuthViewSet(viewsets.ViewSet):
     permission_classes = [permissions.AllowAny]
