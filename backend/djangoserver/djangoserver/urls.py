@@ -6,8 +6,7 @@ from rest_framework.response import Response
 @api_view(['GET'])
 def aabhu(request):
     details = {
-        "name": "Aabhushan",
-        "phone": "9825376245"
+       "name":"Aabhush"
     }
     return Response(details)
 

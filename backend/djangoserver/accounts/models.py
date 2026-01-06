@@ -37,16 +37,7 @@ class UserManager(BaseUserManager):
         return self.create_user(phone, password, email, name, **extra_fields)
 
 
-class Role(models.Model):
-    """User roles (Caretaker, Careseeker, Admin, etc.)"""
-    role_id = models.CharField(max_length=50, primary_key=True)
-    role_name = models.CharField(max_length=100, unique=True)
-    
-    class Meta:
-        db_table = 'roles'
-    
-    def __str__(self):
-        return self.role_name
+
 
 
 class User(AbstractBaseUser, PermissionsMixin):
@@ -58,15 +49,16 @@ class User(AbstractBaseUser, PermissionsMixin):
         ('suspended', 'Suspended'),
         ('pending', 'Pending Verification'),
     )
+    ROLE_CHOICES = (('caretaker','Caretaker'),('careseeker','Careseeker'),('admin','Admin'))
     
-    user_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    user_id = models.CharField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
     email = models.EmailField(max_length=254, unique=True)
     phone = models.CharField(max_length=20, unique=True)
-    password_hash = models.CharField(max_length=255)  # Handled by AbstractBaseUser
+    
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     is_verified = models.BooleanField(default=False)
-    role = models.ForeignKey(Role, on_delete=models.PROTECT)
+    role = models.CharField(choices=ROLE_CHOICES, default="careseeker")
     created_at = models.DateTimeField(auto_now_add=True)
     
     # Django admin/auth related fields
@@ -107,7 +99,7 @@ class Document(models.Model):
         ('rejected', 'Rejected'),
     )
     
-    document_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    document_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='documents')
     document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
     file_path = models.FileField(upload_to='documents/%Y/%m/%d/')
@@ -133,7 +125,7 @@ class CaretakerProfile(models.Model):
         ('rejected', 'Rejected'),
     )
     
-    caretaker_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    caretaker_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='caretaker_profile')
     experience_years = models.IntegerField(validators=[MinValueValidator(0)], default=0)
     certifications = models.TextField(blank=True, null=True, help_text="Comma-separated list of certifications")
@@ -158,7 +150,7 @@ class CaretakerProfile(models.Model):
 
 class ServiceCategory(models.Model):
     """Service categories (Elder Care, Child Care, etc.)"""
-    category_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    category_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     category_name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True, null=True)
     
@@ -180,7 +172,7 @@ class Service(models.Model):
         ('monthly', 'Monthly'),
     )
     
-    service_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    service_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE, related_name='services')
     category = models.ForeignKey(ServiceCategory, on_delete=models.PROTECT)
     service_name = models.CharField(max_length=255)
@@ -213,7 +205,7 @@ class Availability(models.Model):
         ('sunday', 'Sunday'),
     )
     
-    availability_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    availability_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE, related_name='availabilities')
     day_of_week = models.CharField(max_length=20, choices=DAYS_OF_WEEK)
     start_time = models.TimeField()
@@ -232,7 +224,7 @@ class Availability(models.Model):
 
 class Location(models.Model):
     """User location/service area"""
-    location_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    location_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='locations')
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
@@ -267,7 +259,7 @@ class CareRequest(models.Model):
         ('cancelled', 'Cancelled'),
     )
     
-    request_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    request_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     vendor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='care_requests')
     care_type = models.CharField(max_length=50, choices=CARE_TYPES)
     description = models.TextField()
@@ -295,7 +287,7 @@ class Agreement(models.Model):
         ('terminated', 'Terminated'),
     )
     
-    agreement_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    agreement_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     request = models.OneToOneField(CareRequest, on_delete=models.CASCADE, related_name='agreement')
     caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE, related_name='agreements')
     agreed_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
@@ -322,7 +314,7 @@ class EscrowTransaction(models.Model):
         ('disputed', 'Disputed'),
     )
     
-    escrow_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    escrow_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     agreement = models.OneToOneField(Agreement, on_delete=models.CASCADE, related_name='escrow')
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     platform_fee = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
@@ -346,7 +338,7 @@ class Payment(models.Model):
         ('wallet', 'Wallet'),
     )
     
-    payment_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    payment_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     escrow = models.ForeignKey(EscrowTransaction, on_delete=models.CASCADE, related_name='payments')
     payment_method = models.CharField(max_length=50, choices=PAYMENT_METHODS)
     paid_at = models.DateTimeField(auto_now_add=True)
@@ -364,7 +356,7 @@ class Payment(models.Model):
 
 class Review(models.Model):
     """User reviews and ratings"""
-    review_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    review_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     from_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_given')
     to_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_received')
     rating = models.DecimalField(
@@ -386,7 +378,7 @@ class Review(models.Model):
 
 class Message(models.Model):
     """Messages between users"""
-    message_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    message_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
     content = models.TextField()
@@ -404,7 +396,7 @@ class Message(models.Model):
 
 class Notification(models.Model):
     """User notifications"""
-    notification_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    notification_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     message = models.TextField()
     is_read = models.BooleanField(default=False)
@@ -430,7 +422,7 @@ class Dispute(models.Model):
         ('closed', 'Closed'),
     )
     
-    dispute_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    dispute_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     agreement = models.ForeignKey(Agreement, on_delete=models.CASCADE, related_name='disputes')
     issue_description = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
@@ -456,7 +448,7 @@ class AdminActionLog(models.Model):
         ('other', 'Other'),
     )
     
-    log_id = models.CharField(max_length=50, primary_key=True, default=uuid.uuid4, editable=False)
+    log_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     admin = models.ForeignKey(User, on_delete=models.CASCADE, related_name='admin_actions')
     action_type = models.CharField(max_length=50, choices=ACTION_TYPES)
     action_date = models.DateTimeField(auto_now_add=True)
@@ -468,3 +460,48 @@ class AdminActionLog(models.Model):
     
     def __str__(self):
         return f"{self.admin.name} - {self.action_type}"
+
+# ---------------------------------------------------------------
+
+# from django.contrib.auth.models import AbstractUser
+# from django.db import models
+
+# class User(AbstractUser):
+#     ROLE_CHOICES = (
+#         ('caretaker', 'Caretaker'),
+#         ('careseeker', 'Care Seeker'),
+#     )
+#     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+
+# class CaretakerProfile(models.Model):
+#     user = models.OneToOneField(User, on_delete=models.CASCADE)
+#     bio = models.TextField()
+#     experience_years = models.IntegerField()
+#     hourly_rate = models.DecimalField(max_digits=6, decimal_places=2)
+
+# class CareSeekerProfile(models.Model):
+#     user = models.OneToOneField(User, on_delete=models.CASCADE)
+#     address = models.CharField(max_length=255)
+#     medical_notes = models.TextField(blank=True)
+
+# class Service(models.Model):
+#     name = models.CharField(max_length=100)
+#     description = models.TextField()
+
+
+# class Booking(models.Model):
+#     caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE)
+#     careseeker = models.ForeignKey(CareSeekerProfile, on_delete=models.CASCADE)
+#     service = models.ForeignKey(Service, on_delete=models.SET_NULL, null=True)
+#     date = models.DateField()
+#     hours = models.IntegerField()
+#     status = models.CharField(
+#         max_length=20,
+#         choices=[('pending','Pending'),('accepted','Accepted'),('completed','Completed')],
+#         default='pending'
+#     )
+
+# class Review(models.Model):
+#     booking = models.OneToOneField(Booking, on_delete=models.CASCADE)
+#     rating = models.IntegerField()
+#     comment = models.TextField()
