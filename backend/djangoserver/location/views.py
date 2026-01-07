@@ -97,7 +97,7 @@ class NearbyCaretakersView(APIView):
             results.append({
                 "caretaker_id": caretaker.caretaker_id,
                 "name": caretaker.user.name,
-                "address": caretaker_location.address if hasattr(caretaker_location, "address") else "",
+                "address": caretaker_location.city,
                 "distance_km": round(distance, 2),
             })
 
