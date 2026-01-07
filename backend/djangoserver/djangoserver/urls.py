@@ -1,16 +1,9 @@
 from django.contrib import admin
-from django.urls import path
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
+from django.urls import path,include
 
-@api_view(['GET'])
-def aabhu(request):
-    details = {
-       "name":"Aabhush"
-    }
-    return Response(details)
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/aabhu/', aabhu),
+    path('api/auth/', include('accounts.urls')),
 ]

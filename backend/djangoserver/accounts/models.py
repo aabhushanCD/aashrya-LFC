@@ -38,8 +38,6 @@ class UserManager(BaseUserManager):
 
 
 
-
-
 class User(AbstractBaseUser, PermissionsMixin):
     """Main user model with phone-based authentication"""
     
@@ -51,7 +49,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     ROLE_CHOICES = (('caretaker','Caretaker'),('careseeker','Careseeker'),('admin','Admin'))
     
-    user_id = models.CharField(primary_key=True, default=uuid.uuid4, editable=False)
+    id = models.BigAutoField(primary_key=True)
     name = models.CharField(max_length=255)
     email = models.EmailField(max_length=254, unique=True)
     phone = models.CharField(max_length=20, unique=True)
