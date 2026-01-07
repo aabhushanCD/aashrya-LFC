@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+from datetime import timedelta
 from dotenv import load_dotenv
 import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,16 +27,26 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "corsheaders",  # for CORS
-    'caretakers',
-    'disputes',
-    'documents',
-    'notifications',
-    'payments',
-    'reviews',
-    'services',
-    
   
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_COOKIE': 'access_token',  # name of access token cookie
+    'AUTH_COOKIE_REFRESH': 'refresh_token',  # optional refresh cookie
+    'AUTH_COOKIE_SECURE': False,  # True for HTTPS
+    'AUTH_COOKIE_HTTP_ONLY': True,
+    'AUTH_COOKIE_PATH': '/',
+}
 
 MIDDLEWARE = [
  "corsheaders.middleware.CorsMiddleware",  # must be at the top
