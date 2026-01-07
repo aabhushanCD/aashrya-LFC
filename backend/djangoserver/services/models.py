@@ -1,5 +1,7 @@
 from django.db import models
+from django.core.validators import MinValueValidator
 import uuid
+from caretakers.models import CaretakerProfile
 # Create your models here.
 class ServiceCategory(models.Model):
     """Service categories (Elder Care, Child Care, etc.)"""
