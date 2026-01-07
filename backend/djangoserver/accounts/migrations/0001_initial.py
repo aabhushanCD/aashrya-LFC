@@ -41,6 +41,7 @@ class Migration(migrations.Migration):
                 ('status', models.CharField(choices=[('active', 'Active'), ('inactive', 'Inactive'), ('suspended', 'Suspended'), ('pending', 'Pending Verification')], default='pending', max_length=20)),
                 ('is_verified', models.BooleanField(default=False)),
                 ('role', models.CharField(choices=[('caretaker', 'Caretaker'), ('careseeker', 'Careseeker'), ('admin', 'Admin')], default='careseeker')),
+                ('role', models.CharField(choices=[('caretaker', 'Caretaker'), ('careseeker', 'Careseeker'), ('admin', 'Admin')], default='careseeker')),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('is_staff', models.BooleanField(default=False)),
                 ('is_active', models.BooleanField(default=True)),
@@ -260,6 +261,14 @@ class Migration(migrations.Migration):
         migrations.AddIndex(
             model_name='user',
             index=models.Index(fields=['phone'], name='users_phone_af6883_idx'),
+        ),
+        migrations.AlterUniqueTogether(
+            name='availability',
+            unique_together={('caretaker', 'day_of_week', 'start_time')},
+        ),
+        migrations.AlterUniqueTogether(
+            name='review',
+            unique_together={('from_user', 'to_user')},
         ),
         migrations.AlterUniqueTogether(
             name='availability',
