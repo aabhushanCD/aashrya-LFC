@@ -20,6 +20,7 @@ ALLOWED_HOSTS = [
 
 
 INSTALLED_APPS = [
+    'accounts',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -27,7 +28,15 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "corsheaders",  # for CORS
-  
+    "caretakers",
+    "disputes",
+    "documents",
+   
+    "notifications",
+    "payments",
+    "reviews",
+    "services",
+    
 ]
 
 REST_FRAMEWORK = {
@@ -55,7 +64,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'locations.middleware.UserLocationMiddleware', #prapti added
+    # 'locations.middleware.UserLocationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
