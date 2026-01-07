@@ -1,5 +1,5 @@
 from django.db import models
-
+import uuid
 # Create your models here.
 class ServiceCategory(models.Model):
     """Service categories (Elder Care, Child Care, etc.)"""
