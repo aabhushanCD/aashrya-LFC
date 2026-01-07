@@ -19,7 +19,7 @@ ALLOWED_HOSTS = [
 
 
 INSTALLED_APPS = [
-      'accounts',
+    'accounts',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -27,6 +27,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "corsheaders",  # for CORS
+    'caretakers',
+    'disputes',
+    'documents',
+    'notifications',
+    'payments',
+    'reviews',
+    'services',
+    
   
 ]
 
@@ -73,14 +81,6 @@ DATABASES = {
 
 
 
-
-DATABASES = {
-        'default': dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True
-        )
-    }
 
 
 
