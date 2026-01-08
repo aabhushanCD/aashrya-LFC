@@ -1,4 +1,7 @@
 from django.db import models
+import uuid
+
+from accounts.models import Agreement
 
 # Create your models here.
 class Dispute(models.Model):
