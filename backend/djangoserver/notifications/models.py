@@ -1,5 +1,6 @@
 from django.db import models
-
+import uuid
+from accounts.models import User
 # Create your models here.
 class Notification(models.Model):
     """User notifications"""
