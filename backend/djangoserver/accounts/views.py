@@ -11,8 +11,7 @@ User = get_user_model()
 # Helper function to create tokens and set cookies
 def set_jwt_cookies(response, user):
     refresh = RefreshToken.for_user(user)
-
-    response.set_cookie(    
+    response.set_cookie(
         key=settings.SIMPLE_JWT['AUTH_COOKIE'],
         value=str(refresh.access_token),
         httponly=True,
@@ -98,5 +97,3 @@ class AuthMeView(APIView):
             "email": user.email,
             "name": user.name
         }, status=status.HTTP_200_OK)
-
-
