@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "payments",
     "reviews",
     "services",
+    'rest_framework',
     
 ]
 
