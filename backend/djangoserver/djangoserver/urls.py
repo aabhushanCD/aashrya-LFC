@@ -5,6 +5,6 @@ from rest_framework.response import Response
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include('vacancy.urls')),
+    path('api/vacancy/', include('vacancy.urls')),
     path('api/auth/', include('accounts.urls')),
 ]
