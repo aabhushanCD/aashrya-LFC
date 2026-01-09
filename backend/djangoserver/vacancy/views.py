@@ -12,11 +12,6 @@ class VacancyListCreateAPIView(generics.ListCreateAPIView):
         serializer.save(posted_by=self.request.user)  # automatically set user
 
 class VacancyRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Vacancy.objects.all()
-    serializer_class = VacancySerializer
-    permission_classes = [VacancyGroupPermission]
-
-class VacancyRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = VacancySerializer
     permission_classes = [VacancyGroupPermission]
 
