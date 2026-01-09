@@ -1,4 +1,4 @@
-from  rest_framework import BasePermission, SAFE_METHODS
+from  rest_framework.permissions import BasePermission, SAFE_METHODS
 
 class VacancyGroupPermission(BasePermission):
     
@@ -13,10 +13,10 @@ class VacancyGroupPermission(BasePermission):
     def has_object_permission(self,request,view,obj):
         if request.method in SAFE_METHODS:
             return True
-        if request.method.user.groups.filter(name='Admin').exists():
+        if request.user.groups.filter(name='Admin').exists():
             return True
         
-        if request.method.user.groups.filter(name= 'Recruiter').exists():
+        if request.user.groups.filter(name= 'Recruiter').exists():
             return obj.posted_by == request.user
         
         return False
