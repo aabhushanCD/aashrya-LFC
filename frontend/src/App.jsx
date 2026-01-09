@@ -1,33 +1,44 @@
-import { useState } from "react";
-import "./App.css";
-import axios from "axios";
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import SignIn from "./pages/auth/SignIn";
+import SignUp from "./pages/auth/SignUp";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import Dashboard from "./pages/dashboard/Dashboard";
+import { useAuth } from "./context/AuthContext";
 
-function App() {
-  const [user, setUser] = useState(null);
+const App = () => {
+  const { isAuthenticated, loading } = useAuth();
 
-  const handlefetch = async () => {
-    try {
-      const res = await axios.get("http://localhost:8000/api/aabhu");
-      console.log(res.data);
-      setUser(res.data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p>Loading...</p>
+      </div>
+    );
+  }
   return (
-    <>
-      <button onClick={handlefetch}>Fetch</button>
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Navigate to="/sign-in" replace />
+            )
+          }
+        />
+        <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/sign-up" element={<SignUp />} />
 
-      {user && (
-        <div>
-          <h3>User Details</h3>
-          <p>Name: {user.name}</p>
-          <p>Phone: {user.phone}</p>
-        </div>
-      )}
-    </>
+        {/*Protected Routes*/}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
-}
+};
 
 export default App;
