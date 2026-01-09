@@ -1,22 +1,26 @@
-from  rest_framework import BasePermission, SAFE_METHODS
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 class VacancyGroupPermission(BasePermission):
-    
-    def has_permission(self,request,view):
+
+    def has_permission(self, request, view):
         if not request.user.is_authenticated:
             return False
-        
+
         if request.method == 'POST':
-            return request.user.groups.filter(name__in=['Recruiter','Admin']).exists()
-        
+            return request.user.role in ['careseeker', 'admin']
+
         return True
-    def has_object_permission(self,request,view,obj):
+
+    def has_object_permission(self, request, view, obj):
         if request.method in SAFE_METHODS:
             return True
-        if request.method.user.groups.filter(name='Admin').exists():
+
+        # Admin can do anything
+        if request.user.role == 'admin':
             return True
-        
-        if request.method.user.groups.filter(name= 'Recruiter').exists():
+
+        # Careseeker can edit/delete only own vacancy
+        if request.user.role == 'careseeker':
             return obj.posted_by == request.user
-        
+
         return False
