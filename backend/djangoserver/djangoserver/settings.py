@@ -31,7 +31,7 @@ INSTALLED_APPS = [
     "caretakers",
     "disputes",
     "documents",
-   
+    "vacancy",
     "notifications",
     "payments",
     "reviews",
