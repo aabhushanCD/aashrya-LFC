@@ -5,8 +5,8 @@ import authService from "../../services/authService";
 import { Heart, Phone, Lock, ArrowRight } from "lucide-react";
 
 const SignIn = () => {
-  const [phone, setPhone] = useState("1234567891");
-  const [password, setPassword] = useState("test@123");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
