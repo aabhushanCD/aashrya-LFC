@@ -1,18 +1,19 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import authService from "../../services/authService";
 import { Heart, Phone, Lock, ArrowRight, Mail, User } from "lucide-react";
+import { toast } from "react-toastify";
+import { useAuth } from "../../store/AuthContex";
 
 const SignUp = () => {
-  const [phone, setPhone] = useState("1234567891");
-  const [name, setName] = useState("John Doe");
-  const [email, setEmail] = useState("example@gmail.com");
-  const [password, setPassword] = useState("test@123");
-  const [confirmPassword, setConfirmPassword] = useState("test@123");
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  // const [confirmPassword, setConfirmPassword] = useState("test@123");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
-
+  const { signup } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -23,23 +24,12 @@ const SignUp = () => {
       return;
     }
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
     setError("");
     setLoading(true);
 
     try {
-      const { token, user } = await authService.signup(
-        phone,
-        name,
-        email,
-        password
-      );
-      login(user, token);
-      toast.success("Signed up successfully! Please Login.");
+      const data = await signup({ phone, name, email, password });
+      toast.success("Signed up successfully! Please Login.", data);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Failed to sign up. Please try again.");
@@ -112,7 +102,7 @@ const SignUp = () => {
                 <input
                   type="name"
                   value={name}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setName(e.target.value)}
                   onFocus={() => setFocusedField("name")}
                   onBlur={() => setFocusedField(null)}
                   className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
@@ -138,7 +128,7 @@ const SignUp = () => {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setEmail(e.target.value)}
                   onFocus={() => setFocusedField("email")}
                   onBlur={() => setFocusedField(null)}
                   className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"

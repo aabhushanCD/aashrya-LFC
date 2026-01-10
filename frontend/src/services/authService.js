@@ -3,23 +3,25 @@ import { API_PATHS } from "../utils/apiPaths";
 
 const signin = async (phone, password) => {
   try {
-    const response = await axiosInstance.post(API_PATHS.AUTH.SIGNIN, {
+    const response = await axiosInstance.post(
+      API_PATHS.AUTH.SIGNIN,
       phone,
-      password,
-    });
+      password
+    );
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: "An unknown error occured" };
   }
 };
 
-const signup = async (phone, name, email, password) => {
+const signup = async (phone, name, email, password, role) => {
   try {
     const response = await axiosInstance.post(API_PATHS.AUTH.SIGNUP, {
       phone,
       name,
       email,
       password,
+      role,
     });
     return response.data;
   } catch (error) {
