@@ -1,17 +1,19 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router";
 import Layout from "../../layouts/Layout";
+import { useAuth } from "../../store/AuthContex";
 
 const ProtectedRoute = () => {
-  const isAuthenticated = false;
+  const { currentUser } = useAuth();
   const loading = false;
 
   if (loading) {
     return <div>Loading...</div>;
   }
 
-  return isAuthenticated ? (
+  return currentUser ? (
     <Layout>
+      
       <Outlet />
     </Layout>
   ) : (

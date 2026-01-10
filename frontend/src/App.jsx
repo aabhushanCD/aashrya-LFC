@@ -4,10 +4,10 @@ import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Dashboard from "./pages/dashboard/Dashboard";
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./store/AuthContex";
 
 const App = () => {
-  const { isAuthenticated, loading } = useAuth();
+  const { currentUser, loading } = useAuth();
 
   if (loading) {
     return (
@@ -22,7 +22,7 @@ const App = () => {
         <Route
           path="/"
           element={
-            isAuthenticated ? (
+            currentUser ? (
               <Navigate to="/dashboard" replace />
             ) : (
               <Navigate to="/sign-in" replace />
