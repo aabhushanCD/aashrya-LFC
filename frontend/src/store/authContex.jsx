@@ -11,7 +11,6 @@ export const AuthContextProvider = ({ children }) => {
 
   const login = async (phone, password) => {
     const res = await authService.signin(phone, password);
-
     setCurrentUser(res.user);
     localStorage.setItem("currentUser", JSON.stringify(res.user));
     return res.data;
