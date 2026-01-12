@@ -1,7 +1,10 @@
 // import React, { createContext, useContext, useEffect, useState } from "react";
 
+import { createContext } from "react";
+
 // const AuthContext = createContext();
 
+export const AuthContext = createContext(null);
 // export const useAuth = () => {
 //   const context = useContext(AuthContext);
 //   if (!context) {

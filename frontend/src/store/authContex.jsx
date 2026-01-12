@@ -1,7 +1,7 @@
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import authService from "../services/authService";
 
-export const AuthContext = createContext(null);
+// const AuthContext = createContext(null);
 
 export const AuthContextProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(() => {
@@ -11,7 +11,6 @@ export const AuthContextProvider = ({ children }) => {
 
   const login = async (phone, password) => {
     const res = await authService.signin(phone, password);
-
     setCurrentUser(res.user);
     localStorage.setItem("currentUser", JSON.stringify(res.user));
     return res.data;
@@ -25,7 +24,8 @@ export const AuthContextProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    // Optional: call backend logout endpoint
+    const data = await authService.logout();
+    console.log(data);
     setCurrentUser(null);
     localStorage.removeItem("currentUser");
   };
@@ -40,6 +40,7 @@ export const AuthContextProvider = ({ children }) => {
     } catch (err) {
       setCurrentUser(null);
       localStorage.removeItem("currentUser");
+      console.error(err);
       return null;
     }
   };
@@ -51,4 +52,4 @@ export const AuthContextProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+// export const useAuth = () => useContext(AuthContext);

@@ -29,9 +29,19 @@ const signup = async (phone, name, email, password, role) => {
   }
 };
 
+const logout = async () => {
+  try {
+    const response = await axiosInstance.post(API_PATHS.AUTH.LOGOUT);
+    console.log(response);
+  } catch (error) {
+    console.error(error);
+  }
+};
+
 const authService = {
   signin,
   signup,
+  logout,
 };
 
 export default authService;
