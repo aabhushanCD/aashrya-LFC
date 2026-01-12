@@ -1,15 +1,30 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Heart, Phone, Lock, ArrowRight, Mail, User } from "lucide-react";
-import { toast } from "react-toastify";
-import { useAuth } from "../../store/AuthContex";
+import authService from "../../services/authService";
+import {
+  Heart,
+  Phone,
+  Lock,
+  ArrowRight,
+  Mail,
+  User,
+  UserCheck,
+  ChevronDown,
+} from "lucide-react";
+import {
+  Listbox,
+  ListboxButton,
+  ListboxOptions,
+  ListboxOption,
+} from "@headlessui/react";
 
 const SignUp = () => {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // const [confirmPassword, setConfirmPassword] = useState("test@123");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
@@ -24,12 +39,29 @@ const SignUp = () => {
       return;
     }
 
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    if (!role) {
+      setError("Please select a role.");
+      return;
+    }
+
     setError("");
     setLoading(true);
 
     try {
-      const data = await signup({ phone, name, email, password });
-      toast.success("Signed up successfully! Please Login.", data);
+      const { token, user } = await authService.signup(
+        phone,
+        name,
+        email,
+        password,
+        role
+      );
+      login(user, token);
+      toast.success("Signed up successfully! Please Login.");
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Failed to sign up. Please try again.");
@@ -92,7 +124,7 @@ const SignUp = () => {
               <div className="relative group">
                 <div
                   className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                    focusedField === "text"
+                    focusedField === "name"
                       ? "text-emerald-500"
                       : "text-slate-400"
                   }`}
@@ -118,7 +150,7 @@ const SignUp = () => {
               <div className="relative group">
                 <div
                   className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                    focusedField === "text"
+                    focusedField === "email"
                       ? "text-emerald-500"
                       : "text-slate-400"
                   }`}
@@ -132,7 +164,7 @@ const SignUp = () => {
                   onFocus={() => setFocusedField("email")}
                   onBlur={() => setFocusedField(null)}
                   className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
-                  placeholder="Enter name"
+                  placeholder="Enter email"
                 />
               </div>
             </div>
@@ -162,6 +194,92 @@ const SignUp = () => {
                 />
               </div>
             </div>
+            {/* Role Field */}
+            <div className="space-y-2">
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
+                Role
+              </label>
+
+              <Listbox value={role} onChange={setRole}>
+                <div className="relative">
+                  {/* Button */}
+                  <ListboxButton
+                    onFocus={() => setFocusedField("role")}
+                    onBlur={() => setFocusedField(null)}
+                    className="
+          w-full h-12 pl-12 pr-10
+          border-2 border-slate-200 rounded-xl
+          bg-slate-50/50 text-slate-900 text-sm font-medium text-left
+          transition-all duration-200
+          focus:outline-none
+          focus:border-emerald-500
+          focus:bg-white
+          focus:shadow-lg focus:shadow-emerald-500/10
+          hover:border-emerald-400
+          
+        "
+                  >
+                    {/* Left Icon */}
+                    <span
+                      className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
+                        focusedField === "role"
+                          ? "text-emerald-500"
+                          : "text-slate-400"
+                      }`}
+                    >
+                      <UserCheck className="h-5 w-5" strokeWidth={2} />
+                    </span>
+
+                    {/* Selected Value */}
+                    <span>
+                      {role
+                        ? role === "careseeker"
+                          ? "Care Seeker"
+                          : "Care Taker"
+                        : "Select a role"}
+                    </span>
+
+                    {/* Right Arrow */}
+                    <span className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-400">
+                      <ChevronDown className="h-5 w-5" strokeWidth={2} />
+                    </span>
+                  </ListboxButton>
+
+                  {/* Dropdown */}
+                  <ListboxOptions
+                    className="
+          absolute z-20 mt-2 w-full
+          rounded-xl bg-white
+          border border-slate-200
+          shadow-xl shadow-slate-200/60
+          overflow-hidden
+          focus:outline-none
+        "
+                  >
+                    <ListboxOption
+                      value="careseeker"
+                      className={({ active }) =>
+                        `cursor-pointer px-4 py-3 text-sm font-medium transition-colors
+             ${active ? "bg-emerald-50 text-emerald-700" : "text-slate-700"}`
+                      }
+                    >
+                      Care Seeker
+                    </ListboxOption>
+
+                    <ListboxOption
+                      value="caretaker"
+                      className={({ active }) =>
+                        `cursor-pointer px-4 py-3 text-sm font-medium transition-colors
+             ${active ? "bg-emerald-50 text-emerald-700" : "text-slate-700"}`
+                      }
+                    >
+                      Care Taker
+                    </ListboxOption>
+                  </ListboxOptions>
+                </div>
+              </Listbox>
+            </div>
+
             {/*Error Message*/}
             {error && (
               <div className="rounded-lg bg-red-50 border border-red-200 p-3">
