@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import authService from "../../services/authService";
+// import authService from "../../services/authService";
 import {
   Heart,
   Phone,
@@ -17,13 +17,14 @@ import {
   ListboxOptions,
   ListboxOption,
 } from "@headlessui/react";
-
+import { useAuth } from "../../store/AuthContex";
+import { toast } from "react-toastify";
 const SignUp = () => {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  // const [confirmPassword, setConfirmPassword] = useState("");
   const [role, setRole] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,10 +40,10 @@ const SignUp = () => {
       return;
     }
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
+    // if (password !== confirmPassword) {
+    //   setError("Passwords do not match.");
+    //   return;
+    // }
 
     if (!role) {
       setError("Please select a role.");
@@ -53,15 +54,9 @@ const SignUp = () => {
     setLoading(true);
 
     try {
-      const { token, user } = await authService.signup(
-        phone,
-        name,
-        email,
-        password,
-        role
-      );
-      login(user, token);
+      const { user } = await signup(phone, name, email, password, role);
       toast.success("Signed up successfully! Please Login.");
+      console.log(user);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Failed to sign up. Please try again.");
@@ -216,8 +211,7 @@ const SignUp = () => {
           focus:bg-white
           focus:shadow-lg focus:shadow-emerald-500/10
           hover:border-emerald-400
-          
-        "
+           "
                   >
                     {/* Left Icon */}
                     <span

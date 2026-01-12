@@ -2,9 +2,11 @@ from pathlib import Path
 import os
 from datetime import timedelta
 from dotenv import load_dotenv
+from corsheaders.defaults import default_headers
 import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+
 
 
 SECRET_KEY = os.getenv('SECRET_KEY')
@@ -18,8 +20,13 @@ ALLOWED_HOSTS = [
     'localhost',
 ]
 
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    'authorization',
+]
+
 
 INSTALLED_APPS = [
+    "corsheaders",
     'accounts',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -27,7 +34,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    "corsheaders",  # for CORS
+    # for CORS
     "caretakers",
     "disputes",
     "documents",
@@ -41,9 +48,10 @@ INSTALLED_APPS = [
 ]
 
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+     "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+    
 }
 
 SIMPLE_JWT = {
@@ -132,7 +140,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",  # your React frontend
+    "http://localhost:5174",  # your React frontend
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
