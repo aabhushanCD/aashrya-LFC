@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useAuth } from "../../context/AuthContext";
-import authService from "../../services/authService";
+
 import { Heart, Phone, Lock, ArrowRight } from "lucide-react";
+import { toast } from "react-toastify";
+import { useAuth } from "../../store/AuthContex";
 
 const SignIn = () => {
   const [phone, setPhone] = useState("");
@@ -19,9 +20,9 @@ const SignIn = () => {
     setError("");
     setLoading(true);
     try {
-      const { token, user } = await authService.signin(phone, password);
-      login(user, token);
-      toast.success("Logged in successfully!");
+      // Use context login directly
+      const data = await login({ phone, password });
+      toast.success("Logged in successfully!", data);
       navigate("/dashboard");
     } catch (err) {
       setError(

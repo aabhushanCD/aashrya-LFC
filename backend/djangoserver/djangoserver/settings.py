@@ -31,11 +31,12 @@ INSTALLED_APPS = [
     "caretakers",
     "disputes",
     "documents",
-   
+    "vacancy",
     "notifications",
     "payments",
     "reviews",
     "services",
+    'rest_framework',
     
 ]
 
@@ -69,7 +70,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-CORS_ALLOW_ALL_ORIGINS = True
 
 ROOT_URLCONF = 'djangoserver.urls'
 
@@ -130,7 +130,7 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-
+CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",  # your React frontend
 ]
