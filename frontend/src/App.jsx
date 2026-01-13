@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router";
 import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
-import Dashboard from "./pages/dashboard/Dashboard";
+import Dashboard from "./pages/careseeker/Dashboard";
 import { useAuth } from "./store/AuthContex";
 import Landing from "./pages/landing/Landing";
 
@@ -34,10 +34,9 @@ const App = () => {
 
         {/*Public Routes*/}
         <Route path="/" element={<Landing />} />
+        <Route path="/careseeker" element={<Dashboard />} />
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/sign-in" element={<SignIn />} />
-
-        <Route path="/careseeker" element={<Dashboard />} />
 
         {/*Protected Routes*/}
         <Route element={<ProtectedRoute />}>

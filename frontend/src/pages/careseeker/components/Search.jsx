@@ -1,5 +1,5 @@
 import React from "react";
-import { MapPin, Search } from "lucide-react";
+import { MapPin, Search as SearchIcon } from "lucide-react";
 
 const Search = ({ filters, handleFilterChange }) => {
   return (
@@ -16,7 +16,7 @@ const Search = ({ filters, handleFilterChange }) => {
         </div>
         <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 z-[1]" />
+            <SearchIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 z-[1]" />
             <input
               type="text"
               placeholder="Search caretakers by name or service"
@@ -31,8 +31,28 @@ const Search = ({ filters, handleFilterChange }) => {
               className="w-full pl-12 pr-4 py-2 lg:py-2.5 border border-gray-200 rounded-xl lg:rounded-xl outline-0 text-base bg-white/50 backdrop-blur-sm"
             />
           </div>
-          <button className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 lg:px-10 py-3 lg:py-2.5 rounded-xl lg:rounded-xl hover:from-blue-700 hover:to-blue-700 transition-all duration-200 font-semibold text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-            Find Caretakers
+          <button
+            className="group relative inline-flex items-center justify-center
+    h-12 lg:h-[44px]
+    px-8 lg:px-10
+    bg-linear-to-r from-emerald-500 to-teal-500
+    hover:from-emerald-600 hover:to-teal-600
+    text-white text-sm lg:text-base font-semibold
+    rounded-xl
+    transition-all duration-200
+    shadow-lg shadow-emerald-500/25
+    hover:shadow-emerald-600/30
+    active:scale-[0.98]
+    focus:outline-none focus:ring-4 focus:ring-emerald-500/20
+    overflow-hidden"
+          >
+            <span className="relative z-10">Find Caretakers</span>
+
+            {/* Shimmer */}
+            <span
+              className="absolute inset-0 bg-linear-to-r from-white/0 via-white/20 to-white/0 
+    -translate-x-full group-hover:translate-x-full transition-transform duration-700"
+            />
           </button>
         </div>
       </div>
