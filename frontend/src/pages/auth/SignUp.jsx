@@ -28,7 +28,7 @@ const SignUp = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
-  const { signup } = useAuth();
+  /*  const { signup } = useAuth(); */
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {

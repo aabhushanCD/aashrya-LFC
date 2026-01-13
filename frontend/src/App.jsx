@@ -1,13 +1,14 @@
 import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router";
 import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Dashboard from "./pages/dashboard/Dashboard";
 import { useAuth } from "./store/AuthContex";
+import Landing from "./pages/landing/Landing";
 
 const App = () => {
-  const { currentUser, loading } = useAuth();
+  /*  const { currentUser, loading } = useAuth();
 
   if (loading) {
     return (
@@ -15,11 +16,12 @@ const App = () => {
         <p>Loading...</p>
       </div>
     );
-  }
+  } */
+
   return (
-    <BrowserRouter>
+    <Router>
       <Routes>
-        <Route
+        {/* <Route
           path="/"
           element={
             currentUser ? (
@@ -28,16 +30,21 @@ const App = () => {
               <Navigate to="/sign-in" replace />
             )
           }
-        />
-        <Route path="/sign-in" element={<SignIn />} />
+        /> */}
+
+        {/*Public Routes*/}
+        <Route path="/" element={<Landing />} />
         <Route path="/sign-up" element={<SignUp />} />
+        <Route path="/sign-in" element={<SignIn />} />
+
+        <Route path="/careseeker" element={<Dashboard />} />
 
         {/*Protected Routes*/}
         <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/caretaker" element={<Dashboard />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 };
 
