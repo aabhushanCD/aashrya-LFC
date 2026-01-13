@@ -17,6 +17,7 @@ import {
   ListboxOptions,
   ListboxOption,
 } from "@headlessui/react";
+import { useAuth } from "../../store/AuthContex";
 
 const SignUp = () => {
   const [phone, setPhone] = useState("");
@@ -28,11 +29,16 @@ const SignUp = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
-  /*  const { signup } = useAuth(); */
+  const { signUp } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!phone || !name || !email || !password || !confirmPassword || !role) {
+      setError("All fields are mandatory.");
+      return;
+    }
 
     if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
@@ -53,14 +59,14 @@ const SignUp = () => {
     setLoading(true);
 
     try {
-      const { token, user } = await authService.signup(
+      const { token, user } = await authService.signUp(
         phone,
         name,
         email,
         password,
         role
       );
-      login(user, token);
+      signUp(user, token);
       toast.success("Signed up successfully! Please Login.");
       navigate("/dashboard");
     } catch (err) {
