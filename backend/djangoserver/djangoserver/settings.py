@@ -31,11 +31,12 @@ INSTALLED_APPS = [
     "caretakers",
     "disputes",
     "documents",
-   
+    "location",
     "notifications",
     "payments",
     "reviews",
     "services",
+    "search",
     
 ]
 
