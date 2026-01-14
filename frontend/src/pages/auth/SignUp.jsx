@@ -17,8 +17,9 @@ import {
   ListboxOptions,
   ListboxOption,
 } from "@headlessui/react";
-import { useAuth } from "../../store/AuthContex";
+// import { useAuth } from "../../store/AuthContex";
 import { toast } from "react-toastify";
+import { useAuth } from "../../hooks/useAuth";
 const SignUp = () => {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");

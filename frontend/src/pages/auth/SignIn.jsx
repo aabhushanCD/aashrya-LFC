@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router";
 
 import { Heart, Phone, Lock, ArrowRight } from "lucide-react";
 import { toast } from "react-toastify";
-import { useAuth } from "../../store/AuthContex";
+import { useAuth } from "../../hooks/useAuth";
+
 
 const SignIn = () => {
   const [phone, setPhone] = useState("");

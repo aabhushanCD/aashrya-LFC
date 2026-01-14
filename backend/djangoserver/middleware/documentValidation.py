@@ -33,7 +33,7 @@ def is_brightness_ok(image, min_val=80, max_val=200):
 
 def has_good_contrast(image, threshold=30):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)  
-    contrast = gray.std()             #gray.std(): standard deviation of pixel values, higher value means better contrast
+    contrast = gray.std()        #gray.std(): standard deviation of pixel values, higher value means better contrast
     return contrast >= threshold
 
 
