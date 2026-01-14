@@ -1,7 +1,7 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
-
+from caretakers.models import CaretakerProfile
 import uuid
 
 
@@ -10,7 +10,7 @@ import uuid
 class UserManager(BaseUserManager):
     """Custom user manager for phone-based authentication"""
     
-    def create_user(self, phone, password=None, email=None, name=None, **extra_fields):
+    def create_user(self, phone, password=None, email=None, name=None, role='careseeker', **extra_fields):
         if not phone:
             raise ValueError("Phone number must be provided")
         if not email:
@@ -19,7 +19,7 @@ class UserManager(BaseUserManager):
             raise ValueError("Name must be provided")
         
         email = self.normalize_email(email)
-        user = self.model(phone=phone, email=email, name=name, **extra_fields)
+        user = self.model(phone=phone, email=email, name=name, role=role, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
         return user

@@ -1,7 +1,7 @@
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-from django.db import models
-from django.core.validators import MinValueValidator, MaxValueValidator
 
+from django.db import models
+from django.core.validators import MinValueValidator
+from accounts.models import Agreement
 import uuid
 # Create your models here.
 class EscrowTransaction(models.Model):

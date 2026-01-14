@@ -1,6 +1,7 @@
 from django.db import models
-
-
+import uuid
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.conf import settings
 # Create your models here.
 class CaretakerProfile(models.Model):
     """Extended profile for caretakers"""
@@ -12,7 +13,7 @@ class CaretakerProfile(models.Model):
     )
     
     caretaker_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='caretaker_profile')
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='caretaker_profile')
     experience_years = models.IntegerField(validators=[MinValueValidator(0)], default=0)
     certifications = models.TextField(blank=True, null=True, help_text="Comma-separated list of certifications")
     bio = models.TextField(blank=True, null=True, max_length=1000)
