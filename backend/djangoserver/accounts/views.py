@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.conf import settings
 
+
 User = get_user_model()
 
 # Helper function to create tokens and set cookies
@@ -98,5 +99,4 @@ class AuthMeView(APIView):
             "email": user.email,
             "name": user.name
         }, status=status.HTTP_200_OK)
-
 
