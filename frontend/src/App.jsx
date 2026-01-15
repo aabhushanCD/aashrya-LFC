@@ -4,7 +4,8 @@ import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Dashboard from "./pages/dashboard/Dashboard";
-import { useAuth } from "./store/AuthContex";
+import { useAuth } from "./hooks/useAuth";
+// import { useAuth } from "./store/AuthContex";
 
 const App = () => {
   const { currentUser, loading } = useAuth();
