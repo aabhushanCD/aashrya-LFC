@@ -19,4 +19,8 @@ db.sqlite3
 .vscode/
 
 # Optional: Ignore Python bytecode in all subfolders
+<<<<<<< HEAD
 **/__pycache__/
+=======
+**/__pycache__/
+>>>>>>> 359fdb9b8e4d959340295c0c84ee16963a1f3b1c

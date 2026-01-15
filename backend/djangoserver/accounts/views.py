@@ -12,8 +12,7 @@ User = get_user_model()
 # Helper function to create tokens and set cookies
 def set_jwt_cookies(response, user):
     refresh = RefreshToken.for_user(user)
-
-    response.set_cookie(    
+    response.set_cookie(
         key=settings.SIMPLE_JWT['AUTH_COOKIE'],
         value=str(refresh.access_token),
         httponly=True,
@@ -69,11 +68,23 @@ class LoginView(APIView):
         phone = data.get('phone')
         password = data.get('password')
 
-        user = authenticate(phone=phone, password=password)
+        user = authenticate( phone=phone, password=password)
         if not user:
             return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
 
-        response = Response({"message": "Login successful"}, status=status.HTTP_200_OK)
+        response = Response(
+            {
+                "message": "Login successful",
+                "user": {
+                    "id": user.id,
+                    "name": user.name,
+                    "phone": user.phone,
+                    "email": user.email,
+                    "role": user.role,
+                }
+            },
+            status=status.HTTP_200_OK
+        )
         response = set_jwt_cookies(response, user)
         return response
 
