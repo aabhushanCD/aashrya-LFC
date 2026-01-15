@@ -7,10 +7,6 @@ from ..models import Document
 from utils.cloudinaryService import (upload_file, delete_file, extract_public_id)
 
 
-
-
-
-
 class UploadDocumentView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
