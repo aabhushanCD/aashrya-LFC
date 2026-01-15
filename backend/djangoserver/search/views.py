@@ -84,7 +84,7 @@ from caretakers.models import CaretakerProfile
 from location.models import Location
 from location.utils import haversine
 
-from .filters import (
+from .filters import (  
     filter_by_availability,
     filter_by_salary,
     filter_by_rating
