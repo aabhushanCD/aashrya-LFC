@@ -6,7 +6,6 @@
 #         model = Location
 #         fields = ['latitude', 'longitude', 'address', 'radius_km']
 
-# search/serializers.py
 from rest_framework import serializers
 
 class CaretakerSearchResultSerializer(serializers.Serializer):

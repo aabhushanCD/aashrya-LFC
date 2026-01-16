@@ -1,4 +1,3 @@
-# # search/filters.py
 # from datetime import datetime
 # from accounts.models import  Availability
 # from caretakers.models import CaretakerProfile 
