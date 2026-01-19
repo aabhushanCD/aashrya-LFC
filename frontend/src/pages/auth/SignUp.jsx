@@ -1,331 +1,378 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router";
-// import authService from "../../services/authService";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import {
-  Heart,
+  AlertCircle,
+  HeartPulse,
+  HeartHandshake,
   Phone,
   Lock,
-  ArrowRight,
+  Eye,
+  EyeOff,
   Mail,
   User,
-  UserCheck,
-  ChevronDown,
+  Upload,
+  Loader,
 } from "lucide-react";
 import {
-  Listbox,
-  ListboxButton,
-  ListboxOptions,
-  ListboxOption,
-} from "@headlessui/react";
-// import { useAuth } from "../../store/AuthContex";
-import { toast } from "react-toastify";
-import { useAuth } from "../../hooks/useAuth";
-const SignUp = () => {
-  const [phone, setPhone] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  // const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [focusedField, setFocusedField] = useState(null);
-  const { signup } = useAuth();
-  const navigate = useNavigate();
+  validatePhone,
+  validatePassword,
+  validateAvatar,
+} from "../../utils/helper";
+import { useNavigate } from "react-router";
 
+const SignUp = () => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    role: "",
+    name: "",
+    phone: "",
+    password: "",
+    email: "",
+    avatar: null,
+  });
+  const [formState, setFormState] = useState({
+    loading: false,
+    errors: {},
+    showPassword: false,
+    avatarPreview: null,
+    success: false,
+  });
+  // Handle Input Changes
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    // Clear error when user starts typing
+    if (formState.errors[name]) {
+      setFormState((prev) => ({
+        ...prev,
+        errors: { ...prev.errors, [name]: "" },
+      }));
+    }
+  };
+  const handleRoleChange = (role) => {
+    setFormData((prev) => ({ ...prev, role }));
+    if (formState.errors.role) {
+      setFormState((prev) => ({
+        ...prev,
+        errors: { ...prev.errors, role: "" },
+      }));
+    }
+  };
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const error = validateAvatar(file);
+      if (error) {
+        setFormData((prev) => ({
+          ...prev,
+          errors: { ...prev.errors, avatar: error },
+        }));
+        return;
+      }
+      setFormData((prev) => ({ ...prev, avatar: file }));
+      // Create Preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setFormState((prev) => ({
+          ...prev,
+          avatarPreview: e.target.result,
+          errors: { ...prev.errors, avatar: "" },
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  const validateForm = () => {
+    const errors = {
+      name: !formData.name ? "Enter full name" : "",
+      phone: validatePhone(formData.phone),
+      password: validatePassword(formData.password),
+      role: !formData.role ? "Please select a role" : "",
+      avatar: "",
+    };
+    // Remove Empty Errors
+    Object.keys(errors).forEach((key) => {
+      if (!errors[key]) delete errors[key];
+    });
+    setFormState((prev) => ({ ...prev, errors }));
+    return Object.keys(errors).length === 0;
+  };
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
-      return;
-    }
-
-    // if (password !== confirmPassword) {
-    //   setError("Passwords do not match.");
-    //   return;
-    // }
-
-    if (!role) {
-      setError("Please select a role.");
-      return;
-    }
-
-    setError("");
-    setLoading(true);
-
+    if (!validateForm()) return;
+    setFormState((prev) => ({ ...prev, loading: true }));
     try {
-      const { user } = await signup(phone, name, email, password, role);
-      toast.success("Signed up successfully! Please Login.");
-      console.log(user);
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.message || "Failed to sign up. Please try again.");
-      toast.error(err.message || "Failed to sign up.");
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      console.log("error", error);
+      setFormState((prev) => ({
+        ...prev,
+        loading: false,
+        errors: {
+          submit:
+            error.response?.data?.message ||
+            "Registration failed. Please try again.",
+        },
+      }));
     }
   };
   return (
-    <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-50">
-      <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px, transparent_1px)] bg-size-[16px_16px] opacity-30" />
-      <div className="relative w-full max-w-md px-6">
-        <div className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl shadow-xl shadow-slate-200/50 p-10">
-          {/*Header*/}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-br from-emerald-400 to-teal-500 shadow-lg shadow-emerald-500/25 mb-6">
-              <Heart className="w-7 h-7 text-white" strokeWidth={2} />
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8 overflow-y-auto">
+      <motion.div
+        className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Create Account
+          </h2>
+          <p className="text-gray-600">Sign up to create an Aashram account</p>
+        </div>
+        <form className="space-y-6" onSubmit={handleSubmit}>
+          {/*Role*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              I am a *
+            </label>
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  formData.role === "careseeker"
+                    ? "border-blue-500 bg-blue-50 text-blue-700"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+                type="button"
+                onClick={() => handleRoleChange("careseeker")}
+              >
+                <HeartPulse className="w-8 h-8 mx-auto mb-2" />
+                <div className="font-medium">Careseeker</div>
+                <div className="text-xs text-gray-500">Seeking Care</div>
+              </button>
+              <button
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  formData.role === "caretaker"
+                    ? "border-blue-500 bg-blue-50 text-blue-700"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+                type="button"
+                onClick={() => handleRoleChange("caretaker")}
+              >
+                <HeartHandshake className="w-8 h-8 mx-auto mb-2" />
+                <div className="font-medium">Caretaker</div>
+                <div className="text-xs text-gray-500">Providing Care</div>
+              </button>
             </div>
-            <h1 className="text-2xl font-medium text-slate-900 tracking-tight mb-2">
-              Sign Up
-            </h1>
-            <p className="text-slate-500 text-sm">
-              {" "}
-              Sign up to create an account
-            </p>
+            {formState.errors.role && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.role}
+              </p>
+            )}
           </div>
-          {/*Form*/}
-          <div className="space-y-5">
-            {/*Phone Field*/}
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Phone
-              </label>
-              <div className="relative group">
-                <div
-                  className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                    focusedField === "phone"
-                      ? "text-emerald-500"
-                      : "text-slate-400"
-                  }`}
-                >
-                  <Phone className="h-5 w-5" strokeWidth={2} />
-                </div>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  onFocus={() => setFocusedField("phone")}
-                  onBlur={() => setFocusedField(null)}
-                  className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
-                  placeholder="Enter phone number"
-                />
+          {/*Full Name*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Full Name *
+            </label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                className={`w-full pl-10 pr-4 py-3 rounded-lg border ${
+                  formState.errors.name ? "border-red-500" : "border-gray-300"
+                } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors`}
+                type="text"
+                placeholder="Enter your full name"
+                name="name"
+                value={formData.name}
+                onChange={handleInputChange}
+              />
+            </div>
+            {formState.errors.name && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.name}
+              </p>
+            )}
+          </div>
+          {/*Phone*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Phone *
+            </label>
+            <div className="relative">
+              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                className={`w-full pl-10 pr-4 py-3 rounded-lg border ${
+                  formState.errors.phone ? "border-red-500" : "border-gray-300"
+                } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors`}
+                type="tel"
+                placeholder="Enter your phone number"
+                name="phone"
+                value={formData.phone}
+                onChange={handleInputChange}
+              />
+            </div>
+            {formState.errors.phone && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.phone}
+              </p>
+            )}
+          </div>
+          {/*Password*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Password *
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                className={`w-full pl-10 pr-12 py-3 rounded-lg border ${
+                  formState.errors.password
+                    ? "border-red-500"
+                    : "border-gray-300"
+                } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors`}
+                type={formState.showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                name="password"
+                value={formData.password}
+                onChange={handleInputChange}
+              />
+              <button
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                type="button"
+                onClick={() =>
+                  setFormState((prev) => ({
+                    ...prev,
+                    showPassword: !prev.showPassword,
+                  }))
+                }
+              >
+                {formState.showPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
+              </button>
+            </div>
+            {formState.errors.password && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.password}
+              </p>
+            )}
+          </div>
+          {/*Email*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email (Optional)
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                className={`w-full pl-10 pr-4 py-3 rounded-lg border ${
+                  formState.errors.email ? "border-red-500" : "border-gray-300"
+                } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors`}
+                type="email"
+                placeholder="Enter your email"
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+              />
+            </div>
+            {formState.errors.email && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.email}
+              </p>
+            )}
+          </div>
+          {/*Avatar*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Profile Picture (Optional)
+            </label>
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
+                {formState.avatarPreview ? (
+                  <img
+                    className="w-full h-full object-cover"
+                    src={formState.avatarPreview}
+                    alt="Avatar Preview"
+                  />
+                ) : (
+                  <User className="w-8 h-8 text-gray-400" />
+                )}
               </div>
-            </div>
-            {/*Name Field*/}
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Name
-              </label>
-              <div className="relative group">
-                <div
-                  className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                    focusedField === "name"
-                      ? "text-emerald-500"
-                      : "text-slate-400"
-                  }`}
-                >
-                  <User className="h-5 w-5" strokeWidth={2} />
-                </div>
+              <div className="flex-1">
                 <input
-                  type="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  onFocus={() => setFocusedField("name")}
-                  onBlur={() => setFocusedField(null)}
-                  className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
-                  placeholder="Enter name"
+                  className="hidden"
+                  type="file"
+                  id="avatar"
+                  accept=".jpg, .jpeg, .png"
+                  onChange={handleAvatarChange}
                 />
-              </div>
-            </div>
-            {/*Email Field*/}
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Email
-              </label>
-              <div className="relative group">
-                <div
-                  className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                    focusedField === "email"
-                      ? "text-emerald-500"
-                      : "text-slate-400"
-                  }`}
+                <label
+                  className="cursor-pointer bg-gray-50 border border-gray-300 rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors flex items-center space-x-2"
+                  htmlFor="avatar"
                 >
-                  <Mail className="h-5 w-5" strokeWidth={2} />
-                </div>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onFocus={() => setFocusedField("email")}
-                  onBlur={() => setFocusedField(null)}
-                  className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
-                  placeholder="Enter email"
-                />
-              </div>
-            </div>
-            {/*Password Field*/}
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Password
-              </label>
-              <div className="relative group">
-                <div
-                  className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                    focusedField === "password"
-                      ? "text-emerald-500"
-                      : "text-slate-400"
-                  }`}
-                >
-                  <Lock className="" strokeWidth={2} />
-                </div>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setFocusedField("password")}
-                  onBlur={() => setFocusedField(null)}
-                  className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
-                  placeholder="Enter password"
-                />
-              </div>
-            </div>
-            {/* Role Field */}
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Role
-              </label>
-
-              <Listbox value={role} onChange={setRole}>
-                <div className="relative">
-                  {/* Button */}
-                  <ListboxButton
-                    onFocus={() => setFocusedField("role")}
-                    onBlur={() => setFocusedField(null)}
-                    className="
-          w-full h-12 pl-12 pr-10
-          border-2 border-slate-200 rounded-xl
-          bg-slate-50/50 text-slate-900 text-sm font-medium text-left
-          transition-all duration-200
-          focus:outline-none
-          focus:border-emerald-500
-          focus:bg-white
-          focus:shadow-lg focus:shadow-emerald-500/10
-          hover:border-emerald-400
-           "
-                  >
-                    {/* Left Icon */}
-                    <span
-                      className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                        focusedField === "role"
-                          ? "text-emerald-500"
-                          : "text-slate-400"
-                      }`}
-                    >
-                      <UserCheck className="h-5 w-5" strokeWidth={2} />
-                    </span>
-
-                    {/* Selected Value */}
-                    <span>
-                      {role
-                        ? role === "careseeker"
-                          ? "Care Seeker"
-                          : "Care Taker"
-                        : "Select a role"}
-                    </span>
-
-                    {/* Right Arrow */}
-                    <span className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-400">
-                      <ChevronDown className="h-5 w-5" strokeWidth={2} />
-                    </span>
-                  </ListboxButton>
-
-                  {/* Dropdown */}
-                  <ListboxOptions
-                    className="
-          absolute z-20 mt-2 w-full
-          rounded-xl bg-white
-          border border-slate-200
-          shadow-xl shadow-slate-200/60
-          overflow-hidden
-          focus:outline-none
-        "
-                  >
-                    <ListboxOption
-                      value="careseeker"
-                      className={({ active }) =>
-                        `cursor-pointer px-4 py-3 text-sm font-medium transition-colors
-             ${active ? "bg-emerald-50 text-emerald-700" : "text-slate-700"}`
-                      }
-                    >
-                      Care Seeker
-                    </ListboxOption>
-
-                    <ListboxOption
-                      value="caretaker"
-                      className={({ active }) =>
-                        `cursor-pointer px-4 py-3 text-sm font-medium transition-colors
-             ${active ? "bg-emerald-50 text-emerald-700" : "text-slate-700"}`
-                      }
-                    >
-                      Care Taker
-                    </ListboxOption>
-                  </ListboxOptions>
-                </div>
-              </Listbox>
-            </div>
-
-            {/*Error Message*/}
-            {error && (
-              <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-                <p className="text-xs text-red-600 font-medium text-center">
-                  {error}
+                  <Upload className="w-4 h-4" />
+                  <span>Upload Photo</span>
+                </label>
+                <p className="text-xs text-gray-500 mt-1">
+                  JPG, PNG up to 5 MB
                 </p>
               </div>
+            </div>
+            {formState.errors.avatar && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.avatar}
+              </p>
             )}
-            {/*Submit Button*/}
-            <button
-              onClick={handleSubmit}
-              disabled={loading}
-              className="group relative w-full h-12 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-[0.98] text-white text-sm font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-lg shadow-emerald-50/25 overflow-hidden"
-            >
-              <span className="relative z-10 flex items-center justify-center gap-2">
-                {loading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Signing up...
-                  </>
-                ) : (
-                  <>
-                    Sign Up{" "}
-                    <ArrowRight
-                      className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200"
-                      strokeWidth={2.5}
-                    />{" "}
-                  </>
-                )}
-              </span>
-              <div className="absolute inset-0 bg-linear-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-            </button>
           </div>
-          {/*Footer*/}
-          <div className="mt-8 pt-6 border-t border-slate-200/60">
-            <p className="text-center text-sm text-slate-600">
+          {/*Submit Error*/}
+          {formState.errors.submit && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="text-red-700 text-sm flex items-center">
+                <AlertCircle className="w-4 h-4 mr-2" />
+                {formState.errors.submit}
+              </p>
+            </div>
+          )}
+          {/*Submit Button*/}
+          <button
+            className="w-full bg-linear-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+            type="submit"
+            disabled={formState.loading}
+          >
+            {formState.loading ? (
+              <>
+                <Loader className="w-5 h-5 animate-spin" />
+                <span>Signing Up...</span>
+              </>
+            ) : (
+              <span>Sign Up</span>
+            )}
+          </button>
+          {/*Sign Up Link*/}
+          <div className="text-center">
+            <p className="text-gray-600">
               Already have an account?{" "}
-              <Link
-                to="/sign-in"
-                className="font-semibold text-emerald-600 hover:text-emerald-700 transition-colors duration-200"
+              <a
+                className="text-blue-600 hover:text-blue-700 font-medium cursor-pointer"
+                onClick={() => navigate("/sign-in")}
               >
                 Sign In
-              </Link>
+              </a>
             </p>
           </div>
-        </div>
-        {/*Subtle Footer Text*/}
-        <p className="text-center text-xs text-slate-400 mt-6">
-          By continuing, you agree to our Terms & Privacy Policy
-        </p>
-      </div>
+        </form>
+      </motion.div>
     </div>
   );
 };
