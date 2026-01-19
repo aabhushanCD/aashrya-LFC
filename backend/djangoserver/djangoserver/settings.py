@@ -38,21 +38,21 @@ INSTALLED_APPS = [
     "caretakers",
     "disputes",
     "documents",
-<<<<<<< HEAD
+
     "location",
-=======
+
     "vacancy",
->>>>>>> 359fdb9b8e4d959340295c0c84ee16963a1f3b1c
+
     "notifications",
     "payments",
     "reviews",
     "services",
-<<<<<<< HEAD
+
     "search",
-=======
+
     'rest_framework',
->>>>>>> 359fdb9b8e4d959340295c0c84ee16963a1f3b1c
-    
+    'cloudinary',
+    'cloudinary_storage',
 ]
 
 REST_FRAMEWORK = {
