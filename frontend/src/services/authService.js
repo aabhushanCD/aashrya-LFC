@@ -1,47 +1,24 @@
 import axiosInstance from "../utils/axiosInstance";
-import { API_PATHS } from "../utils/apiPaths";
+import API_PATHS from "../utils/apiPaths";
 
-const signin = async (phone, password) => {
-  try {
-    const response = await axiosInstance.post(
-      API_PATHS.AUTH.SIGNIN,
-      phone,
-      password
-    );
+export const authService = {
+  login: async (data) => {
+    const response = await axiosInstance.post(API_PATHS.AUTH.LOGIN, data);
     return response.data;
-  } catch (error) {
-    throw error.response?.data || { message: "An unknown error occured" };
-  }
-};
+  },
 
-const signup = async (phone, name, email, password, role) => {
-  try {
-    const response = await axiosInstance.post(API_PATHS.AUTH.SIGNUP, {
-      phone,
-      name,
-      email,
-      password,
-      role,
-    });
+  register: async (data) => {
+    const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, data);
     return response.data;
-  } catch (error) {
-    throw error.response?.data || { message: "An unknown error occured" };
-  }
-};
+  },
 
-const logout = async () => {
-  try {
+  logout: async () => {
     const response = await axiosInstance.post(API_PATHS.AUTH.LOGOUT);
-    console.log(response);
-  } catch (error) {
-    console.error(error);
-  }
-};
+    return response.data;
+  },
 
-const authService = {
-  signin,
-  signup,
-  logout,
+  getMe: async () => {
+    const response = await axiosInstance.get(API_PATHS.AUTH.ME);
+    return response.data;
+  },
 };
-
-export default authService;
