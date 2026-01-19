@@ -4,7 +4,7 @@
 @theme {
   --font-display: "Urbanist", sans-serif;
   --breakpoint-3xl: 1920px;
-  --color-primary: #ff9324;
+  --color-primary: #00a7f3;
 }
 
 @layer base {
@@ -12,7 +12,7 @@
     font-family: var(--font-display);
   }
   body {
-    background-color: #fcfbfc;
+    background-color: #f7fafe;
     overflow-x: hidden;
   }
 }

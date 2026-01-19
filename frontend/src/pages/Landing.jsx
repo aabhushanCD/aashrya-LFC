@@ -1,11 +1,9 @@
-import React from "react";
 import Header from "../components/landing/Header";
 import Hero from "../components/landing/Hero";
-import Filter from "./careseeker/components/Filter";
 
 const Landing = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen ">
       <Header />
       <Hero />
     </div>
@@ -13,3 +11,4 @@ const Landing = () => {
 };
 
 export default Landing;
+/* mb-[100vh] */
