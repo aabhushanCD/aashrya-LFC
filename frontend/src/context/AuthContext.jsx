@@ -1,77 +1,50 @@
-// import React, { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { authService } from "../services/authService";
 
-import { createContext } from "react";
+const AuthContext = createContext(null);
 
-// const AuthContext = createContext();
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-export const AuthContext = createContext(null);
-// export const useAuth = () => {
-//   const context = useContext(AuthContext);
-//   if (!context) {
-//     throw new Error("useAuth must be used within an AuthProvider");
-//   }
-//   return context;
-// };
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const data = await authService.getMe();
+        setUser(data);
+      } catch (err) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadUser();
+  }, []);
 
-// export const AuthProvider = ({ children }) => {
-//   const [user, setUser] = useState(null);
-//   const [loading, setLoading] = useState(true);
-//   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const login = async (credentials) => {
+    const data = await authService.login(credentials);
+    setUser(data.user);
+    return data.user;
+  };
 
-//   useEffect(() => {
-//     checkAuthStatus();
-//   }, []);
+  const logout = async () => {
+    await authService.logout();
+    setUser(null);
+  };
 
-//   const checkAuthStatus = async () => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       const userStr = localStorage.getItem("user");
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isAuthenticated: !!user,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
 
-//       if (token && userStr) {
-//         const userData = JSON.parse(userStr);
-//         setUser(userData);
-//         setIsAuthenticated(true);
-//       }
-//     } catch (error) {
-//       console.error("Auth check failed: ", error);
-//       logout();
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const login = (userData, token) => {
-//     localStorage.setItem("token", token);
-//     localStorage.setItem("user", JSON.stringify(userData));
-
-//     setUser(userData);
-//     setIsAuthenticated(true);
-//   };
-
-//   const logout = () => {
-//     localStorage.removeItem("token");
-//     localStorage.removeItem("user");
-
-//     setUser(null);
-//     setIsAuthenticated(false);
-//     window.location.href = "/";
-//   };
-
-//   const updateUser = (updatedUserData) => {
-//     const newUserData = { ...user, ...updatedUserData };
-//     localStorage.setItem("user", JSON.stringify(newUserData));
-//     setUser(newUserData);
-//   };
-
-//   const value = {
-//     user,
-//     loading,
-//     isAuthenticated,
-//     login,
-//     logout,
-//     updateUser,
-//     checkAuthStatus,
-//   };
-
-//   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-// };
+export const useAuth = () => useContext(AuthContext);
