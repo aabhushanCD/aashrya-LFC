@@ -1,33 +1,37 @@
-import { useState } from "react";
-import "./App.css";
-import axios from "axios";
-
-function App() {
-  const [user, setUser] = useState(null);
-
-  const handlefetch = async () => {
-    try {
-      const res = await axios.get("http://localhost:8000/api/aabhu");
-      console.log(res.data);
-      setUser(res.data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router";
+import Landing from "./pages/Landing";
+import SignIn from "./pages/auth/SignIn";
+import SignUp from "./pages/auth/SignUp";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import CareTakerDashboard from "./pages/caretaker/CareTakerDashboard";
+import CareRequestDetails from "./pages/caretaker/CareRequestDetails";
+import CareSeekerDashboard from "./pages/careseeker/CareSeekerDashboard";
+import CareRequestForm from "./pages/careseeker/CareRequestForm";
+import ManageCareRequest from "./pages/careseeker/ManageCareRequest";
+import ApplicationViewer from "./pages/careseeker/ApplicationViewer";
+const App = () => {
   return (
-    <>
-      <button onClick={handlefetch}>Fetch</button>
-
-      {user && (
-        <div>
-          <h3>User Details</h3>
-          <p>Name: {user.name}</p>
-          <p>Phone: {user.phone}</p>
-        </div>
-      )}
-    </>
+    <Router>
+      <Routes>
+        {/*Public*/}
+        <Route path="/" element={<Landing />} />
+        <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/sign-up" element={<SignUp />} />
+        <Route path="/find-careseekers" element={<CareTakerDashboard />} />
+        <Route path="/care-request/:id" element={<CareRequestDetails />} />
+        {/*Protected*/}
+        <Route element={<ProtectedRoute requiredRole="careseeker" />}>
+          <Route
+            path="/careseeker-dashboard"
+            element={<CareSeekerDashboard />}
+          />
+          <Route path="/post-care-request" element={<CareRequestForm />} />
+          <Route path="/manage-care-request" element={<ManageCareRequest />} />
+          <Route path="/applicants" element={<ApplicationViewer />} />
+        </Route>
+      </Routes>
+    </Router>
   );
-}
+};
 
 export default App;
