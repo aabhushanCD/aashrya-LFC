@@ -1,165 +1,219 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { Heart, Phone, Lock, ArrowRight } from "lucide-react";
-import { toast } from "react-toastify";
-import { useAuth } from "../../store/AuthContex";
-import Logo from "../../components/Logo";
-import Form from "../../components/form/Form";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Phone, AlertCircle, Lock, Eye, EyeOff, Loader } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { useNavigate } from "react-router";
 
 const SignIn = () => {
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [focusedField, setFocusedField] = useState(null);
-
   const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    phone: "",
+    password: "",
+  });
+  const [formState, setFormState] = useState({
+    loading: false,
+    errors: {},
+    showPassword: false,
+    success: false,
+  });
   const { login } = useAuth();
-
+  // Validation Functions
+  const validatePhone = (phone) => {
+    if (!phone) return "Phone number is required";
+    return "";
+  };
+  const validatePassword = (password) => {
+    if (!password) return "Password is required";
+    return "";
+  };
+  // Handle Input Changes
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    // Clear error when user starts typing
+    if (formState.errors[name]) {
+      setFormState((prev) => ({
+        ...prev,
+        errors: { ...prev.errors, [name]: "" },
+      }));
+    }
+  };
+  const validateForm = () => {
+    const errors = {
+      phone: validatePhone(formData.phone),
+      password: validatePassword(formData.password),
+    };
+    // Remove empty errors
+    Object.keys(errors).forEach((key) => {
+      if (!errors[key]) delete errors[key];
+    });
+    setFormState((prev) => ({ ...prev, errors }));
+    return Object.keys(errors).length === 0;
+  };
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
+
+    if (!validateForm()) return;
+
+    setFormState((prev) => ({ ...prev, loading: true }));
+
     try {
-      // Use context login directly
-      const data = await login({ phone, password });
-      toast.success("Logged in successfully!", data);
-      navigate("/dashboard");
-    } catch (err) {
-      setError(
-        err.message || "Failed to login. Please check your credentials."
-      );
-      toast.error(err.message || "Failed to login.");
-    } finally {
-      setLoading(false);
+      // Signin API
+      const user = await login(formData);
+      setFormState((prev) => ({
+        ...prev,
+        loading: false,
+        success: true,
+        errors: {},
+      }));
+
+      setTimeout(() => {
+        const redirectPath =
+          user.role === "careseeker"
+            ? "/careseeker-dashboard"
+            : "/find-careseekers";
+        navigate(redirectPath);
+      }, 1500);
+    } catch (error) {
+      setFormState((prev) => ({
+        ...prev,
+        loading: false,
+        errors: {
+          submit:
+            error.message || "Signin failed. Please check your credentials.",
+        },
+      }));
     }
   };
 
-  const fields = [
-    {
-      name: "phone",
-      label: "Phone",
-      required: true,
-      icon: Phone,
-      placeholder: "Enter phone number",
-    },
-    {
-      name: "password",
-      label: "Password",
-      required: true,
-      icon: Lock,
-      placeholder: "Enter password",
-    },
-  ];
   return (
-    <>
-      <Logo />
-      <Form fields={fields} />
-    </>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <motion.div
+        className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Welcome Back
+          </h2>
+          <p className="text-gray-600">
+            Sign in to access your Aashram account
+          </p>
+        </div>
+        <form className="space-y-6" onSubmit={handleSubmit}>
+          {/*Phone*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Phone
+            </label>
+            <div className="relative">
+              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                className={`w-full pl-10 pr-4 py-3 rounded-lg border ${
+                  formState.errors.phone ? "border-red-500" : "border-gray-300"
+                } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors`}
+                type="tel"
+                placeholder="Enter your phone number"
+                name="phone"
+                value={formData.phone}
+                onChange={handleInputChange}
+              />
+            </div>
+            {formState.errors.phone && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.phone}
+              </p>
+            )}
+          </div>
+          {/*Password*/}
+          <div className="">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                className={`w-full pl-10 pr-12 py-3 rounded-lg border ${
+                  formState.errors.password
+                    ? "border-red-500"
+                    : "border-gray-300"
+                } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors`}
+                type={formState.showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                name="password"
+                value={formData.password}
+                onChange={handleInputChange}
+              />
+              <button
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                type="button"
+                onClick={() =>
+                  setFormState((prev) => ({
+                    ...prev,
+                    showPassword: !prev.showPassword,
+                  }))
+                }
+              >
+                {formState.showPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
+              </button>
+            </div>
+            {formState.errors.password && (
+              <p className="text-red-500 text-sm mt-1 flex items-center">
+                <AlertCircle className="w-4 h-4 mr-1" />
+                {formState.errors.password}
+              </p>
+            )}
+          </div>
+          {/*Submit Error*/}
+          {formState.errors.submit && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="text-red-700 text-sm flex items-center">
+                <AlertCircle className="w-4 h-4 mr-2" />
+                {formState.errors.submit}
+              </p>
+            </div>
+          )}
+          {/*Submit Button*/}
+          <button
+            className="w-full bg-linear-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+            type="submit"
+            disabled={formState.loading}
+          >
+            {formState.loading ? (
+              <>
+                <Loader className="w-5 h-5 animate-spin" />
+                <span>Signing In...</span>
+              </>
+            ) : (
+              <span>Sign In</span>
+            )}
+          </button>
+          {/*Sign Up Link*/}
+          <div className="text-center">
+            <p className="text-gray-600">
+              Don't have an account?{" "}
+              <a
+                className="text-blue-600 hover:text-blue-700 font-medium cursor-pointer"
+                onClick={() => navigate("/sign-up")}
+              >
+                Sign Up
+              </a>
+            </p>
+          </div>
+        </form>
+      </motion.div>
+    </div>
   );
 };
 
 export default SignIn;
-
-{
-  /* <>
-      <Logo />
-      <h1 className="text-2xl font-medium text-slate-900 mb-2">Sign In</h1>
-      <p className="text-slate-500 text-sm">
-        {" "}
-        Sign in to continue your journey
-      </p>
-
-      <div className="space-y-5">
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-            Phone
-          </label>
-          <div className="relative group">
-            <div
-              className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                focusedField === "phone" ? "text-emerald-500" : "text-slate-400"
-              }`}
-            >
-              <Phone className="h-5 w-5" strokeWidth={2} />
-            </div>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              onFocus={() => setFocusedField("phone")}
-              onBlur={() => setFocusedField(null)}
-              className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
-              placeholder="Enter phone number"
-            />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-            Password
-          </label>
-          <div className="relative group">
-            <div
-              className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${
-                focusedField === "password"
-                  ? "text-emerald-500"
-                  : "text-slate-400"
-              }`}
-            >
-              <Lock className="" strokeWidth={2} />
-            </div>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onFocus={() => setFocusedField("password")}
-              onBlur={() => setFocusedField(null)}
-              className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-emerald-500 focus:bg-white focus:shadow-lg focus:shadow-emerald-500/10"
-              placeholder="Enter password"
-            />
-          </div>
-        </div>
-        {error && (
-          <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-            <p className="text-xs text-red-600 font-medium text-center">
-              {error}
-            </p>
-          </div>
-        )}
-        <button
-          onClick={handleSubmit}
-          disabled={loading}
-          className="group relative w-full h-12 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-[0.98] text-white text-sm font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-lg shadow-emerald-50/25 overflow-hidden"
-        >
-          <span className="relative z-10 flex items-center justify-center gap-2">
-            {loading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Signing in...
-              </>
-            ) : (
-              <>
-                Sign In{" "}
-                <ArrowRight
-                  className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200"
-                  strokeWidth={2.5}
-                />{" "}
-              </>
-            )}
-          </span>
-          <div className="absolute inset-0 bg-linear-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-        </button>
-      </div>
-      <div className="mt-8 pt-6 border-t border-slate-200/60">
-        <p className="text-center text-sm text-slate-600">
-          Don't have an account?{" "}
-          <Link
-            to="/sign-up"
-            className="font-semibold text-emerald-600 hover:text-emerald-700 transition-colors duration-200"
-          >
-            Sign Up
-          </Link>
-        </p>
-      </div>
-    </> */
-}

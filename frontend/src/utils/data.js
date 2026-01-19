@@ -1,10 +1,8 @@
 import { LayoutDashboard, Plus } from "lucide-react";
-// Navigation items configuration
-export const NAVIGATION_MENU = [
-  {
-    id: "caretaker-dashboard",
-    name: "Dashboard",
-    icon: LayoutDashboard,
-  },
-  { id: "create-post", name: "Create a post", icon: Plus },
+
+const NAVIGATION_MENU = [
+  { id: "care-seeker-dashboard", name: "Dashboard", icon: LayoutDashboard },
+  { id: "seek-care", name: "Post Care Request", icon: Plus },
 ];
+
+export { NAVIGATION_MENU };

@@ -1,42 +1,86 @@
-import React from "react";
+import { useNavigate } from "react-router";
+import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 const Header = () => {
+  const { user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   return (
-    <div className="container mx-auto px-4">
-      <div className="flex items-center justify-between h-16">
-        {/*Logo*/}
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-emerald-400 to-teal-500 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
-            <Heart className="w-5 h-5 text-white" strokeWidth={2} />
+    <motion.header
+      className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100"
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+    >
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
+          {/*Logo*/}
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-linear-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+              <Heart className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-xl font-bold text-gray-900">Aashram</span>
           </div>
-          <span className="text-xl font-bold text-gray-900">Aashram</span>
-        </div>
-        <div className="flex items-center space-x-3">
-          <a
-            href="/sign-in"
-            className="text-gray-600 hover:text-gray-900 transition-colors font-medium px-4 py-2 rounded-lg hover:bg-gray-100"
-          >
-            Sign In
-          </a>
-          <a
-            href="/sign-up"
-            className="group relative inline-flex items-center justify-center h-10 px-6
-  bg-linear-to-r from-emerald-500 to-teal-500
-  hover:from-emerald-600 hover:to-teal-600
-  text-white text-sm font-semibold rounded-xl
-  transition-all duration-200
-  shadow-lg shadow-emerald-500/25
-  hover:shadow-emerald-600/30
-  active:scale-[0.98]
-  overflow-hidden"
-          >
-            Sign Up
-            <span className="absolute inset-0 bg-linear-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-          </a>
+          {/*Navigation - Hidden on Mobile*/}
+          <nav className="hidden md:flex items-center space-x-8">
+            <a
+              className="text-gray-600 hover:text-gray-900 transition-colors font-medium cursor-pointer"
+              onClick={() => navigate("/find-careseekers")}
+            >
+              Find Careseekers
+            </a>
+            <a
+              className="text-gray-600 hover:text-gray-900 transition-colors font-medium cursor-pointer"
+              onClick={() =>
+                navigate(
+                  isAuthenticated && user?.role === "careseeker"
+                    ? "/careseeker-dashboard"
+                    : "/sign-in",
+                )
+              }
+            >
+              Request Care
+            </a>
+          </nav>
+          {/*Auth Buttons*/}
+          <div className="flex items-center space-x-3">
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-3">
+                <span className="text-gray-700">Welcome, {user?.name}</span>
+                <a
+                  className="bg-linear-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-sm hover:shadow-md"
+                  onClick={() =>
+                    navigate(
+                      user?.role === "careseeker"
+                        ? "/careseeker-dashboard"
+                        : "/find-careseekers",
+                    )
+                  }
+                >
+                  Dashboard
+                </a>
+              </div>
+            ) : (
+              <>
+                <a
+                  className="text-gray-600 hover:text-gray-900 transition-colors font-medium px-4 py-2 rounded-lg hover:bg-gray-50 cursor-pointer"
+                  onClick={() => navigate("/sign-in")}
+                >
+                  Sign In
+                </a>
+                <a
+                  className="bg-linear-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer"
+                  onClick={() => navigate("/sign-up")}
+                >
+                  Sign Up
+                </a>
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </motion.header>
   );
 };
 
