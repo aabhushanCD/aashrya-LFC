@@ -18,7 +18,7 @@ export const authService = {
   },
 
   getMe: async () => {
-    const response = await axiosInstance.get(API_PATHS.AUTH.ME);
+    const response = await axiosInstance.get(API_PATHS.AUTH.ME, {});
     return response.data;
   },
 };
