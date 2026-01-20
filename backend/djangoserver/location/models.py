@@ -9,7 +9,7 @@ class Location(models.Model):
     )
     latitude = models.FloatField()
     longitude = models.FloatField()
-    address = models.CharField(max_length=255)
+    address = models.CharField(max_length=255, default="")
 
     def __str__(self):
         return f"{self.user} - {self.address}"

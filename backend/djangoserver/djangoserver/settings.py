@@ -158,15 +158,22 @@ INSTALLED_APPS = [
     "caretakers",
     "disputes",
     "documents",
+
     "location",
+
+    "vacancy",
+
     "notifications",
     "payments",
     "reviews",
+    "services",
+
     "search",
-    "vacancy",
-    "rest_framework",
-    
-    ]
+
+    'rest_framework',
+    'cloudinary',
+    'cloudinary_storage',
+]
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
