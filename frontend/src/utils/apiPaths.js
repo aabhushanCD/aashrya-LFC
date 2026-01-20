@@ -1,10 +1,12 @@
-export const BASE_URL = "http://localhost:8000/api/";
+const API_BASE = "http://localhost:8000/api/";
 
 export const API_PATHS = {
   AUTH: {
-    SIGNUP: "auth/register/",
-    SIGNIN: "auth/login/",
-    LOGOUT: "auth/logout/",
-    ME: "auth/me",
+    REGISTER: `${API_BASE}auth/register/`,
+    LOGIN: `${API_BASE}auth/login/`,
+    LOGOUT: `${API_BASE}auth/logout/`,
+    ME: `${API_BASE}auth/authme/`,
   },
 };
+
+export default API_PATHS;

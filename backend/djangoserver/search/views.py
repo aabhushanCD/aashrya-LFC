@@ -96,6 +96,8 @@ class CaretakerSearchView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+
+        print("search fields")
         user = request.user
 
         user_location = Location.objects.filter(
