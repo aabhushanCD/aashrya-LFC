@@ -1,4 +1,4 @@
-from rest_framework import generics, permissions
+from rest_framework import generics
 from .models import Vacancy
 from .serializers import VacancySerializer
 from .permissions import VacancyGroupPermission
