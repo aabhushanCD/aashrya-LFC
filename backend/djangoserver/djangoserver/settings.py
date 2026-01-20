@@ -162,7 +162,6 @@ INSTALLED_APPS = [
     "notifications",
     "payments",
     "reviews",
-    "services",
     "search",
     "vacancy",
     "rest_framework",

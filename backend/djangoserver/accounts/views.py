@@ -116,8 +116,3 @@ class AuthMeView(APIView):
             "email": user.email,
             "name": user.name   
         }, status=status.HTTP_200_OK)
-<<<<<<< HEAD
-
-=======
-        
->>>>>>> a39201d10bc5cf5f72fbadf906fd6dad28519e67

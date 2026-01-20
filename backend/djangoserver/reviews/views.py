@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework import generics, permissions
 from reviews.models import Review
 from reviews.serializers import ReviewSerializer
-from reviews.services.rating_update import update_user_rating
+from reviews.service.rating_update import update_user_rating
 
 
 class IsReviewerPermission(permissions.BasePermission):
