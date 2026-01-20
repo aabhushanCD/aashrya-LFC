@@ -1,4 +1,10 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
 import Landing from "./pages/Landing";
 import SignIn from "./pages/auth/SignIn";
 import SignUp from "./pages/auth/SignUp";
@@ -9,6 +15,7 @@ import CareSeekerDashboard from "./pages/careseeker/CareSeekerDashboard";
 import CareRequestForm from "./pages/careseeker/CareRequestForm";
 import ManageCareRequest from "./pages/careseeker/ManageCareRequest";
 import ApplicationViewer from "./pages/careseeker/ApplicationViewer";
+import CreatePost from "./pages/careseeker/CreatePost";
 const App = () => {
   return (
     <Router>
@@ -19,6 +26,7 @@ const App = () => {
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/find-careseekers" element={<CareTakerDashboard />} />
         <Route path="/care-request/:id" element={<CareRequestDetails />} />
+    
         {/*Protected*/}
         <Route element={<ProtectedRoute requiredRole="careseeker" />}>
           <Route
@@ -28,7 +36,10 @@ const App = () => {
           <Route path="/post-care-request" element={<CareRequestForm />} />
           <Route path="/manage-care-request" element={<ManageCareRequest />} />
           <Route path="/applicants" element={<ApplicationViewer />} />
+          <Route path="/post-create" element={<CreatePost />} />
         </Route>
+        {/* ================= FALLBACK ================= */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );
