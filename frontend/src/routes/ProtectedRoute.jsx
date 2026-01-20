@@ -1,22 +1,25 @@
-import React from "react";
-import { Outlet, Navigate } from "react-router";
+import { Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const ProtectedRoute = ({ requiredRole }) => {
   const { user, loading, isAuthenticated } = useAuth();
 
   if (loading) {
-    // You can return a spinner or loading screen here
-    return <div>Loading...</div>;
+    return (
+      <div className="flex h-screen items-center justify-center">
+        Loading...
+      </div>
+    );
   }
 
   if (!isAuthenticated) {
     return <Navigate to="/sign-in" replace />;
   }
 
-  if (requiredRole && user.role !== requiredRole) {
+  if (requiredRole && user?.role !== requiredRole) {
     return <Navigate to="/" replace />;
   }
+
   return <Outlet />;
 };
 

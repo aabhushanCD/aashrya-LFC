@@ -12,7 +12,8 @@ export const AuthProvider = ({ children }) => {
       try {
         const data = await authService.getMe();
         setUser(data);
-      } catch (err) {
+      } catch (error) {
+        console.error(error.message);
         setUser(null);
       } finally {
         setLoading(false);
