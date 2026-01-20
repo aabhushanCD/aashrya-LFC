@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Briefcase, Building2, LogOut, Menu, X } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { NAVIGATION_MENU } from "../utils/data";
 import ProfileDropdown from "./ProfileDropdown";
 
@@ -52,7 +52,7 @@ const DashboardLayout = ({ activeMenu, children }) => {
 
   const handleNavigation = (itemId) => {
     setActiveNavItem(itemId);
-    navigate(`/${itemId}`);
+
     if (isMobile) {
       setSidebarOpen(false);
     }
