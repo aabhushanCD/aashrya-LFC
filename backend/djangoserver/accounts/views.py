@@ -10,6 +10,7 @@ from .authentication import CookieJWTAuthentication
 
 
 
+
 User = get_user_model()
 
 # Helper function to create tokens and set cookies
@@ -19,6 +20,7 @@ def set_jwt_cookies(response, user):
         key=settings.SIMPLE_JWT['AUTH_COOKIE'],
         value=str(refresh.access_token),
         httponly=True,
+        
         secure=settings.SIMPLE_JWT['AUTH_COOKIE_SECURE'],
         samesite='Lax',
         path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'],
