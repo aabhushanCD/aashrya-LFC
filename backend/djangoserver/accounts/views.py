@@ -10,6 +10,7 @@ from .authentication import CookieJWTAuthentication
 
 
 
+
 User = get_user_model()
 
 # Helper function to create tokens and set cookies
@@ -115,4 +116,3 @@ class AuthMeView(APIView):
             "email": user.email,
             "name": user.name   
         }, status=status.HTTP_200_OK)
-        
