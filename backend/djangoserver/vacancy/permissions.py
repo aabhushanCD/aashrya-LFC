@@ -11,7 +11,7 @@ class VacancyGroupPermission(BasePermission):
             return False
 
         if request.method == 'POST':
-            return request.user.role in ['careseeker', 'admin']
+            return request.user.role in ['careseeker', 'admin','caretaker']
 
         return True
 
