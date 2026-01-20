@@ -2,9 +2,14 @@ from pathlib import Path
 import os
 from datetime import timedelta
 from dotenv import load_dotenv
+from corsheaders.defaults import default_headers
 import dj_database_url
+import cloudinary
+
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+
 
 
 SECRET_KEY = os.getenv('SECRET_KEY')
@@ -18,8 +23,13 @@ ALLOWED_HOSTS = [
     'localhost',
 ]
 
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    'authorization',
+]
+
 
 INSTALLED_APPS = [
+    "corsheaders",
     'accounts',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -27,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    "corsheaders",  # for CORS
+    # for CORS
     "caretakers",
     "disputes",
     "documents",
@@ -40,14 +50,21 @@ INSTALLED_APPS = [
     "payments",
     "reviews",
     "services",
+<<<<<<< HEAD
     "search",
     
+=======
+    'rest_framework',
+    'cloudinary',
+    'cloudinary_storage',
+>>>>>>> a39201d10bc5cf5f72fbadf906fd6dad28519e67
 ]
 
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+     "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+    
 }
 
 SIMPLE_JWT = {
@@ -74,7 +91,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-CORS_ALLOW_ALL_ORIGINS = True
 
 ROOT_URLCONF = 'djangoserver.urls'
 
@@ -135,9 +151,21 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-
+CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",  # your React frontend
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
+
+
+
+cloudinary.config(
+    cloud_name = os.getenv('CLOUDINARY_NAME'),
+    api_key = os.getenv("API_KEY"),
+    api_secret = os.getenv("API_SECRET"),
+    secure = True
+)
+
+
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'

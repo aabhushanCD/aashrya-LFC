@@ -81,35 +81,35 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 # ==================== DOCUMENTS ====================
 
-class Document(models.Model):
-    """User uploaded documents (KYC, certifications, etc.)"""
+# class Document(models.Model):
+#     """User uploaded documents (KYC, certifications, etc.)"""
     
-    DOCUMENT_TYPES = (
-        ('id_proof', 'ID Proof'),
-        ('address_proof', 'Address Proof'),
-        ('certificate', 'Certificate'),
-        ('other', 'Other'),
-    )
+#     DOCUMENT_TYPES = (
+#         ('id_proof', 'ID Proof'),
+#         ('address_proof', 'Address Proof'),
+#         ('certificate', 'Certificate'),
+#         ('other', 'Other'),
+#     )
     
-    STATUS_CHOICES = (
-        ('pending', 'Pending Review'),
-        ('approved', 'Approved'),
-        ('rejected', 'Rejected'),
-    )
+#     STATUS_CHOICES = (
+#         ('pending', 'Pending Review'),
+#         ('approved', 'Approved'),
+#         ('rejected', 'Rejected'),
+#     )
     
-    document_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='documents')
-    document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
-    file_path = models.FileField(upload_to='documents/%Y/%m/%d/')
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    uploaded_at = models.DateTimeField(auto_now_add=True)
+#     document_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
+#     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='documents')
+#     document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
+#     file_url = models.URLField(max_length=1000)
+#     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+#     uploaded_at = models.DateTimeField(auto_now_add=True)
     
-    class Meta:
-        db_table = 'documents'
-        ordering = ['-uploaded_at']
+#     class Meta:
+#         db_table = 'documents'
+#         ordering = ['-uploaded_at']
     
-    def __str__(self):
-        return f"{self.user.name} - {self.document_type}"
+#     def __str__(self):
+#         return f"{self.user.name} - {self.document_type}"
 
 
 # ==================== CARETAKER PROFILE ====================

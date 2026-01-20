@@ -1,42 +1,18 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
-
-import Auth from "./layouts/Auth";
-import SignUp from "./pages/SignUp";
-import SignIn from "./pages/SignIn";
-
+import { StrictMode } from "react";
 import "./index.css";
+import App from "./App";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { AuthProvider } from "./context/AuthContext";
 
-const Root = () => {
-  return <Outlet />;
-};
+const root = createRoot(document.getElementById("root"));
 
-const router = createBrowserRouter([
-  {
-    path: "",
-    Component: Root,
-    children: [
-      {
-        path: "auth",
-        Component: Auth,
-        children: [
-          {
-            path: "sign-up",
-            Component: SignUp,
-          },
-          {
-            path: "sign-in",
-            Component: SignIn,
-          },
-        ],
-      },
-    ],
-  },
-]);
-
-createRoot(document.getElementById("root")).render(
+root.render(
   <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>
+    <AuthProvider>
+      <ToastContainer position="bottom-right" autoClose={3000} theme="light" />
+      <App />
+    </AuthProvider>
+  </StrictMode>,
 );
