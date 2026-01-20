@@ -5,7 +5,6 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 # Create your models here.
 class Review(models.Model):
     """User reviews and ratings"""
-    review_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     reviewer = models.ForeignKey(
         User,
         on_delete=models.CASCADE,

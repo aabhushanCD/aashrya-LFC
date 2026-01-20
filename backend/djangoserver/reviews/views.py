@@ -5,6 +5,14 @@ from reviews.serializers import ReviewSerializer
 from reviews.services.rating_update import update_user_rating
 
 
+class IsReviewerPermission(permissions.BasePermission):
+    """
+    Only the reviewer can update/delete their review
+    """
+
+    def has_object_permission(self, request, view, obj):
+        return obj.reviewer == request.user
+    
 class ReviewCreateAPIView(generics.CreateAPIView):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
@@ -17,7 +25,7 @@ class ReviewCreateAPIView(generics.CreateAPIView):
 class ReviewUpdateAPIView(generics.UpdateAPIView):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsReviewerPermission]
 
     def perform_update(self, serializer):
         review = serializer.save()
@@ -25,7 +33,7 @@ class ReviewUpdateAPIView(generics.UpdateAPIView):
         
 class ReviewDeleteAPIView(generics.DestroyAPIView):
     queryset = Review.objects.all()
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsReviewerPermission]
 
     def perform_destroy(self, instance):
         reviewee = instance.reviewee
