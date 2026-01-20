@@ -1,0 +1,187 @@
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework import status
+from ..models import Document
+from utils.cloudinaryService import (upload_file, delete_file, extract_public_id)
+
+
+class UploadDocumentView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        document_type = request.data.get("document_type")
+        file = request.FILES.get("file")
+        print(document_type)
+        #  validations
+        if not document_type:
+            return Response(
+                {"error": "document_type is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if document_type not in dict(Document.DOCUMENT_TYPES):
+            return Response(
+                {"error": "Invalid document_type"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not file:
+            return Response(
+                {"error": "file is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            #  upload to Cloudinary
+            upload = upload_file(
+                file=file,
+                folder="documents",
+                resource_type="raw"
+            )
+
+            document = Document.objects.create(
+                user=request.user,
+                document_type=document_type,
+                file_url=upload["url"]
+            )
+
+            return Response(
+                {
+                    "success": True,
+                    "message": "Document uploaded successfully",
+                    "document": {
+                        "document_id": document.document_id,
+                        "document_type": document.document_type,
+                        "file_url": document.file_url,
+                        "status": document.status
+                    }
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+class ReuploadDocumentView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def put(self, request):
+        document_type = request.data.get("document_type")
+        file = request.FILES.get("file")
+
+        # -------- Validations --------
+        if not document_type:
+            return Response(
+                {"error": "document_type is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if document_type not in dict(Document.DOCUMENT_TYPES):
+            return Response(
+                {"error": "Invalid document_type"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not file:
+            return Response(
+                {"error": "file is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            document = Document.objects.get(
+                user=request.user,
+                document_type=document_type
+            )
+        except Document.DoesNotExist:
+            return Response(
+                {"error": "Document does not exist. Upload first."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        try:
+            # -------- Delete old file --------
+            old_public_id = extract_public_id(document.file_url)
+            if old_public_id:
+                delete_file(old_public_id, resource_type="raw")
+
+            # -------- Upload new file --------
+            upload = upload_file(
+                file=file,
+                folder="documents",
+                resource_type="raw"
+            )
+
+            # -------- Update document --------
+            document.file_url = upload["url"]
+            document.status = "pending"
+            document.reviewed_at = None
+            document.reviewed_by = None
+            document.rejection_reason = ""
+            document.save()
+
+            return Response(
+                {
+                    "success": True,
+                    "message": "Document reuploaded successfully",
+                    "document": {
+                        "document_id": document.document_id,
+                        "document_type": document.document_type,
+                        "file_url": document.file_url,
+                        "status": document.status
+                    }
+                },
+                status=status.HTTP_200_OK
+            )
+
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class DeleteDocumentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, document_id):
+        try:
+            document = Document.objects.get(
+                document_id=document_id,
+                user=request.user  #  user can delete only own document
+            )
+        except Document.DoesNotExist:
+            return Response(
+                {"error": "Document not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        try:
+            public_id = extract_public_id(document.file_url)
+
+            if public_id:
+                delete_file(public_id, resource_type="raw")
+
+            document.delete()
+
+            return Response(
+                {
+                    "success": True,
+                    "message": "Document deleted successfully"
+                },
+                status=status.HTTP_200_OK
+            )
+
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+

@@ -5,6 +5,10 @@ from django.contrib.auth import get_user_model, authenticate
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.conf import settings
+from .authentication import CookieJWTAuthentication 
+
+
+
 
 
 User = get_user_model()
@@ -16,6 +20,7 @@ def set_jwt_cookies(response, user):
         key=settings.SIMPLE_JWT['AUTH_COOKIE'],
         value=str(refresh.access_token),
         httponly=True,
+        
         secure=settings.SIMPLE_JWT['AUTH_COOKIE_SECURE'],
         samesite='Lax',
         path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'],
@@ -100,14 +105,16 @@ class LogoutView(APIView):
 
 # --------------------- AUTH ME ---------------------
 class AuthMeView(APIView):
+    authentication_classes = [CookieJWTAuthentication] 
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         user = request.user
         return Response({
             "id": user.id,
+            "role":user.role,
             "phone": user.phone,
             "email": user.email,
-            "name": user.name
+            "name": user.name   
         }, status=status.HTTP_200_OK)
-
+        
