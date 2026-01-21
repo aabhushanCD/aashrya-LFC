@@ -1,7 +1,7 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
-from caretakers.models import CaretakerProfile
+from caretakers.models import UserProfile
 import uuid
 
 
@@ -114,7 +114,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 # ==================== CARETAKER PROFILE ====================
 
-# class CaretakerProfile(models.Model):
+# class UserProfile(models.Model):
 #     """Extended profile for caretakers"""
     
 #     VERIFICATION_STATUS = (
@@ -171,7 +171,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 #     )
     
 #     service_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
-#     caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE, related_name='services')
+#     caretaker = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='services')
 #     category = models.ForeignKey(ServiceCategory, on_delete=models.PROTECT)
 #     service_name = models.CharField(max_length=255)
 #     description = models.TextField()
@@ -204,7 +204,7 @@ class Availability(models.Model):
     )
     
     availability_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
-    caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE, related_name='availabilities')
+    caretaker = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='availabilities')
     day_of_week = models.CharField(max_length=20, choices=DAYS_OF_WEEK)
     start_time = models.TimeField()
     end_time = models.TimeField()
@@ -287,7 +287,7 @@ class Agreement(models.Model):
     
     agreement_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     request = models.OneToOneField(CareRequest, on_delete=models.CASCADE, related_name='agreement')
-    caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE, related_name='agreements')
+    caretaker = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='agreements')
     agreed_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
