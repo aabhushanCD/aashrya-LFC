@@ -100,7 +100,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 #     document_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
 #     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='documents')
 #     document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
-#     file_url = models.URLField(max_length=1000)
+#     file_path = models.FileField(upload_to='documents/%Y/%m/%d/')
 #     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
 #     uploaded_at = models.DateTimeField(auto_now_add=True)
     

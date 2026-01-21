@@ -16,21 +16,17 @@ class UserProfile(models.Model):
     # user_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='user_profile')
     experience_years = models.IntegerField(validators=[MinValueValidator(0)], default=0)
-    certifications = models.TextField(blank=True, null=True)
+    certifications = models.TextField(blank=True, null=True, help_text="Comma-separated list of certifications")
     bio = models.TextField(blank=True, null=True, max_length=1000)
     hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     avg_rating = models.FloatField(default=0.0)
     rating_count = models.PositiveIntegerField(default=0)
     verification_status = models.CharField(max_length=20, choices=VERIFICATION_STATUS, default='pending')
-
-    # ✅ ADD THESE
-    location = models.CharField(max_length=255, blank=True, null=True)
-    latitude = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True)
-    longitude = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True)
-    document = models.FileField(upload_to="caretaker_docs/", blank=True, null=True)
-
+    
     class Meta:
         db_table = 'caretaker_profiles'
-
+    
     def __str__(self):
         return f"Caretaker: {self.user.name}"
+
+
