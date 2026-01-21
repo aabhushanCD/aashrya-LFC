@@ -2,7 +2,7 @@
 # from rest_framework.response import Response
 # from rest_framework.permissions import IsAuthenticated
 # from accounts.models import User, Location
-# from caretakers.models import CaretakerProfile
+# from caretakers.models import UserProfile
 # from .serializers import LocationSerializer
 # import math
 
@@ -30,7 +30,7 @@
 #         max_distance = float(request.GET.get("max_distance", 50))  # default 50 km
 
 #         # Get all caretakers
-#         caretakers = CaretakerProfile.objects.all()
+#         caretakers = UserProfile.objects.all()
 #         results = []
 
 #         for caretaker in caretakers:

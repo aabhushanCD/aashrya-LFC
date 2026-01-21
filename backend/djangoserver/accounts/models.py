@@ -114,7 +114,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 # ==================== CARETAKER PROFILE ====================
 
-# class CaretakerProfile(models.Model):
+# class UserProfile(models.Model):
 #     """Extended profile for caretakers"""
     
 #     VERIFICATION_STATUS = (
@@ -171,7 +171,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 #     )
     
 #     service_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
-#     caretaker = models.ForeignKey(CaretakerProfile, on_delete=models.CASCADE, related_name='services')
+#     caretaker = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='services')
 #     category = models.ForeignKey(ServiceCategory, on_delete=models.PROTECT)
 #     service_name = models.CharField(max_length=255)
 #     description = models.TextField()
