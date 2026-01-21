@@ -12,7 +12,7 @@ class VacancyGroupPermission(BasePermission):
         role = getattr(request.user, 'role', None)
 
         if request.method == 'POST':
-            return role in ['careseeker', 'admin']
+            return request.user.role in ['careseeker', 'admin','caretaker']
 
         return True
 
