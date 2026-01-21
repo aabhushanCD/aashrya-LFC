@@ -14,11 +14,7 @@ class Vacancy(models.Model):
     status = models.CharField(max_length=50, default='open')
     work_type = models.CharField(max_length=50, default='full-time')    
     
-<<<<<<< HEAD
     def __str__(self):
         return self.title
     
-=======
-    def _str_(self):
-        return self.title
->>>>>>> a39201d10bc5cf5f72fbadf906fd6dad28519e67
+
