@@ -158,18 +158,12 @@ INSTALLED_APPS = [
     "caretakers",
     "disputes",
     "documents",
-
     "location",
-
     "vacancy",
-
     "notifications",
     "payments",
     "reviews",
-    "services",
-
     "search",
-
     'rest_framework',
     'cloudinary',
     'cloudinary_storage',
