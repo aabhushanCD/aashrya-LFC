@@ -10,6 +10,8 @@ urlpatterns = [
     path('api/search/', include('search.urls')),
     path('api/location/', include('location.urls')),
     path('', home),
+    
+    path('api/reviews/', include('reviews.urls')),
 ]
 
 
