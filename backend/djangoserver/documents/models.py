@@ -30,7 +30,7 @@ class Document(models.Model):
 
     document_type = models.CharField(
         max_length=50,
-        choices=DOCUMENT_TYPES
+        choices =DOCUMENT_TYPES
     )
 
     file_url = models.URLField(max_length=1000)
