@@ -1,7 +1,6 @@
-# # search/filters.py
 # from datetime import datetime
 # from accounts.models import  Availability
-# from caretakers.models import UserProfile 
+# from caretakers.models import CaretakerProfile 
 
 
 # def filter_by_availability(qs, day, time):
