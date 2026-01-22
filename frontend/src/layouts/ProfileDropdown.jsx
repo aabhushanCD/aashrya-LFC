@@ -1,9 +1,18 @@
 import { ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 const ProfileDropdown = ({ isOpen, onToggle, avatar, name, onLogout }) => {
   const navigate = useNavigate();
-
+  const { logout } = useAuth();
+  const handleLogout = async () => {
+    try {
+      await logout(); // clears user state and calls API
+      navigate("/"); // redirect to landing page
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
+  };
   return (
     <div className="relative">
       <button
@@ -38,7 +47,7 @@ const ProfileDropdown = ({ isOpen, onToggle, avatar, name, onLogout }) => {
           <div className="mt-2 pt-2">
             <a
               className="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-              href="#"
+              onClick={handleLogout}
             >
               Sign Out
             </a>
