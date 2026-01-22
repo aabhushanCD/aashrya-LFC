@@ -1,6 +1,6 @@
 
-
 # search/views.py
+from django.db.models.manager import BaseManager
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -50,7 +50,7 @@ class CaretakerSearchView(APIView):
         )
 
         # ---------------- Base Query ----------------
-        caretakers = (
+        caretakers: BaseManager[UserProfile] = (
             UserProfile.objects
             .select_related("user")
             .prefetch_related("availabilities")
