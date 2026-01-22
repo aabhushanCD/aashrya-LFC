@@ -1,12 +1,12 @@
 
-
 # search/views.py
+from django.db.models.manager import BaseManager
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from datetime import datetime
 
-from caretakers.models import CaretakerProfile
+from caretakers.models import UserProfile
 from location.models import Location
 from location.utils import haversine
 
@@ -50,8 +50,8 @@ class CaretakerSearchView(APIView):
         )
 
         # ---------------- Base Query ----------------
-        caretakers = (
-            CaretakerProfile.objects
+        caretakers: BaseManager[UserProfile] = (
+            UserProfile.objects
             .select_related("user")
             .prefetch_related("availabilities")
         )

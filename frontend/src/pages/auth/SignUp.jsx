@@ -19,6 +19,7 @@ import {
   validateAvatar,
 } from "../../utils/helper";
 import { useNavigate } from "react-router";
+import { authService } from "../../services/authService";
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ const SignUp = () => {
     phone: "",
     password: "",
     email: "",
-    avatar: null,
+    // avatar: null,
   });
   const [formState, setFormState] = useState({
     loading: false,
@@ -61,37 +62,37 @@ const SignUp = () => {
       }));
     }
   };
-  const handleAvatarChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const error = validateAvatar(file);
-      if (error) {
-        setFormData((prev) => ({
-          ...prev,
-          errors: { ...prev.errors, avatar: error },
-        }));
-        return;
-      }
-      setFormData((prev) => ({ ...prev, avatar: file }));
-      // Create Preview
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setFormState((prev) => ({
-          ...prev,
-          avatarPreview: e.target.result,
-          errors: { ...prev.errors, avatar: "" },
-        }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  // const handleAvatarChange = (e) => {
+  //   const file = e.target.files[0];
+  //   if (file) {
+  //     const error = validateAvatar(file);
+  //     if (error) {
+  //       setFormData((prev) => ({
+  //         ...prev,
+  //         errors: { ...prev.errors, avatar: error },
+  //       }));
+  //       return;
+  //     }
+  //     setFormData((prev) => ({ ...prev, avatar: file }));
+  //     // Create Preview
+  //     const reader = new FileReader();
+  //     reader.onload = (e) => {
+  //       setFormState((prev) => ({
+  //         ...prev,
+  //         avatarPreview: e.target.result,
+  //         errors: { ...prev.errors, avatar: "" },
+  //       }));
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
   const validateForm = () => {
     const errors = {
       name: !formData.name ? "Enter full name" : "",
       phone: validatePhone(formData.phone),
       password: validatePassword(formData.password),
       role: !formData.role ? "Please select a role" : "",
-      avatar: "",
+      // avatar: "",
     };
     // Remove Empty Errors
     Object.keys(errors).forEach((key) => {
@@ -102,9 +103,12 @@ const SignUp = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log(formData);
     if (!validateForm()) return;
     setFormState((prev) => ({ ...prev, loading: true }));
     try {
+      const res = await authService.register(formData);
+      console.log(res.message);
     } catch (error) {
       console.log("error", error);
       setFormState((prev) => ({
@@ -292,7 +296,7 @@ const SignUp = () => {
             )}
           </div>
           {/*Avatar*/}
-          <div className="">
+          {/* <div className="">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Profile Picture (Optional)
             </label>
@@ -334,7 +338,7 @@ const SignUp = () => {
                 {formState.errors.avatar}
               </p>
             )}
-          </div>
+          </div> */}
           {/*Submit Error*/}
           {formState.errors.submit && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
