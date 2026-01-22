@@ -9,8 +9,6 @@ from .authentication import CookieJWTAuthentication
 
 
 
-
-
 User = get_user_model()
 
 # Helper function to create tokens and set cookies
