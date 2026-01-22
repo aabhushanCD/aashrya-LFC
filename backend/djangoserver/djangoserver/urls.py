@@ -12,6 +12,9 @@ urlpatterns = [
     path('', home),
     path('api/search/', include('search.urls')),
     path('api/location/', include('location.urls')),
+    path('api/disputes/', include('disputes.urls')),
 ]
+
+
 
 
