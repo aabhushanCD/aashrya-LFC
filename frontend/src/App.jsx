@@ -16,6 +16,9 @@ import CareRequestForm from "./pages/careseeker/CareRequestForm";
 import ManageCareRequest from "./pages/careseeker/ManageCareRequest";
 import ApplicationViewer from "./pages/careseeker/ApplicationViewer";
 import CreatePost from "./pages/careseeker/CreatePost";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminSidebar from "./pages/admin/AdminSidebar";
+import CareRequests from "./pages/admin/CareRequest";
 const App = () => {
   return (
     <Router>
@@ -26,7 +29,7 @@ const App = () => {
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/find-careseekers" element={<CareTakerDashboard />} />
         <Route path="/care-request/:id" element={<CareRequestDetails />} />
-    
+
         {/*Protected*/}
         <Route element={<ProtectedRoute requiredRole="careseeker" />}>
           <Route
@@ -40,6 +43,16 @@ const App = () => {
         </Route>
         {/* ================= FALLBACK ================= */}
         <Route path="*" element={<Navigate to="/" replace />} />
+
+        {/* ________________Admin______________________ */}
+
+        <Route path="/admin" element={<AdminSidebar />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="care-requests" element={<CareRequests />} />
+          {/* <Route path="caregivers" element={<Caregivers />} />
+          <Route path="care-seekers" element={<CareSeekers />} />
+          <Route path="services" element={<Services />} /> */}
+        </Route>
       </Routes>
     </Router>
   );
