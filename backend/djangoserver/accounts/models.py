@@ -273,31 +273,31 @@ class CareRequest(models.Model):
         return f"Request {self.request_id} by {self.vendor.name}"
 
 
-# ==================== AGREEMENTS ====================
+# # ==================== AGREEMENTS ====================
 
-class Agreement(models.Model):
-    """Service agreements between caretaker and vendor"""
+# class Agreement(models.Model):
+#     """Service agreements between caretaker and vendor"""
     
-    STATUS_CHOICES = (
-        ('pending', 'Pending'),
-        ('active', 'Active'),
-        ('completed', 'Completed'),
-        ('terminated', 'Terminated'),
-    )
+#     STATUS_CHOICES = (
+#         ('pending', 'Pending'),
+#         ('active', 'Active'),
+#         ('completed', 'Completed'),
+#         ('terminated', 'Terminated'),
+#     )
     
-    agreement_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
-    request = models.OneToOneField(CareRequest, on_delete=models.CASCADE, related_name='agreement')
-    caretaker = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='agreements')
-    agreed_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    start_date = models.DateTimeField()
-    end_date = models.DateTimeField()
-    agreement_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+#     agreement_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
+#     request = models.OneToOneField(CareRequest, on_delete=models.CASCADE, related_name='agreement')
+#     caretaker = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='agreements')
+#     agreed_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+#     start_date = models.DateTimeField()
+#     end_date = models.DateTimeField()
+#     agreement_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     
-    class Meta:
-        db_table = 'agreements'
+#     class Meta:
+#         db_table = 'agreements'
     
-    def __str__(self):
-        return f"Agreement {self.agreement_id}"
+#     def __str__(self):
+#         return f"Agreement {self.agreement_id}"
 
 
 # ==================== ESCROW & PAYMENTS ====================
