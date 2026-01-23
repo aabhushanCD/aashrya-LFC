@@ -1,25 +1,3 @@
-# from rest_framework.views import APIView
-# from rest_framework.permissions import IsAuthenticated
-# from rest_framework.response import Response
-# from .models import Agreement
-# from accounts.models import UserProfile 
-# from accounts.models import CareRequest  
-
-# class ApplyAgreementView(APIView):
-#     permission_classes = [IsAuthenticated]
-
-#     def post(self, request, vacancy_id):
-#         return Response({"message": "Applied successfully"})
-
-# class AgreementActionView(APIView):
-#     permission_classes = [IsAuthenticated]
-
-#     def post(self, request, agreement_id):
-        
-#         action = request.data.get("action")  # 'accept' or 'reject'
-        
-#         return Response({"message": f"Agreement {action}ed"})
-
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
