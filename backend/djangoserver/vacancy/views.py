@@ -20,7 +20,7 @@ class VacancyListCreateAPIView(generics.ListCreateAPIView):
         if user.groups.filter(name='Caretaker').exists():
             return Vacancy.objects.all()
 
-        return Vacancy.objects.none()  # anonymous or other users
+        return Vacancy.objects.all()  # anonymous or other users
 
     def perform_create(self, serializer):
         serializer.save(posted_by=self.request.user)  # automatically set user
