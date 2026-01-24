@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+// import { motion } from "framer-motion";
 import { Phone, AlertCircle, Lock, Eye, EyeOff, Loader } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router";
@@ -10,6 +10,7 @@ const SignIn = () => {
     phone: "",
     password: "",
   });
+
   const [formState, setFormState] = useState({
     loading: false,
     errors: {},

@@ -7,6 +7,10 @@ export const API_PATHS = {
     LOGOUT: `${API_BASE}auth/logout/`,
     ME: `${API_BASE}auth/authme/`,
   },
+  admin: {
+    document: `${API_BASE}document/admin/documents/pending/`,
+    verify: `${API_BASE}document/admin/documents/`,
+  },
 };
 
 export default API_PATHS;
