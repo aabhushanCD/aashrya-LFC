@@ -7,4 +7,5 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('authme/', AuthMeView.as_view(), name='authme'),
 
+
 ]
