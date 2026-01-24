@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'cloudinary_storage',
     'location',
     'search',
+    'agreement',
 ]
 
 REST_FRAMEWORK = {
@@ -139,8 +140,6 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",  # your React frontend
-]
+
 
 AUTH_USER_MODEL = 'accounts.User'

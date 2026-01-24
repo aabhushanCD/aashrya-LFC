@@ -6,15 +6,18 @@ from ..models import Document
 from ..permissions import IsAdminUserOnly
 from django.shortcuts import get_object_or_404
 
-
+from rest_framework.permissions import IsAuthenticated
+from ..authentication import CookieJWTAuthentication
 
 class AdminVerifyDocumentView(APIView):
-    permission_classes = [IsAdminUserOnly]
+    authentication_classes = [CookieJWTAuthentication]
+    permission_classes = [IsAuthenticated, IsAdminUserOnly]
 
     def patch(self, request, document_id):
         """
         status: approved | rejected
         """
+       
         document = get_object_or_404(Document, document_id=document_id)
 
         new_status = request.data.get("status")
@@ -38,7 +41,8 @@ class AdminVerifyDocumentView(APIView):
         
         
 class AdminPendingDocumentsView(APIView):
-    permission_classes = [IsAdminUserOnly]
+    authentication_classes = [CookieJWTAuthentication]
+    permission_classes = [IsAuthenticated, IsAdminUserOnly]
 
     def get(self, request):
         documents = Document.objects.filter(status="pending")
@@ -47,9 +51,11 @@ class AdminPendingDocumentsView(APIView):
             {
                 "document_id": doc.document_id,
                 "user": doc.user.id,
+                "role":doc.user.role,
                 "document_type": doc.document_type,
                 "file_url": doc.file_url,
-                "uploaded_at": doc.uploaded_at
+                "uploaded_at": doc.uploaded_at,
+                "status":doc.status,
             }
             for doc in documents
         ]
