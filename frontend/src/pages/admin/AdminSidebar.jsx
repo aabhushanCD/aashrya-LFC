@@ -46,7 +46,7 @@ function AdminSidebar() {
       toast.success("Logged out successfully");
       navigate("/login");
     } catch (error) {
-      toast.error("Failed to logout");
+      toast.error("Failed to logout",error);
     }
   };
 
@@ -67,7 +67,7 @@ function AdminSidebar() {
           </Link>
 
           <div className="space-y-2">
-            <NavLink to="dashboard" className={navLinkClasses}>
+            <NavLink to="/admin" className={navLinkClasses}>
               <LayoutDashboard size={20} />
               Dashboard
             </NavLink>
