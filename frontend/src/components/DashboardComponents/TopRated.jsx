@@ -35,7 +35,7 @@ function TopRatedCourses() {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
       <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        Top Rated Courses
+       Top Care-Taker
       </h3>
       <div className="overflow-x-auto">
         <table className="w-full">
@@ -45,11 +45,9 @@ function TopRatedCourses() {
                 Rank
               </th>
               <th className="text-left py-3 px-4 text-sm font-medium text-gray-600 dark:text-gray-300">
-                Course Name
+                 Name
               </th>
-              <th className="text-left py-3 px-4 text-sm font-medium text-gray-600 dark:text-gray-300">
-                Instructor
-              </th>
+              
               <th className="text-left py-3 px-4 text-sm font-medium text-gray-600 dark:text-gray-300">
                 Rating
               </th>

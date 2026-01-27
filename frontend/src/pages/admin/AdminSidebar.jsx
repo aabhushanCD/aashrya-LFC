@@ -28,7 +28,6 @@ import {
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
 
-
 function AdminSidebar() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -46,7 +45,7 @@ function AdminSidebar() {
       toast.success("Logged out successfully");
       navigate("/login");
     } catch (error) {
-      toast.error("Failed to logout",error);
+      toast.error("Failed to logout", error);
     }
   };
 
@@ -67,7 +66,7 @@ function AdminSidebar() {
           </Link>
 
           <div className="space-y-2">
-            <NavLink to="/admin" className={navLinkClasses}>
+            <NavLink to="" end className={navLinkClasses}>
               <LayoutDashboard size={20} />
               Dashboard
             </NavLink>
