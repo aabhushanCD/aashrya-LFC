@@ -41,8 +41,6 @@ const App = () => {
           <Route path="/applicants" element={<ApplicationViewer />} />
           <Route path="/post-create" element={<CreatePost />} />
         </Route>
-        {/* ================= FALLBACK ================= */}
-        <Route path="*" element={<Navigate to="/" replace />} />
 
         {/* ________________Admin______________________ */}
 
@@ -53,6 +51,8 @@ const App = () => {
           <Route path="care-seekers" element={<CareSeekers />} />
           <Route path="services" element={<Services />} /> */}
         </Route>
+        {/* ================= FALLBACK ================= */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );
