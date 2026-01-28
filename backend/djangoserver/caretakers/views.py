@@ -128,6 +128,7 @@ class AdminGetAllUsersProfile(APIView):
                     "name": user.name,
                     "email": user.email,
                     "role": user.role,
+                    "phone":user.phone,
                     "profile": {
                         "location": profile.location if profile else None,
                         "latitude": profile.latitude if profile else None,
