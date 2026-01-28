@@ -70,6 +70,7 @@ class ReviewCreateAPIView(APIView):
             status=status.HTTP_201_CREATED
         )
 
+
 class ReviewUpdateAPIView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsReviewerPermission]
 
@@ -77,7 +78,6 @@ class ReviewUpdateAPIView(APIView):
         review = get_object_or_404(Review, pk=pk)
         if request.user.role != "admin":
             from django.utils import timezone
-            from datetime import timedelta
 
             if timezone.now() > review.created_at + UPDATE_WINDOW:
                 raise PermissionDenied(
@@ -147,25 +147,25 @@ class ReviewListAPIView(APIView):
         )
 
 class ReviewDetailAPIView(APIView):
-        permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated]
 
-        def get(self, request, pk):
-            review = get_object_or_404(Review, pk=pk)
-            if (
-                not review.is_visible and
-                request.user.role != "admin"
-            ):
-                raise PermissionDenied(
-                    "This review is not visible yet."
-                )
-
-
-            serializer = ReviewSerializer(review)
-
-            return Response(
-                serializer.data,
-                status=status.HTTP_200_OK
+    def get(self, request, pk):
+        review = get_object_or_404(Review, pk=pk)
+        if (
+            not review.is_visible and
+            request.user.role != "admin"
+        ):
+            raise PermissionDenied(
+                "This review is not visible yet."
             )
+
+
+        serializer = ReviewSerializer(review)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
 
 class ReviewVisibilityUpdateAPIView(APIView):
     """
