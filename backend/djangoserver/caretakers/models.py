@@ -22,7 +22,7 @@ class UserProfile(models.Model):
     avg_rating = models.FloatField(default=0.0)
     rating_count = models.PositiveIntegerField(default=0)
     verification_status = models.CharField(max_length=20, choices=VERIFICATION_STATUS, default='pending')
-    
+   
     class Meta:
         db_table = 'User_Profile'
     
