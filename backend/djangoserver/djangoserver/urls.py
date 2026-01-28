@@ -2,18 +2,22 @@ from django.contrib import admin
 from django.urls import path, include
 from .views import home  # import home view
 
-
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/vacancy/', include('vacancy.urls')),
     path('api/auth/', include('accounts.urls')),
     path('api/document/', include('documents.urls')),
-    path('', home),
     path('api/search/', include('search.urls')),
     path('api/location/', include('location.urls')),
     path('api/',include('caretakers.urls')),
     # path('api/reviews/', include('reviews.urls')),
+    path('api/disputes/', include('disputes.urls')),
+    path('', home),
+    
+    path('api/reviews/', include('reviews.urls')),
+    path('api/agreement/', include('agreement.urls')),
 ]
+
+
 
 

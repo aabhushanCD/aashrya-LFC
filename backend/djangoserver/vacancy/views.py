@@ -10,14 +10,17 @@ class VacancyListCreateAPIView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-
-        if user.groups.filter(name='Admin').exists():
+        
+        if not user.is_authenticated:
             return Vacancy.objects.all()
 
-        if user.groups.filter(name='Recruiter').exists():
+        if user.role == 'admin':
+            return Vacancy.objects.all()
+
+        if user.role == 'careseeker':
             return Vacancy.objects.filter(posted_by=user)
 
-        if user.groups.filter(name='Caretaker').exists():
+        if user.role == 'caretaker':
             return Vacancy.objects.all()
 
         return Vacancy.objects.all()  # anonymous or other users
@@ -33,13 +36,16 @@ class VacancyRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView)
     def get_queryset(self):
         user = self.request.user
 
-        if user.groups.filter(name='Admin').exists():
+        if not user.is_authenticated:
+            return Vacancy.objects.all()
+        
+        if user.role == 'admin':
             return Vacancy.objects.all()
 
-        if user.groups.filter(name='Recruiter').exists():
+        if user.role == 'careseeker':
             return Vacancy.objects.filter(posted_by= user)
         
-        if user.groups.filter(name='Caretaker').exists():
+        if user.role == 'caretaker':
             return Vacancy.objects.all()
 
         return Vacancy.objects.none()
