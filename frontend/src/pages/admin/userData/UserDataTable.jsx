@@ -17,12 +17,12 @@ const UserDatatable = ({ data }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 10;
 
-  const totalPages = Math.ceil(data.length / rowsPerPage);
+  const totalPages = Math.ceil(data?.length / rowsPerPage);
 
   // Get current page data
-  const currentData = data.slice(
+  const currentData = data?.slice(
     (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
+    currentPage * rowsPerPage,
   );
 
   const goToNextPage = () => {
@@ -50,7 +50,7 @@ const UserDatatable = ({ data }) => {
           </TableHeader>
 
           <TableBody>
-            {currentData.length > 0 ? (
+            {currentData?.length > 0 ? (
               currentData.map((req, index) => (
                 <TableRow
                   key={index}
