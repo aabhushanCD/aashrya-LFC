@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'cloudinary_storage',
     'location',
     'search',
+    'agreement',
 ]
 
 REST_FRAMEWORK = {
