@@ -19,6 +19,7 @@ import CreatePost from "./pages/careseeker/CreatePost";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminSidebar from "./pages/admin/AdminSidebar";
 import CareRequests from "./pages/admin/CareRequest";
+import UserDatatable from "./pages/admin/userData/userDataTable";
 const App = () => {
   return (
     <Router>
@@ -47,8 +48,8 @@ const App = () => {
         <Route path="/admin" element={<AdminSidebar />}>
           <Route index element={<AdminDashboard />} />
           <Route path="care-requests" element={<CareRequests />} />
-          {/* <Route path="caregivers" element={<Caregivers />} />
-          <Route path="care-seekers" element={<CareSeekers />} />
+          <Route path="user-manage" element={<UserDatatable />} />
+          {/* <Route path="care-seekers" element={<CareSeekers />} />
           <Route path="services" element={<Services />} /> */}
         </Route>
         {/* ================= FALLBACK ================= */}

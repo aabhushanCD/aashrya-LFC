@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import UserDatatable from "./userDataTable";
 import { Loader2 } from "lucide-react";
+import axiosInstance from "../../../utils/axiosInstance";
 
 function UserList() {
   const [users, setUsers] = useState([]);
@@ -17,7 +18,7 @@ function UserList() {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        const res = await axios.get(`${API_URL}/admin/user-list`, {
+        const res = await axiosInstance.get(`${API_URL}/admin/user-list`, {
           withCredentials: true,
         });
         const formatted = res?.data?.users?.map((u) => ({ user: u })) || [];
@@ -80,7 +81,7 @@ function UserList() {
       <h1 className="pb-4 font-semibold">Total users: {totalUsers}</h1>
 
       {/* User Table */}
-      <UserDatatable data={filteredUsers}  />
+      <UserDatatable data={filteredUsers} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 
 from reviews.models import Review
+from vacancy.models import Vacancy
 
 User = get_user_model()
 
@@ -11,21 +12,25 @@ class ReviewSerializer(serializers.ModelSerializer):
     reviewee = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all()
     )
+    job = serializers.PrimaryKeyRelatedField(queryset = Vacancy.objects.all())
 
     class Meta:
         model = Review
         fields = [
-            "review_id",
+            "id",
             "reviewer",
             "reviewee",
             "rating",
+            "job",
             "comment",
             "created_at",
+            "is_visible",
         ]
         read_only_fields = [
-            "review_id",
             "reviewer",
             "created_at",
+            "id",
+            "is_visible",
         ]
 
     def validate(self, attrs):
