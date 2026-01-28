@@ -6,7 +6,7 @@ from rest_framework import status
 from .models import CaretakerProfile
 from django.contrib.auth import get_user_model
 from .serializers import CaretakerProfileSerializer
-
+from .permissions import IsAdminUserOnly
 User = get_user_model()
 
 class ProfileUpdate(APIView):
@@ -14,8 +14,6 @@ class ProfileUpdate(APIView):
 
     def put(self, request):
         user = request.user   
-      
-
         try:
             profile = CaretakerProfile.objects.get(user=user)
         except CaretakerProfile.DoesNotExist:
@@ -102,3 +100,37 @@ class GetUserProfile(APIView):
         }
 
         return Response(response, status=status.HTTP_200_OK)
+
+
+
+class AdminGetAllUsersProfile(APIView):
+    permission_classes = [IsAuthenticated, IsAdminUserOnly]
+
+    def get(self, request):
+        users = User.objects.all().select_related()
+
+        data = []
+
+        for user in users:
+            profile = CaretakerProfile.objects.filter(user=user).first()
+
+            data.append({
+                "user_id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "role": user.role,
+                "profile": {
+                    "location": profile.location if profile else None,
+                    "latitude": profile.latitude if profile else None,
+                    "longitude": profile.longitude if profile else None,
+                    "document": profile.document.url if profile and profile.document else None,
+                }
+            })
+
+        return Response(
+            {
+                "count": len(data),
+                "users": data
+            },
+            status=status.HTTP_200_OK
+        )
