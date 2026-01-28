@@ -18,9 +18,7 @@ function UserList() {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        const res = await axiosInstance.get(`${API_URL}/admin/user-list`, {
-          withCredentials: true,
-        });
+        const res = await axiosInstance.get(`${API_URL}/admin/users/profiles/`);
         const formatted = res?.data?.users?.map((u) => ({ user: u })) || [];
 
         setUsers(formatted);
