@@ -1,11 +1,11 @@
 from django.db import models
-import uuid
+
 from django.core.validators import MinValueValidator
 from django.conf import settings
 
 # Create your models here.
 class UserProfile(models.Model):
-    """Extended profile for caretakers"""
+    """Extended profile for UserProfile"""
     
     VERIFICATION_STATUS = (
         ('pending', 'Pending'),
@@ -24,9 +24,9 @@ class UserProfile(models.Model):
     verification_status = models.CharField(max_length=20, choices=VERIFICATION_STATUS, default='pending')
     
     class Meta:
-        db_table = 'caretaker_profiles'
+        db_table = 'User_Profile'
     
     def __str__(self):
-        return f"Caretaker: {self.user.name}"
+        return f"UserProfile: {self.user.name}"
 
 

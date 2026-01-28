@@ -19,7 +19,8 @@ import CreatePost from "./pages/careseeker/CreatePost";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminSidebar from "./pages/admin/AdminSidebar";
 import CareRequests from "./pages/admin/CareRequest";
-import UserDatatable from "./pages/admin/userData/userDataTable";
+
+import UserList from "./pages/admin/userData/UserList";
 const App = () => {
   return (
     <Router>
@@ -48,7 +49,7 @@ const App = () => {
         <Route path="/admin" element={<AdminSidebar />}>
           <Route index element={<AdminDashboard />} />
           <Route path="care-requests" element={<CareRequests />} />
-          <Route path="user-manage" element={<UserDatatable />} />
+          <Route path="user-manage" element={<UserList />} />
           {/* <Route path="care-seekers" element={<CareSeekers />} />
           <Route path="services" element={<Services />} /> */}
         </Route>

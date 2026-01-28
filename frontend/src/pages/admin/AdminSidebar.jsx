@@ -76,9 +76,9 @@ function AdminSidebar() {
               Care Requests
             </NavLink>
 
-            <NavLink to="caregivers" className={navLinkClasses}>
+            <NavLink to="user-manage" className={navLinkClasses}>
               <UserCheck size={20} />
-              Caregivers
+              Manage Users
             </NavLink>
 
             <NavLink to="care-seekers" className={navLinkClasses}>
