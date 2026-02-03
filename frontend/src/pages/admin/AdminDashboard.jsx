@@ -1,28 +1,30 @@
-
-import TopContributors from "../../components/DashboardComponents/TopContributers";
-import TopRatedCourses from "../../components/DashboardComponents/TopRated";
-import TopEnrolledCourses from "../../components/DashboardComponents/TopEnrolled";
-import AdminChart from "../../components/DashboardComponents/AdminChart";
+import PendingVerifications from "../../components/DashboardComponents/PendingVerifications";
+import TopCareseekers from "../../components/DashboardComponents/TopCareseekers";
+import TopCaretakers from "../../components/DashboardComponents/TopCaretakers";
+import CaretakerChart from "../../components/DashboardComponents/CaretakerChart";
 
 function AdminDashboard() {
   return (
-    <div className="min-h-screen p-6">
+    <div className="min-h-screen p-6 bg-gray-50">
       <div className="max-w-7xl mx-auto">
+        {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Course Dashboard
+            Admin Dashboard
           </h1>
           <p className="text-gray-600">
-            Monitor your platform's performance and top performers
+            Monitor caretakers, careseekers, and platform activity
           </p>
         </div>
 
-        <AdminChart />
+        {/* Chart */}
+        <CaretakerChart />
 
-        <div className="flex flex-col gap-6">
-          <TopRatedCourses />
-          <TopEnrolledCourses />
-          <TopContributors />
+        {/* Top Lists */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+          <TopCaretakers />
+          <TopCareseekers />
+          <PendingVerifications />
         </div>
       </div>
     </div>

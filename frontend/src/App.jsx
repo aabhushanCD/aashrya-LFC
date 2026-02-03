@@ -19,6 +19,8 @@ import CreatePost from "./pages/careseeker/CreatePost";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminSidebar from "./pages/admin/AdminSidebar";
 import CareRequests from "./pages/admin/CareRequest";
+
+import UserList from "./pages/admin/userData/UserList";
 const App = () => {
   return (
     <Router>
@@ -43,13 +45,14 @@ const App = () => {
         </Route>
 
         {/* ________________Admin______________________ */}
-
-        <Route path="/admin" element={<AdminSidebar />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="care-requests" element={<CareRequests />} />
-          {/* <Route path="caregivers" element={<Caregivers />} />
-          <Route path="care-seekers" element={<CareSeekers />} />
+        <Route element={<ProtectedRoute requiredRole="admin" />}>
+          <Route path="/admin" element={<AdminSidebar />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="care-requests" element={<CareRequests />} />
+            <Route path="user-manage" element={<UserList />} />
+            {/* <Route path="care-seekers" element={<CareSeekers />} />
           <Route path="services" element={<Services />} /> */}
+          </Route>
         </Route>
         {/* ================= FALLBACK ================= */}
         <Route path="*" element={<Navigate to="/" replace />} />
