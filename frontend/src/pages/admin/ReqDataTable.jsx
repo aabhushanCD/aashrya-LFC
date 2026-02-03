@@ -35,7 +35,7 @@ const ReqDataTable = ({ data }) => {
 
   return (
     <div>
-      <div className="border rounded-lg shadow-sm max-h-[600px] overflow-y-auto">
+      <div className="border rounded-lg shadow-sm max-h-150 overflow-y-auto">
         <Table>
           <TableHeader className="sticky top-0 bg-gray-50 dark:bg-gray-900 z-10">
             <TableRow>
@@ -89,10 +89,10 @@ const ReqDataTable = ({ data }) => {
                         req?.status === "approved"
                           ? "bg-green-500"
                           : req?.status === "pending"
-                          ? "bg-yellow-500"
-                          : req?.status === "rejected"
-                          ? "bg-red-500"
-                          : "bg-gray-400"
+                            ? "bg-yellow-500"
+                            : req?.status === "rejected"
+                              ? "bg-red-500"
+                              : "bg-gray-400"
                       }`}
                     >
                       {req?.status

@@ -1,10 +1,10 @@
 # serializers.py
 from rest_framework import serializers
-from .models import CaretakerProfile
+from .models import UserProfile
 
-class CaretakerProfileSerializer(serializers.ModelSerializer):
+class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:
-        model = CaretakerProfile
+        model = UserProfile
         fields = [
             "document",
             "location",
