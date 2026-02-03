@@ -45,13 +45,14 @@ const App = () => {
         </Route>
 
         {/* ________________Admin______________________ */}
-
-        <Route path="/admin" element={<AdminSidebar />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="care-requests" element={<CareRequests />} />
-          <Route path="user-manage" element={<UserList />} />
-          {/* <Route path="care-seekers" element={<CareSeekers />} />
+        <Route element={<ProtectedRoute requiredRole="admin" />}>
+          <Route path="/admin" element={<AdminSidebar />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="care-requests" element={<CareRequests />} />
+            <Route path="user-manage" element={<UserList />} />
+            {/* <Route path="care-seekers" element={<CareSeekers />} />
           <Route path="services" element={<Services />} /> */}
+          </Route>
         </Route>
         {/* ================= FALLBACK ================= */}
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,7 +4,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from .models import Dispute
-from accounts.models import Agreement
+from agreement.models import Agreement
 
 # Ownership Check
 def is_owner(user, dispute):

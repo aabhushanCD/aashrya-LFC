@@ -15,7 +15,7 @@ urlpatterns = [
     path('', home),
     
     path('api/reviews/', include('reviews.urls')),
-    path('api/agreement/', include('agreement.urls')),
+    # path('api/agreement/', include('agreement.urls')),
 ]
 
 
