@@ -52,7 +52,7 @@ function AdminSidebar() {
   return (
     <div className="flex">
       {/* Sidebar */}
-      <div className="hidden lg:flex flex-col justify-between w-[240px] border-r bg-gray-100 p-5 fixed h-screen">
+      <div className="hidden lg:flex flex-col justify-between w-60 border-r bg-gray-100 p-5 fixed h-screen">
         {/* Top */}
         <div>
           <Link to="/admin/dashboard">
@@ -137,7 +137,7 @@ function AdminSidebar() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 ml-[240px] p-6 bg-white min-h-screen">
+      <div className="flex-1 ml-60 p-6 bg-white min-h-screen">
         <Outlet />
       </div>
     </div>

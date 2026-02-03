@@ -71,13 +71,15 @@ const SignIn = () => {
         errors: {},
       }));
 
-      setTimeout(() => {
-        const redirectPath =
-          user.role === "careseeker"
-            ? "/careseeker-dashboard"
-            : "/find-careseekers";
-        navigate(redirectPath);
-      }, 1000);
+      if (user.role === "admin") {
+        navigate("/admin");
+      } else if (user.role === "caretaker") {
+        navigate("/find-careseekers");
+      } else if (user.role === "careseeker") {
+        navigate("/careseeker-dashboard");
+      } else {
+        navigate("/");
+      }
     } catch (error) {
       setFormState((prev) => ({
         ...prev,
