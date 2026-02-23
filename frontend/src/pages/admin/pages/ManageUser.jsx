@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import UserDatatable from "./userDataTable";
+import UserDataInTable from "../container/UserDataInTable";
 import { Loader2 } from "lucide-react";
 import axiosInstance from "../../../utils/axiosInstance";
 
@@ -79,7 +79,7 @@ function UserList() {
       <h1 className="pb-4 font-semibold">Total users: {totalUsers}</h1>
 
       {/* User Table */}
-      <UserDatatable data={filteredUsers} />
+      <UserDataInTable data={filteredUsers} />
     </div>
   );
 }

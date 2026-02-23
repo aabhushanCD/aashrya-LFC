@@ -16,11 +16,12 @@ import CareRequestForm from "./pages/careseeker/CareRequestForm";
 import ManageCareRequest from "./pages/careseeker/ManageCareRequest";
 import ApplicationViewer from "./pages/careseeker/ApplicationViewer";
 import CreatePost from "./pages/careseeker/CreatePost";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminSidebar from "./pages/admin/AdminSidebar";
-import CareRequests from "./pages/admin/CareRequest";
+import AdminDashboard from "./pages/admin/pages/AdminDashboard";
+import AdminSidebar from "./pages/admin/AdminLayout";
+import UserRequestContainer from "./pages/admin/pages/DocumentVerificationPage";
 
-import UserList from "./pages/admin/userData/UserList";
+import UserList from "./pages/admin/pages/ManageUser";
+
 const App = () => {
   return (
     <Router>
@@ -47,15 +48,17 @@ const App = () => {
         {/* ________________Admin______________________ */}
         <Route element={<ProtectedRoute requiredRole="admin" />}>
           <Route path="/admin" element={<AdminSidebar />}>
+            <Route path="/admin/view-user/:id" />
             <Route index element={<AdminDashboard />} />
-            <Route path="care-requests" element={<CareRequests />} />
-            <Route path="user-manage" element={<UserList />} />
-            {/* <Route path="care-seekers" element={<CareSeekers />} />
-          <Route path="services" element={<Services />} /> */}
+            <Route
+              path="document-requests"
+              element={<UserRequestContainer />}
+            />
+            <Route path="manage-user" element={<UserList />} />
           </Route>
         </Route>
         {/* ================= FALLBACK ================= */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
       </Routes>
     </Router>
   );
