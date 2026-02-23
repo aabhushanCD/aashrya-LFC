@@ -32,13 +32,20 @@ const CreatePost = () => {
     setError("");
 
     try {
+      const requirementsList = formData.requirements
+        ? formData.requirements.split(",").map((r) => r.trim())
+        : [];
       await axiosInstance.post(
-        "http://localhost:8000/api/vacancies/",
+        "http://localhost:8000/api/vacancy/vacancies/",
+
         {
           ...formData,
           salary: Number(formData.salary),
+          requirements: requirementsList, // send as JSON, not string
         },
-        { withCredentials: true },
+        {
+          withCredentials: true,
+        },
       );
 
       //   alert("Post created successfully 🎉");
@@ -84,7 +91,7 @@ const CreatePost = () => {
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                placeholder="Anisha is seeking a caretaker"
+                placeholder="John is seeking a caretaker"
                 required
                 className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
               />

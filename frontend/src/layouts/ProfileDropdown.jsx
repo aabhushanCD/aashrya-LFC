@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 
-const ProfileDropdown = ({ isOpen, onToggle, avatar, name, onLogout }) => {
+const ProfileDropdown = ({ isOpen, onToggle, avatar, name, }) => {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const handleLogout = async () => {
