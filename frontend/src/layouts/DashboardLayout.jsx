@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Briefcase, Building2, LogOut, Menu, X } from "lucide-react";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 import { NAVIGATION_MENU } from "../utils/data";
 import ProfileDropdown from "./ProfileDropdown";
+import { useAuth } from "../context/AuthContext";
 
 const NavigationItem = ({ item, isActive, onClick, isCollapsed }) => {
   const Icon = item.icon;
@@ -24,6 +25,7 @@ const DashboardLayout = ({ activeMenu, children }) => {
   const [activeNavItem, setActiveNavItem] = useState(activeMenu || "dashboard");
   const [profileDropDownOpen, setProfileDropDownOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const { logout } = useAuth();
 
   //Handle responsive behavior
   useEffect(() => {
@@ -99,7 +101,7 @@ const DashboardLayout = ({ activeMenu, children }) => {
         <div className="absolute bottom-4 left-4 right-4">
           <button
             className="w-full flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-all duration-200"
-            /*  onClick={logout} */
+            onClick={logout}
           >
             <LogOut className="h-5 w-5 shrink-0 text-gray-500" />
             {!sidebarCollapsed && <span className="ml-3">Logout</span>}

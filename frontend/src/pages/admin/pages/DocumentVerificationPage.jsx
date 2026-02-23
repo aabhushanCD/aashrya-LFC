@@ -1,13 +1,13 @@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import React, { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
- // your table component
-import axiosInstance from "../../utils/axiosInstance";
-import API_PATHS from "../../utils/apiPaths";
-import CareReqDataTable from "./CareReqDataTable";
+// your table component
+import axiosInstance from "../../../utils/axiosInstance";
+import API_PATHS from "../../../utils/apiPaths";
+import CareReqDataTable from "../components/UserRequestVerify";
 // already configured axios instance
 
-function CareRequests() {
+function UserRequestContainer() {
   const [documents, setDocuments] = useState([]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(false);
@@ -69,4 +69,4 @@ function CareRequests() {
   );
 }
 
-export default CareRequests;
+export default UserRequestContainer;
