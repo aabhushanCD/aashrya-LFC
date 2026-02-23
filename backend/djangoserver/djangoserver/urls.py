@@ -14,8 +14,12 @@ urlpatterns = [
     path('api/disputes/', include('disputes.urls')),
     path('', home),
     
-    path('api/reviews/', include('reviews.urls')),
-    # path('api/agreement/', include('agreement.urls')),
+    # path('api/reviews/', include('reviews.urls')),
+    path('api/agreement/', include('agreement.urls')),
+    
+    
+    # application in the post
+    path('api/application/',include('applications.urls')),
 ]
 
 

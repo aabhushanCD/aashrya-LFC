@@ -1,20 +1,9 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import React, { useState } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
-import axiosInstance from "../../utils/axiosInstance";
+import axiosInstance from "../../../utils/axiosInstance";
 
-function CareReqDataTable({ data }) {
+function UserRequestVerify({ data }) {
   const [docs, setDocs] = useState(data || []);
 
   const handleVerify = async (documentId, status) => {
@@ -126,4 +115,4 @@ function CareReqDataTable({ data }) {
   );
 }
 
-export default CareReqDataTable;
+export default UserRequestVerify;

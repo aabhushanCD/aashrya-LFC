@@ -1,7 +1,7 @@
-import PendingVerifications from "../../components/DashboardComponents/PendingVerifications";
-import TopCareseekers from "../../components/DashboardComponents/TopCareseekers";
-import TopCaretakers from "../../components/DashboardComponents/TopCaretakers";
-import CaretakerChart from "../../components/DashboardComponents/CaretakerChart";
+import PendingVerifications from "../container/PendingVerifications";
+import TopCareseekers from "../components/TopCareseekers";
+import TopCaretakers from "../container/TopCaretakers";
+import CaretakerChart from "../container/CaretakerChart";
 
 function AdminDashboard() {
   return (
