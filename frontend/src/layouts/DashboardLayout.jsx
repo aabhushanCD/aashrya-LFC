@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Briefcase, Building2, LogOut, Menu, X } from "lucide-react";
-import { Link, Navigate } from "react-router";
+import { Link } from "react-router";
 import { NAVIGATION_MENU } from "../utils/data";
 import ProfileDropdown from "./ProfileDropdown";
 import { useAuth } from "../context/AuthContext";
