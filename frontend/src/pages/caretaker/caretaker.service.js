@@ -7,3 +7,13 @@ export const viewVacancy = async () => {
 export const postVaccancy = async (data) => {
   return await axiosInstance.post("/vacancy/vacancies", data);
 };
+
+// ---------------------AgreeMent------------------------
+
+export const postApply = async (data) => {
+  return await axiosInstance.post("/application/apply/", data);
+};
+
+export const myApplications = async () => {
+  return await axiosInstance.get("/application/my-applications/");
+};

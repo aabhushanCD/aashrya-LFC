@@ -1,9 +1,9 @@
 import { MapPin, Briefcase, DollarSign, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import axiosInstance from "../../utils/axiosInstance";
-import { useVacancy } from "./caretaker.hooks";
+import { useVacancy } from "../caretaker.hooks";
 import { toast } from "react-toastify";
+import { postApply } from "../caretaker.service";
 
 const VacancyCard = () => {
   const { data, isLoading, error } = useVacancy();
@@ -17,14 +17,12 @@ const VacancyCard = () => {
 
   const handelVaccancyApply = async (vacancyId) => {
     try {
-      const res = await axiosInstance.post("/application/apply/", {
-        vacancy: vacancyId,
-      });
+      const res = await postApply({ vacancy: vacancyId });
       if (res.status === 200) {
-        toast.success("Successfully Apply");
+        return toast.success("Successfully Apply");
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      return toast.error(error.response?.data?.message || error.message);
     }
   };
   return (
