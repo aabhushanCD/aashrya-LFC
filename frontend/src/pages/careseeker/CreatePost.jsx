@@ -35,18 +35,11 @@ const CreatePost = () => {
       const requirementsList = formData.requirements
         ? formData.requirements.split(",").map((r) => r.trim())
         : [];
-      await axiosInstance.post(
-        "http://localhost:8000/api/vacancy/vacancies/",
-
-        {
-          ...formData,
-          salary: Number(formData.salary),
-          requirements: requirementsList, // send as JSON, not string
-        },
-        {
-          withCredentials: true,
-        },
-      );
+      await axiosInstance.post("http://localhost:8000/api/vacancy/vacancies/", {
+        ...formData,
+        salary: Number(formData.salary),
+        requirements: requirementsList, // send as JSON, not string
+      });
 
       //   alert("Post created successfully 🎉");
 
