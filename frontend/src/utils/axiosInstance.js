@@ -1,10 +1,12 @@
 import axios from "axios";
+import { API_BASE } from "./apiPaths";
 
 const axiosInstance = axios.create({
+  baseURL: API_BASE,
   withCredentials: true, // VERY IMPORTANT (cookies)
-  headers: {
-    "Content-Type": "application/json",
-  },
+  // headers: {
+  //   "Content-Type": "application/json",
+  // },
 });
 
 // Optional: global response interceptor

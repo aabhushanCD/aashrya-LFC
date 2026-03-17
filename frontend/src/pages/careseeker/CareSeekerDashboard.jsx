@@ -1,8 +1,7 @@
-
 import DashboardLayout from "../../layouts/DashboardLayout";
 
 const CareSeekerDashboard = () => {
-  return( <DashboardLayout/>)
+  return <DashboardLayout />;
 };
 
 export default CareSeekerDashboard;

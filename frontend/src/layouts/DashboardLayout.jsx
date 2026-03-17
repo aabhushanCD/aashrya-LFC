@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Briefcase, Building2, LogOut, Menu, X } from "lucide-react";
-import { Link, Navigate } from "react-router";
+import { Link, Outlet, useNavigate } from "react-router-dom";
 import { NAVIGATION_MENU } from "../utils/data";
 import ProfileDropdown from "./ProfileDropdown";
 import { useAuth } from "../context/AuthContext";
@@ -20,13 +20,13 @@ const NavigationItem = ({ item, isActive, onClick, isCollapsed }) => {
   );
 };
 
-const DashboardLayout = ({ activeMenu, children }) => {
+const DashboardLayout = ({ activeMenu }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNavItem, setActiveNavItem] = useState(activeMenu || "dashboard");
   const [profileDropDownOpen, setProfileDropDownOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const { logout } = useAuth();
-
+  const navigate = useNavigate();
   //Handle responsive behavior
   useEffect(() => {
     const handleResize = () => {
@@ -54,7 +54,7 @@ const DashboardLayout = ({ activeMenu, children }) => {
 
   const handleNavigation = (itemId) => {
     setActiveNavItem(itemId);
-
+    navigate(itemId);
     if (isMobile) {
       setSidebarOpen(false);
     }
@@ -159,7 +159,9 @@ const DashboardLayout = ({ activeMenu, children }) => {
           </div>
         </header>
         {/*Main Content Area*/}
-        <main className="flex-1 overflow-auto p-6">{children}</main>
+        <main className="flex-1 overflow-auto p-6">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

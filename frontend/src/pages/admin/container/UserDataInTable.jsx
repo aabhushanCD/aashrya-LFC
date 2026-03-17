@@ -89,7 +89,7 @@ const UserDataInTable = ({ data }) => {
                     {req?.user?.name}
                   </TableCell>
 
-                  <TableCell className="text-gray-600 truncate max-w-[200px]">
+                  <TableCell className="text-gray-600 truncate max-w-50">
                     {req?.user?.email}
                   </TableCell>
 
