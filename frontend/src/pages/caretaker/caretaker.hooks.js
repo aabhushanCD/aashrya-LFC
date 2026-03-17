@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-
+import {  useQuery } from "@tanstack/react-query";
 import { viewVacancy } from "./caretaker.service";
+
 
 export const useVacancy = () => {
   return useQuery({
@@ -8,3 +8,4 @@ export const useVacancy = () => {
     queryFn: viewVacancy,
   });
 };
+

@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import axiosInstance from "../../utils/axiosInstance";
 import { useVacancy } from "./caretaker.hooks";
+import { toast } from "react-toastify";
 
 const VacancyCard = () => {
   const { data, isLoading, error } = useVacancy();
@@ -14,14 +15,16 @@ const VacancyCard = () => {
     return <div>{error}</div>;
   }
 
-  const handelVaccancyApply = async () => {
+  const handelVaccancyApply = async (vacancyId) => {
     try {
       const res = await axiosInstance.post("/application/apply/", {
-        vacancy: data.id,
+        vacancy: vacancyId,
       });
-      console.log(res);
+      if (res.status === 200) {
+        toast.success("Successfully Apply");
+      }
     } catch (error) {
-      console.log(error);
+      toast.error(error.response?.data?.message || error.message);
     }
   };
   return (
@@ -87,7 +90,7 @@ const VacancyCard = () => {
           {/* Actions */}
           <div className="flex gap-3">
             <Button
-              onClick={handelVaccancyApply}
+              onClick={() => handelVaccancyApply(vacancy.id)}
               className="flex-1 bg-violet-600 hover:bg-violet-700 text-white"
             >
               Apply
