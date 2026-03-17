@@ -21,6 +21,7 @@ import AdminSidebar from "./pages/admin/AdminLayout";
 import UserRequestContainer from "./pages/admin/pages/DocumentVerificationPage";
 
 import UserList from "./pages/admin/pages/ManageUser";
+import DashboardLayout from "./layouts/DashboardLayout";
 
 const App = () => {
   return (
@@ -34,11 +35,14 @@ const App = () => {
         <Route path="/care-request/:id" element={<CareRequestDetails />} />
 
         {/*Protected*/}
-        <Route element={<ProtectedRoute requiredRole="careseeker" />}>
-          <Route
-            path="/careseeker-dashboard"
-            element={<CareSeekerDashboard />}
-          />
+        <Route
+          element={
+            <ProtectedRoute requiredRole="careseeker">
+              <CareSeekerDashboard />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/careseeker-dashboard" index />
           <Route path="/post-care-request" element={<CareRequestForm />} />
           <Route path="/manage-care-request" element={<ManageCareRequest />} />
           <Route path="/applicants" element={<ApplicationViewer />} />

@@ -68,7 +68,7 @@ const CreatePost = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-xl bg-white rounded-2xl shadow-lg p-8">
+      <div className="w-full max-w-7xl bg-white rounded-2xl shadow-lg p-8">
         <h2 className="text-2xl font-semibold text-gray-800 flex items-center gap-2 mb-6">
           <PlusCircle className="w-6 h-6 text-blue-600" />
           Create Care Seeker Post

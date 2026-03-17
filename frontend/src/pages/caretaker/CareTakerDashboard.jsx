@@ -20,9 +20,10 @@ import {
   Shield,
   Upload,
 } from "lucide-react";
-import VacancyCard from "./VacancyCard";
+import VacancyCard from "./components/VacancyCard";
 
 import { useAuth } from "@/context/AuthContext";
+import MyApplications from "./components/MyApplications";
 // Custom useAuth hook
 
 const CareTakerDashboard = () => {
@@ -83,22 +84,6 @@ const CareTakerDashboard = () => {
         "Background check",
       ],
       urgency: "high",
-    },
-  ];
-
-  // Current active assignments
-  const activeAssignments = [
-    {
-      id: 1,
-      client: "Mrs. Dorothy Martinez",
-      service: "Elder Care - Daily Visit",
-      schedule: "Mon-Fri, 9 AM - 3 PM",
-      location: "Manhattan, NY",
-      nextVisit: "Today, 9:00 AM",
-      pay: "$50/hr",
-      duration: "6 hours/day",
-      status: "ongoing",
-      daysRemaining: 45,
     },
   ];
 
@@ -265,78 +250,7 @@ const CareTakerDashboard = () => {
             <VacancyCard />
 
             {/* Active Assignments */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-gray-900 flex items-center">
-                  <Users className="w-6 h-6 mr-2 text-green-600" />
-                  My Active Assignments
-                </h3>
-                <button className="text-blue-600 text-sm font-semibold hover:text-blue-700">
-                  View All
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {activeAssignments.map((assignment) => (
-                  <div
-                    key={assignment.id}
-                    className="border-2 border-gray-200 rounded-xl p-5 hover:border-green-300 transition-all"
-                  >
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex-1">
-                        <h4 className="font-bold text-gray-900">
-                          {assignment.client}
-                        </h4>
-                        <p className="text-sm text-gray-600">
-                          {assignment.service}
-                        </p>
-                      </div>
-                      <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full flex items-center space-x-1">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>Active</span>
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 text-sm text-gray-600 mb-3">
-                      <div className="flex items-center">
-                        <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                        {assignment.schedule}
-                      </div>
-                      <div className="flex items-center">
-                        <MapPin className="w-4 h-4 mr-1 text-gray-400" />
-                        {assignment.location}
-                      </div>
-                      <div className="flex items-center font-bold text-green-600">
-                        <DollarSign className="w-4 h-4" />
-                        {assignment.pay}
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="w-4 h-4 mr-1 text-gray-400" />
-                        {assignment.duration}
-                      </div>
-                    </div>
-
-                    <div className="bg-blue-50 p-3 rounded-lg mb-3">
-                      <p className="text-sm font-semibold text-blue-900">
-                        Next Visit: {assignment.nextVisit}
-                      </p>
-                      <p className="text-xs text-blue-600 mt-1">
-                        {assignment.daysRemaining} days remaining in contract
-                      </p>
-                    </div>
-
-                    <div className="flex space-x-2">
-                      <button className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-bold">
-                        View Details
-                      </button>
-                      <button className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-bold">
-                        Contact
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <MyApplications />
           </div>
 
           {/* Right Column - Sidebar */}
