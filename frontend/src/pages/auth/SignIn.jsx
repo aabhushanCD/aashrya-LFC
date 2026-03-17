@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+
 import { Phone, AlertCircle, Lock, Eye, EyeOff, Loader } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router";
-
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 const SignIn = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({

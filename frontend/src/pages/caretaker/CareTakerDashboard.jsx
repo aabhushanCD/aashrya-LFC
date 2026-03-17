@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Search,
   Bell,
@@ -10,68 +10,25 @@ import {
   Clock,
   Users,
   TrendingUp,
-  ChevronRight,
   Award,
   Heart,
   Briefcase,
   CheckCircle,
-  XCircle,
   AlertCircle,
   Settings,
-  LogOut,
   Menu,
-  X,
-  Phone,
-  Mail,
   Shield,
-  TrendingDown,
-  Plus,
-  Filter,
-  MoreVertical,
-  Eye,
-  Download,
   Upload,
 } from "lucide-react";
+import VacancyCard from "./components/VacancyCard";
 
+import { useAuth } from "@/context/AuthContext";
+import MyApplications from "./components/MyApplications";
 // Custom useAuth hook
-const useAuth = () => {
-  const currentUser = {
-    id: 4,
-    name: "aabhushan",
-    phone: "9825376245",
-    email: "dammardhakal426@gmail.com",
-    role: "caretaker",
-  };
-
-  return { currentUser };
-};
 
 const CareTakerDashboard = () => {
-
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { currentUser } = useAuth();
-  
-  // Get initials for avatar
-  const getInitials = (name) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
-  const user = {
-    ...currentUser,
-    avatar: getInitials(currentUser.name),
-    rating: 4.9,
-    completedJobs: 247,
-    totalEarnings: 45680,
-    monthlyEarnings: 5240,
-    verificationStatus: "verified",
-    responseRate: 98,
-    acceptanceRate: 92,
-  };
+  const { user } = useAuth();
 
   // Stats for caretaker
   const stats = [
@@ -93,7 +50,7 @@ const CareTakerDashboard = () => {
     },
     {
       label: "This Month",
-      value: `$${user.monthlyEarnings}`,
+      value: `$${user?.monthlyEarnings || 0}`,
       icon: DollarSign,
       color: "bg-emerald-500",
       change: "+18% from last month",
@@ -101,10 +58,10 @@ const CareTakerDashboard = () => {
     },
     {
       label: "Rating",
-      value: user.rating,
+      value: user?.rating,
       icon: Star,
       color: "bg-yellow-500",
-      change: `${user.completedJobs} reviews`,
+      change: `${user?.completedJobs || 0} reviews`,
       trend: "up",
     },
   ];
@@ -128,71 +85,6 @@ const CareTakerDashboard = () => {
       ],
       urgency: "high",
     },
-    {
-      id: 2,
-      title: "Child Care - After School",
-      client: "The Anderson Family",
-      description: "Care for two children (ages 6 & 8) after school hours",
-      location: "Brooklyn Heights, NYC",
-      duration: "Part-time (3-7 PM)",
-      pay: "$35/hr",
-      posted: "5 hours ago",
-      requirements: ["First Aid", "References required"],
-      urgency: "medium",
-    },
-    {
-      id: 3,
-      title: "Companion Care - Weekend",
-      client: "Mr. Robert Williams",
-      description:
-        "Weekend companion for 75-year-old, light housekeeping included",
-      location: "Queens, NYC",
-      duration: "Weekends (Sat-Sun)",
-      pay: "$42/hr",
-      posted: "1 day ago",
-      requirements: ["Clean driving record", "Non-smoker"],
-      urgency: "low",
-    },
-  ];
-
-  // Current active assignments
-  const activeAssignments = [
-    {
-      id: 1,
-      client: "Mrs. Dorothy Martinez",
-      service: "Elder Care - Daily Visit",
-      schedule: "Mon-Fri, 9 AM - 3 PM",
-      location: "Manhattan, NY",
-      nextVisit: "Today, 9:00 AM",
-      pay: "$50/hr",
-      duration: "6 hours/day",
-      status: "ongoing",
-      daysRemaining: 45,
-    },
-    {
-      id: 2,
-      client: "The Thompson Family",
-      service: "Child Care",
-      schedule: "Mon-Wed-Fri, 4 PM - 8 PM",
-      location: "Brooklyn, NY",
-      nextVisit: "Tomorrow, 4:00 PM",
-      pay: "$38/hr",
-      duration: "4 hours/day",
-      status: "ongoing",
-      daysRemaining: 12,
-    },
-    {
-      id: 3,
-      client: "Mr. James Foster",
-      service: "Companion Care",
-      schedule: "Weekends, 10 AM - 6 PM",
-      location: "Queens, NY",
-      nextVisit: "Saturday, 10:00 AM",
-      pay: "$45/hr",
-      duration: "8 hours/day",
-      status: "ongoing",
-      daysRemaining: 60,
-    },
   ];
 
   // Pending requests
@@ -206,33 +98,10 @@ const CareTakerDashboard = () => {
       amount: "$52/hr",
       type: "interview_request",
     },
-    {
-      id: 2,
-      client: "Johnson Family",
-      service: "Child Care",
-      message: "Would like to schedule an interview",
-      time: "2 hours ago",
-      amount: "$40/hr",
-      type: "interview_request",
-    },
   ];
 
   // Recent earnings
   const recentEarnings = [
-    {
-      date: "Jan 18, 2025",
-      client: "Mrs. Martinez",
-      amount: 300,
-      hours: 6,
-      status: "paid",
-    },
-    {
-      date: "Jan 17, 2025",
-      client: "Thompson Family",
-      amount: 152,
-      hours: 4,
-      status: "paid",
-    },
     {
       date: "Jan 15, 2025",
       client: "Mr. Foster",
@@ -299,15 +168,15 @@ const CareTakerDashboard = () => {
               <div className="flex items-center space-x-3 pl-3 border-l border-gray-200">
                 <div className="text-right hidden sm:block">
                   <p className="text-sm font-semibold text-gray-900">
-                    {user.name}
+                    {user?.name}
                   </p>
                   <div className="flex items-center space-x-1">
                     <Shield className="w-3 h-3 text-green-500" />
                     <p className="text-xs text-gray-500">Verified Caretaker</p>
                   </div>
                 </div>
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold shadow-md">
-                  {user.avatar}
+                <div className="w-10 h-10 bg-linear-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold shadow-md">
+                  {user?.avatar}
                 </div>
               </div>
             </div>
@@ -322,7 +191,7 @@ const CareTakerDashboard = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-3xl font-bold text-gray-900">
-                Welcome back, {user.name}! 👋
+                Welcome back, {user?.name}! 👋
               </h2>
               <p className="text-gray-600 mt-1">
                 You have {availableJobs.length} new job opportunities and{" "}
@@ -377,179 +246,17 @@ const CareTakerDashboard = () => {
           {/* Left Column - Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Available Job Opportunities */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-gray-900 flex items-center">
-                  <Briefcase className="w-6 h-6 mr-2 text-blue-600" />
-                  Available Job Opportunities
-                  <span className="ml-2 px-2.5 py-1 bg-blue-100 text-blue-700 text-sm font-semibold rounded-full">
-                    {availableJobs.length}
-                  </span>
-                </h3>
-                <button className="flex items-center space-x-2 text-blue-600 text-sm font-semibold hover:text-blue-700">
-                  <Filter className="w-4 h-4" />
-                  <span>Filter</span>
-                </button>
-              </div>
 
-              <div className="space-y-4">
-                {availableJobs.map((job) => (
-                  <div
-                    key={job.id}
-                    className="border-2 border-gray-200 rounded-xl p-5 hover:border-blue-300 transition-all hover:shadow-md"
-                  >
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <h4 className="font-bold text-gray-900 text-lg">
-                            {job.title}
-                          </h4>
-                          {job.urgency === "high" && (
-                            <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">
-                              URGENT
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-sm text-gray-600 font-medium">
-                          {job.client}
-                        </p>
-                        <p className="text-sm text-gray-500 mt-1">
-                          {job.description}
-                        </p>
-                      </div>
-                      <button className="p-2 hover:bg-gray-100 rounded-lg">
-                        <MoreVertical className="w-5 h-5 text-gray-400" />
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap gap-3 text-sm text-gray-600 mb-4">
-                      <div className="flex items-center">
-                        <MapPin className="w-4 h-4 mr-1 text-gray-400" />
-                        {job.location}
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="w-4 h-4 mr-1 text-gray-400" />
-                        {job.duration}
-                      </div>
-                      <div className="flex items-center font-bold text-green-600">
-                        <DollarSign className="w-4 h-4" />
-                        {job.pay}
-                      </div>
-                      <div className="flex items-center text-gray-500">
-                        <Clock className="w-4 h-4 mr-1" />
-                        Posted {job.posted}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {job.requirements.map((req, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full"
-                        >
-                          {req}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="pt-4 border-t border-gray-100 flex space-x-2">
-                      <button className="flex-1 py-2.5 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-bold flex items-center justify-center space-x-2">
-                        <CheckCircle className="w-4 h-4" />
-                        <span>Apply Now</span>
-                      </button>
-                      <button className="px-4 py-2.5 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-bold flex items-center space-x-2">
-                        <Eye className="w-4 h-4" />
-                        <span>Details</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <button className="w-full mt-4 py-3 text-blue-600 text-sm font-bold hover:bg-blue-50 rounded-lg border-2 border-blue-200">
-                View All Available Jobs ({availableJobs.length + 15} total)
-              </button>
-            </div>
+            <VacancyCard />
 
             {/* Active Assignments */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-gray-900 flex items-center">
-                  <Users className="w-6 h-6 mr-2 text-green-600" />
-                  My Active Assignments
-                </h3>
-                <button className="text-blue-600 text-sm font-semibold hover:text-blue-700">
-                  View All
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {activeAssignments.map((assignment) => (
-                  <div
-                    key={assignment.id}
-                    className="border-2 border-gray-200 rounded-xl p-5 hover:border-green-300 transition-all"
-                  >
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex-1">
-                        <h4 className="font-bold text-gray-900">
-                          {assignment.client}
-                        </h4>
-                        <p className="text-sm text-gray-600">
-                          {assignment.service}
-                        </p>
-                      </div>
-                      <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full flex items-center space-x-1">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>Active</span>
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 text-sm text-gray-600 mb-3">
-                      <div className="flex items-center">
-                        <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                        {assignment.schedule}
-                      </div>
-                      <div className="flex items-center">
-                        <MapPin className="w-4 h-4 mr-1 text-gray-400" />
-                        {assignment.location}
-                      </div>
-                      <div className="flex items-center font-bold text-green-600">
-                        <DollarSign className="w-4 h-4" />
-                        {assignment.pay}
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="w-4 h-4 mr-1 text-gray-400" />
-                        {assignment.duration}
-                      </div>
-                    </div>
-
-                    <div className="bg-blue-50 p-3 rounded-lg mb-3">
-                      <p className="text-sm font-semibold text-blue-900">
-                        Next Visit: {assignment.nextVisit}
-                      </p>
-                      <p className="text-xs text-blue-600 mt-1">
-                        {assignment.daysRemaining} days remaining in contract
-                      </p>
-                    </div>
-
-                    <div className="flex space-x-2">
-                      <button className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-bold">
-                        View Details
-                      </button>
-                      <button className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-bold">
-                        Contact
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <MyApplications />
           </div>
 
           {/* Right Column - Sidebar */}
           <div className="space-y-6">
             {/* Pending Requests */}
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl shadow-sm border-2 border-orange-200 p-6">
+            <div className="bg-linear-to-br from-orange-50 to-orange-100 rounded-xl shadow-sm border-2 border-orange-200 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-gray-900 flex items-center">
                   <AlertCircle className="w-5 h-5 mr-2 text-orange-600" />
@@ -597,7 +304,7 @@ const CareTakerDashboard = () => {
             </div>
 
             {/* Quick Actions */}
-            <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl shadow-lg p-6 text-white">
+            <div className="bg-linear-to-br from-blue-600 to-blue-700 rounded-xl shadow-lg p-6 text-white">
               <h3 className="text-lg font-bold mb-4">Quick Actions</h3>
               <div className="space-y-3">
                 <button className="w-full bg-white text-blue-700 py-3 px-4 rounded-lg font-bold hover:bg-blue-50 transition-colors flex items-center justify-between">
@@ -728,7 +435,7 @@ const CareTakerDashboard = () => {
                       Acceptance Rate
                     </span>
                     <span className="font-bold text-gray-900">
-                      {user.acceptanceRate}%
+                      {user?.acceptanceRate}%
                     </span>
                   </div>
                 </div>
