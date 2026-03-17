@@ -3,6 +3,8 @@ from .models import Application
 
 
 class ApplicationSerializer(serializers.ModelSerializer):
+    message = serializers.CharField(required=False, allow_blank=True)
+
     caretaker_name = serializers.CharField(
         source="caretaker.name",
         read_only=True
