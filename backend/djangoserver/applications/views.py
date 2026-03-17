@@ -1,3 +1,4 @@
+from rest_framework.exceptions import ValidationError
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -23,7 +24,9 @@ class ApplyVacancyView(generics.CreateAPIView):
             vacancy=vacancy,
             caretaker=self.request.user
         ).exists():
-            raise Exception("You already applied for this vacancy.")
+            raise ValidationError({
+            "success": False,
+            "message": "You have already applied for this vacancy."})
 
         serializer.save(
             caretaker=self.request.user,
