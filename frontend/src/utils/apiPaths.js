@@ -8,8 +8,8 @@ export const API_PATHS = {
     ME: `${API_BASE}auth/authme/`,
   },
   admin: {
-    document: `${API_BASE}document/admin/documents/pending/`,
-    verify: `${API_BASE}document/admin/documents/`,
+    document: `document/admin/documents/pending/`,
+    verify: `document/admin/documents/`,
   },
 };
 
