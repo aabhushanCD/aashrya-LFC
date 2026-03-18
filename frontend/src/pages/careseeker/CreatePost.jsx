@@ -1,175 +1,193 @@
-import { useState } from "react";
+import  { useState } from "react";
 
-import {
-  FileText,
-  MapPin,
-  Wallet,
-  ClipboardList,
-  PlusCircle,
-} from "lucide-react";
+import { Plus, X } from "lucide-react";
 import axiosInstance from "../../utils/axiosInstance";
+import { toast } from "react-toastify";
 
-const CreatePost = () => {
+const PostVacancy = () => {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     location: "",
     salary: "",
-    role: "careseeker",
-    requirements: "",
   });
 
+  const [requirements, setRequirements] = useState([]);
+  const [requirementInput, setRequirementInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const addRequirement = () => {
+    if (requirementInput.trim() === "") return;
+
+    setRequirements([...requirements, requirementInput]);
+    setRequirementInput("");
+  };
+
+  const removeRequirement = (index) => {
+    setRequirements(requirements.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError("");
 
     try {
-      const requirementsList = formData.requirements
-        ? formData.requirements.split(",").map((r) => r.trim())
-        : [];
-      await axiosInstance.post("http://localhost:8000/api/vacancy/vacancies/", {
+      setLoading(true);
+
+      await axiosInstance.post("/vacancy/vacancies/", {
         ...formData,
         salary: Number(formData.salary),
-        requirements: requirementsList, // send as JSON, not string
+        requirements: requirements,
       });
 
-      //   alert("Post created successfully 🎉");
+      toast.success("Post Added Successfully!");
 
       setFormData({
         title: "",
         description: "",
         location: "",
         salary: "",
-        role: "careseeker",
-        requirements: "",
       });
-    } catch (err) {
-      console.error(err);
-      setError("Failed to create post");
+
+      setRequirements([]);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to post vacancy");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-7xl bg-white rounded-2xl shadow-lg p-8">
-        <h2 className="text-2xl font-semibold text-gray-800 flex items-center gap-2 mb-6">
-          <PlusCircle className="w-6 h-6 text-blue-600" />
-          Create Care Seeker Post
+    <div className="min-h-screen bg-gray-50 flex justify-center items-start p-8">
+      <div className="w-full max-w-3xl bg-white shadow-lg rounded-xl p-8">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-6">
+          Post a Caregiver Vacancy
         </h2>
 
-        {error && (
-          <div className="bg-red-100 text-red-700 px-4 py-2 rounded mb-4">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Title */}
           <div>
-            <label className="text-sm font-medium text-gray-700">Title</label>
-            <div className="relative mt-1">
-              <FileText className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-              <input
-                type="text"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                placeholder="John is seeking a caretaker"
-                required
-                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-            </div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Job Title
+            </label>
+            <input
+              type="text"
+              name="title"
+              placeholder="Elderly Caregiver Needed"
+              value={formData.title}
+              onChange={handleChange}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+              required
+            />
           </div>
 
           {/* Description */}
           <div>
-            <label className="text-sm font-medium text-gray-700">
-              Description
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Job Description
             </label>
-            <div className="relative mt-1">
-              <ClipboardList className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                placeholder="Describe caretaker requirements"
-                required
-                rows="4"
-                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-            </div>
+            <textarea
+              name="description"
+              rows="4"
+              placeholder="Describe the responsibilities of the caregiver..."
+              value={formData.description}
+              onChange={handleChange}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+              required
+            />
           </div>
 
           {/* Location */}
           <div>
-            <label className="text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
               Location
             </label>
-            <div className="relative mt-1">
-              <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-              <input
-                type="text"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="Kathmandu"
-                required
-                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-            </div>
+            <input
+              type="text"
+              name="location"
+              placeholder="Kathmandu"
+              value={formData.location}
+              onChange={handleChange}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+              required
+            />
           </div>
 
           {/* Salary */}
           <div>
-            <label className="text-sm font-medium text-gray-700">
-              Salary (NPR)
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Salary (Monthly)
             </label>
-            <div className="relative mt-1">
-              <Wallet className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-              <input
-                type="number"
-                name="salary"
-                value={formData.salary}
-                onChange={handleChange}
-                placeholder="10000"
-                required
-                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-            </div>
+            <input
+              type="number"
+              name="salary"
+              placeholder="20000"
+              value={formData.salary}
+              onChange={handleChange}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+              required
+            />
           </div>
 
           {/* Requirements */}
           <div>
-            <label className="text-sm font-medium text-gray-700">
-              Requirements (Optional)
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Requirements
             </label>
-            <textarea
-              name="requirements"
-              value={formData.requirements}
-              onChange={handleChange}
-              placeholder='{"experience":"2 years"}'
-              rows="3"
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-            />
+
+            <div className="flex gap-2 mb-3">
+              <input
+                type="text"
+                placeholder="Add requirement (e.g. First Aid)"
+                value={requirementInput}
+                onChange={(e) => setRequirementInput(e.target.value)}
+                className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+
+              <button
+                type="button"
+                onClick={addRequirement}
+                className="bg-blue-600 text-white px-4 rounded-lg flex items-center gap-1 hover:bg-blue-700"
+              >
+                <Plus size={16} /> Add
+              </button>
+            </div>
+
+            {/* Requirement Tags */}
+            <div className="flex flex-wrap gap-2">
+              {requirements.map((req, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
+                >
+                  {req}
+
+                  <button
+                    type="button"
+                    onClick={() => removeRequirement(index)}
+                    className="text-blue-700 hover:text-red-500"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Submit */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium flex items-center justify-center gap-2 transition"
+            className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition"
           >
-            {loading ? "Creating..." : "Create Post"}
+            {loading ? "Posting..." : "Post Vacancy"}
           </button>
         </form>
       </div>
@@ -177,4 +195,4 @@ const CreatePost = () => {
   );
 };
 
-export default CreatePost;
+export default PostVacancy;

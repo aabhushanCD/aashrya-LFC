@@ -24,6 +24,7 @@ const SignIn = () => {
     if (!phone) return "Phone number is required";
     return "";
   };
+
   const validatePassword = (password) => {
     if (!password) return "Password is required";
     return "";
@@ -55,6 +56,7 @@ const SignIn = () => {
     setFormState((prev) => ({ ...prev, errors }));
     return Object.keys(errors).length === 0;
   };
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
 
