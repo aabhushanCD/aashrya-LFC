@@ -77,7 +77,7 @@ const DashboardLayout = () => {
         {/* Logo */}
         <div className="flex items-center h-16 border-b border-gray-200 pl-6">
           <NavLink className="flex items-center space-x-3" to="/">
-            <div className="h-8 w-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+            <div className="h-8 w-8 bg-linear-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
               <Briefcase className="h-5 w-5 text-white" />
             </div>
             <span className="text-gray-900 font-bold text-xl">Aashram</span>

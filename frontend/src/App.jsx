@@ -22,6 +22,8 @@ import UserRequestContainer from "./pages/admin/pages/DocumentVerificationPage";
 
 import UserList from "./pages/admin/pages/ManageUser";
 import DashboardLayout from "./layouts/DashboardLayout";
+import Profile from "./pages/caretaker/components/Proile";
+import AdminUserProfile from "./pages/admin/components/IndividualProfile";
 
 const App = () => {
   return (
@@ -32,6 +34,7 @@ const App = () => {
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/find-careseekers" element={<CareTakerDashboard />} />
+
         <Route path="/care-request/:id" element={<CareRequestDetails />} />
 
         {/*Protected*/}
@@ -49,17 +52,22 @@ const App = () => {
           <Route path="post-create" element={<CreatePost />} />
         </Route>
 
+        <Route path="/caretaker">
+          <Route path="profile" element={<Profile />} />
+        </Route>
         {/* ________________Admin______________________ */}
-        <Route element={<ProtectedRoute requiredRole="admin" />}>
-          <Route path="/admin" element={<AdminSidebar />}>
-            <Route path="/admin/view-user/:id" />
-            <Route index element={<AdminDashboard />} />
-            <Route
-              path="document-requests"
-              element={<UserRequestContainer />}
-            />
-            <Route path="manage-user" element={<UserList />} />
-          </Route>
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminSidebar />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="view-user/:id" element={<AdminUserProfile />} />
+          <Route index element={<AdminDashboard />} />
+          <Route path="document-requests" element={<UserRequestContainer />} />
+          <Route path="manage-user" element={<UserList />} />
         </Route>
         {/* ================= FALLBACK ================= */}
         {/* <Route path="*" element={<Navigate to="/" replace />} /> */}

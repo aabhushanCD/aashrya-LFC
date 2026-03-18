@@ -46,7 +46,7 @@ const UserDataInTable = ({ data }) => {
   };
 
   return (
-    <div className="space-y-4 border-4 rounded-2xl">
+    <div className="space-y-4 border-4  pb-1 rounded-2xl">
       <div className="border rounded-lg shadow-sm max-h-150 overflow-y-auto">
         <Table className="min-w-full">
           <TableHeader className="sticky top-0 bg-gray-50 dark:bg-gray-900 z-10">
@@ -108,7 +108,7 @@ const UserDataInTable = ({ data }) => {
                   <TableCell className="text-right space-x-2">
                     {(req?.user?.role === "caretaker" ||
                       req?.user?.role === "careseeker") && (
-                      <Link to={`/admin/view-user/${req?.user?._id}`}>
+                      <Link to={`/admin/view-user/${req?.user?.user_id}`}>
                         <Button
                           size="sm"
                           className="bg-blue-600 hover:bg-blue-700 rounded-md"
@@ -138,7 +138,7 @@ const UserDataInTable = ({ data }) => {
             onClick={goToPrevPage}
             disabled={currentPage === 1}
             size="sm"
-            className="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
+            className=" hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
           >
             Previous
           </Button>
@@ -149,7 +149,7 @@ const UserDataInTable = ({ data }) => {
             onClick={goToNextPage}
             disabled={currentPage === totalPages}
             size="sm"
-            className="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
+            className=" hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
           >
             Next
           </Button>

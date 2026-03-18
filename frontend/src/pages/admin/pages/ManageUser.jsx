@@ -12,15 +12,12 @@ function UserList() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [totalUsers, setTotalUsers] = useState(0);
 
-  const API_URL = "http://localhost:8000/api";
-
   useEffect(() => {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        const res = await axiosInstance.get(`${API_URL}/admin/users/profiles/`);
+        const res = await axiosInstance.get(`/admin/users/profiles/`);
         const formatted = res?.data?.users?.map((u) => ({ user: u })) || [];
-
         setUsers(formatted);
         setTotalUsers(res?.data?.total || formatted.length);
       } catch (err) {
@@ -51,7 +48,7 @@ function UserList() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       <h1 className="text-2xl font-bold mb-4">All Users</h1>
 
       {/* Role Filter (similar to sort in courses) */}
