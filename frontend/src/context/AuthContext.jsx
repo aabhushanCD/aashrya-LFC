@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { authService } from "../services/authService";
+import { toast } from "react-toastify";
 
 const AuthContext = createContext(null);
 
@@ -24,6 +25,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     const data = await authService.login(credentials);
+    toast.success(data.message);
     setUser(data.user);
     return data.user;
   };
@@ -37,7 +39,6 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider
       value={{
         user,
-        
         loading,
         isAuthenticated: !!user,
         login,

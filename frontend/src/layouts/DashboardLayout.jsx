@@ -14,7 +14,7 @@ const NavigationItem = ({ item, isActive, onClick, isCollapsed }) => {
     >
       <Icon
         className={`h-5 w-5 shrink-0 ${isActive ? "text-blue-600" : "text-gray-500"}`}
-      />{" "}
+      />
       {!isCollapsed && <span className="ml-3 truncate">{item.name}</span>}
     </button>
   );
@@ -54,7 +54,7 @@ const DashboardLayout = ({ activeMenu }) => {
 
   const handleNavigation = (itemId) => {
     setActiveNavItem(itemId);
-    navigate(itemId);
+
     if (isMobile) {
       setSidebarOpen(false);
     }
