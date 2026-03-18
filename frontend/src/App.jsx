@@ -36,17 +36,17 @@ const App = () => {
 
         {/*Protected*/}
         <Route
+          path="/careseeker"
           element={
             <ProtectedRoute requiredRole="careseeker">
               <CareSeekerDashboard />
             </ProtectedRoute>
           }
         >
-          <Route path="/careseeker-dashboard" index />
-          <Route path="/post-care-request" element={<CareRequestForm />} />
-          <Route path="/manage-care-request" element={<ManageCareRequest />} />
-          <Route path="/applicants" element={<ApplicationViewer />} />
-          <Route path="/post-create" element={<CreatePost />} />
+          <Route path="post-care-request" element={<CareRequestForm />} />
+          <Route path="manage-care-request" element={<ManageCareRequest />} />
+          <Route path="applicants" element={<ApplicationViewer />} />
+          <Route path="post-create" element={<CreatePost />} />
         </Route>
 
         {/* ________________Admin______________________ */}

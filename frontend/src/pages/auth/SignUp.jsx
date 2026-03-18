@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { authService } from "../../services/authService";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
+import { toast } from "react-toastify";
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -86,9 +87,11 @@ const SignUp = () => {
     setFormState((prev) => ({ ...prev, loading: true }));
 
     try {
-      const res = await authService.register(formData);
+      const success = await authService.register(formData);
+      console.log(success);
+      if (success) {
+        toast.success("Account created successfully!");
 
-      if (res.status === 201) {
         navigate("/sign-in");
       }
     } catch (error) {
