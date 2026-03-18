@@ -55,7 +55,7 @@ const Hero = () => {
               whileTap={{ scale: 0.98 }}
             >
               <Search className="w-5 h-5" />
-              <span className="">Find Careseekers</span>
+              <span className="">Caretaker</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </motion.button>
             <motion.button
@@ -66,7 +66,7 @@ const Hero = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              Request Care
+              Careseeker-Dashboard
             </motion.button>
           </motion.div>
           {/*Stats*/}

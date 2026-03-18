@@ -9,7 +9,7 @@ function UserRequestVerify({ data }) {
   const handleVerify = async (documentId, status) => {
     try {
       await axiosInstance.patch(
-        `/api/document/admin/documents/${documentId}/verify/`,
+        `/document/admin/documents/${documentId}/verify/`,
         { status },
         { withCredentials: true },
       );

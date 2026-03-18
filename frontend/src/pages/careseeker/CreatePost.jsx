@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 
 import { Plus, X } from "lucide-react";
 import axiosInstance from "../../utils/axiosInstance";
+import { toast } from "react-toastify";
 
 const PostVacancy = () => {
   const [formData, setFormData] = useState({
@@ -39,13 +40,13 @@ const PostVacancy = () => {
     try {
       setLoading(true);
 
-      await axiosInstance.post("/api/vacancy/vacancies/", {
+      await axiosInstance.post("/vacancy/vacancies/", {
         ...formData,
         salary: Number(formData.salary),
         requirements: requirements,
       });
 
-      alert("Vacancy posted successfully");
+      toast.success("Post Added Successfully!");
 
       setFormData({
         title: "",
