@@ -1,11 +1,15 @@
 from django.urls import path
-from .views import *
+
+from .views import (
+    DisputeAdminUpdateView,
+    DisputeDetailView,
+    DisputeListCreateView,
+    DisputeWithdrawView,
+)
 
 urlpatterns = [
-    path('disputes/', list_disputes),
-    path('disputes/create/', create_dispute),
-    path('disputes/<str:dispute_id>/', dispute_detail),
-    path('disputes/<str:dispute_id>/update/', update_dispute),
-    path('disputes/<str:dispute_id>/delete/', delete_dispute),
-    path('disputes/<str:dispute_id>/admin/', admin_update_dispute),
+    path('', DisputeListCreateView.as_view(), name='dispute-list-create'),
+    path('<str:dispute_id>/', DisputeDetailView.as_view(), name='dispute-detail'),
+    path('<str:dispute_id>/withdraw/', DisputeWithdrawView.as_view(), name='dispute-withdraw'),
+    path('<str:dispute_id>/admin/', DisputeAdminUpdateView.as_view(), name='dispute-admin-update'),
 ]
