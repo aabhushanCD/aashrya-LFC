@@ -1,6 +1,8 @@
 # Testing
 
-## Current backend testing state
+> **Update:** CI now runs backend tests against PostgreSQL 16, frontend Vitest tests, lint, build, and dependency audits. Baseline tests live in `backend/djangoserver/accounts/tests.py` and `frontend/src/**/*.test.*` (error helpers, validators, status badge). Run backend tests locally with SQLite/CI env or PostgreSQL: `python manage.py test`. Frontend: `npm test`.
+
+## Original baseline backend testing state
 
 Django test modules exist for every app but contain only generated placeholders:
 
