@@ -1,8 +1,9 @@
 from django.contrib import admin
 from django.urls import path, include
-from .views import home  # import home view
+from .views import healthz, home  # import home view
 
 urlpatterns = [
+    path('healthz/', healthz, name='healthz'),
     path('admin/', admin.site.urls),
     path('api/vacancy/', include('vacancy.urls')),
     path('api/auth/', include('accounts.urls')),
