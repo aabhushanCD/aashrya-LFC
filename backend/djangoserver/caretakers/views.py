@@ -13,36 +13,63 @@ from .authentication import CookieJWTAuthentication
 User = get_user_model()
 
 
+def profile_payload(profile):
+    """Serialize a UserProfile without assuming fields the model does not have."""
+    if not profile:
+        return None
+
+    location = profile.location
+    return {
+        "experience_years": profile.experience_years,
+        "certifications": profile.certifications,
+        "bio": profile.bio,
+        "hourly_rate": profile.hourly_rate,
+        "avg_rating": profile.avg_rating,
+        "rating_count": profile.rating_count,
+        "verification_status": profile.verification_status,
+        "location": (
+            {
+                "address": location.address,
+                "latitude": location.latitude,
+                "longitude": location.longitude,
+            }
+            if location
+            else None
+        ),
+    }
+
+
+def get_or_create_profile(user):
+    profile, _ = UserProfile.objects.get_or_create(
+        user=user,
+        defaults={"hourly_rate": 0},
+    )
+    return UserProfile.objects.select_related("location").get(pk=profile.pk)
+
+
 # ------------------ UPDATE MY PROFILE ------------------
 class ProfileUpdate(APIView):
     authentication_classes = [CookieJWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def put(self, request):
-        user = request.user
-
-        try:
-            profile = UserProfile.objects.get(user=user)
-        except UserProfile.DoesNotExist:
-            return Response(
-                {"error": "Profile not found"},
-                status=status.HTTP_404_NOT_FOUND
-            )
+        profile = get_or_create_profile(request.user)
 
         serializer = UserProfileSerializer(
             profile,
             data=request.data,
-            partial=True
+            partial=True,
         )
 
         if serializer.is_valid():
             serializer.save()
+            profile.refresh_from_db()
             return Response(
                 {
                     "message": "Profile updated successfully",
-                    "data": serializer.data
+                    "profile": profile_payload(profile),
                 },
-                status=status.HTTP_200_OK
+                status=status.HTTP_200_OK,
             )
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -55,25 +82,26 @@ class GetMyProfile(APIView):
 
     def get(self, request):
         user = request.user
-        profile = UserProfile.objects.filter(user=user).select_related("location").first()
+        profile = (
+            UserProfile.objects.filter(user=user)
+            .select_related("location")
+            .first()
+        )
 
         return Response(
             {
                 "user_id": user.id,
                 "name": user.name,
                 "email": user.email,
-                "profile": {
-                    "location": profile.location.name if profile and profile.location else None,
-                    "latitude": profile.location.latitude if profile and profile.location else None,
-                    "longitude": profile.location.longitude if profile and profile.location else None,
-                    "experience_years": profile.experience_years if profile else None,
-                    "certifications": profile.certifications if profile else None,
-                    "hourly_rate": profile.hourly_rate if profile else None,
-                    "verification_status": profile.verification_status if profile else None,
-                },
+                "phone": user.phone,
+                "role": user.role,
+                "status": user.status,
+                "is_verified": user.is_verified,
+                "profile": profile_payload(profile),
             },
             status=status.HTTP_200_OK,
         )
+
 
 # ------------------ GET SINGLE USER PROFILE ------------------
 class GetUserProfile(APIView):
@@ -81,6 +109,10 @@ class GetUserProfile(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, user_id):
+        from applications.models import Application
+        from location.models import Location
+        from vacancy.models import Vacancy
+
         logged_user = request.user
 
         try:
@@ -88,23 +120,57 @@ class GetUserProfile(APIView):
         except User.DoesNotExist:
             return Response({"error": "User not found"}, status=404)
 
-        profile = UserProfile.objects.filter(user=user).select_related("location").first()
-
+        profile = (
+            UserProfile.objects.filter(user=user)
+            .select_related("location")
+            .first()
+        )
         is_own_profile = logged_user.id == user.id
+        can_see_contact = is_own_profile or logged_user.role == "admin"
+        payload = profile_payload(profile)
+
+        fallback_location = Location.objects.filter(user=user).first()
+        location = fallback_location or (profile.location if profile else None)
+
+        stats = {}
+        if user.role == "careseeker":
+            vacancies = Vacancy.objects.filter(posted_by=user)
+            stats = {
+                "vacancies_posted": vacancies.count(),
+                "open_vacancies": vacancies.filter(status="open").count(),
+                "applications_received": Application.objects.filter(
+                    vacancy__posted_by=user
+                ).count(),
+            }
+        elif user.role == "caretaker":
+            applications = Application.objects.filter(caretaker=user)
+            stats = {
+                "applications_submitted": applications.count(),
+                "applications_accepted": applications.filter(
+                    status="accepted"
+                ).count(),
+            }
 
         return Response(
             {
                 "user_id": user.id,
                 "name": user.name,
-                "email": user.email if is_own_profile else None,
-                "profile": {
-                    "location": profile.location.name if profile and profile.location else None,
-                    "latitude": profile.location.latitude if profile and profile.location else None,
-                    "longitude": profile.location.longitude if profile and profile.location else None,
-                    "experience_years": profile.experience_years if profile else None,
-                    "certifications": profile.certifications if profile else None,
-                    "hourly_rate": profile.hourly_rate if profile else None,
-                },
+                "role": user.role,
+                "joined_at": user.created_at,
+                "is_own_profile": is_own_profile,
+                "email": user.email if can_see_contact else None,
+                "phone": user.phone if can_see_contact else None,
+                "profile": payload,
+                "location": (
+                    {
+                        "address": location.address,
+                        "latitude": location.latitude,
+                        "longitude": location.longitude,
+                    }
+                    if location
+                    else None
+                ),
+                "stats": stats,
             },
             status=status.HTTP_200_OK,
         )
@@ -116,13 +182,15 @@ class AdminGetAllUsersProfile(APIView):
     permission_classes = [IsAdminUserOnly]
 
     def get(self, request):
-        users = User.objects.all()
-
+        users = User.objects.all().order_by("-created_at")
         data = []
 
         for user in users:
-            profile = UserProfile.objects.filter(user=user).select_related("location").first()
-
+            profile = (
+                UserProfile.objects.filter(user=user)
+                .select_related("location")
+                .first()
+            )
             data.append(
                 {
                     "user_id": user.id,
@@ -130,23 +198,20 @@ class AdminGetAllUsersProfile(APIView):
                     "email": user.email,
                     "role": user.role,
                     "phone": user.phone,
-                    "profile": {
-                        "location": profile.location.name if profile and profile.location else None,
-                        "latitude": profile.location.latitude if profile and profile.location else None,
-                        "longitude": profile.location.longitude if profile and profile.location else None,
-                        "experience_years": profile.experience_years if profile else None,
-                        "hourly_rate": profile.hourly_rate if profile else None,
-                        "verification_status": profile.verification_status if profile else None,
-                    },
+                    "status": user.status,
+                    "is_verified": user.is_verified,
+                    "is_active": user.is_active,
+                    "joined_at": user.created_at,
+                    "profile": profile_payload(profile),
                 }
             )
 
         return Response(
-            {"count": len(data), "users": data},
+            {"count": len(data), "total": len(data), "users": data},
             status=status.HTTP_200_OK,
         )
-        
-        
+
+
 class AdminGetSingleUserProfile(APIView):
     authentication_classes = [CookieJWTAuthentication]
     permission_classes = [IsAdminUserOnly]
@@ -157,10 +222,14 @@ class AdminGetSingleUserProfile(APIView):
         except User.DoesNotExist:
             return Response(
                 {"error": "User not found"},
-                status=status.HTTP_404_NOT_FOUND
+                status=status.HTTP_404_NOT_FOUND,
             )
 
-        profile = UserProfile.objects.filter(user=user).select_related("location").first()
+        profile = (
+            UserProfile.objects.filter(user=user)
+            .select_related("location")
+            .first()
+        )
 
         data = {
             "user": {
@@ -169,31 +238,18 @@ class AdminGetSingleUserProfile(APIView):
                 "email": user.email,
                 "phone": user.phone,
                 "role": user.role,
+                "status": user.status,
+                "is_verified": user.is_verified,
                 "is_active": user.is_active,
+                "joined_at": user.created_at,
             },
-            "profile": None
+            "profile": profile_payload(profile),
         }
-
-        if profile:
-            data["profile"] = {
-                "experience_years": profile.experience_years,
-                "certifications": profile.certifications,
-                "bio": profile.bio,
-                "hourly_rate": profile.hourly_rate,
-                "avg_rating": profile.avg_rating,
-                "rating_count": profile.rating_count,
-                "verification_status": profile.verification_status,
-                "location": {
-                    "name": profile.location.name if profile.location else None,
-                    "latitude": profile.location.latitude if profile.location else None,
-                    "longitude": profile.location.longitude if profile.location else None,
-                } if profile.location else None
-            }
 
         return Response(
             {
                 "message": "User profile fetched successfully",
-                "data": data
+                "data": data,
             },
-            status=status.HTTP_200_OK
+            status=status.HTTP_200_OK,
         )
