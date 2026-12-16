@@ -1,21 +1,55 @@
 # Deployment Guide
 
-**Current status:** No production deployment configuration exists in the repository. This guide documents the build and runtime configuration that is present and the gaps that must be addressed before deployment.
+**Current status:** CI, container builds, and a provider-neutral CD pipeline now exist under `.github/workflows/` with Dockerfiles for both applications. A production hosting provider still needs to be configured through GitHub Environments and deploy hooks.
+
+## Automated CI/CD
+
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `.github/workflows/ci.yml` | Pull requests, pushes to `main`, manual | Backend checks/tests against PostgreSQL 16; frontend lint/tests/build + artifact; dependency audits |
+| `.github/workflows/cd.yml` | Successful CI on `main` or manual | Builds/pushes backend and frontend images to GHCR; triggers optional Render deploy hooks; post-deploy health smoke test |
+| `.github/workflows/codeql.yml` | PRs, `main`, weekly | CodeQL analysis for JavaScript/TypeScript and Python |
+| `.github/dependabot.yml` | Weekly | Updates npm, pip, GitHub Actions, and Docker dependencies |
+
+### Required GitHub configuration for CD
+
+GitHub Environment: `production` (recommended with required reviewers).
+
+Secrets:
+
+- `RENDER_BACKEND_DEPLOY_HOOK` — optional Render deploy hook URL for the backend service.
+- `RENDER_FRONTEND_DEPLOY_HOOK` — optional Render deploy hook URL for the frontend service.
+
+Variables:
+
+- `VITE_API_BASE_URL` — public API base URL baked into the frontend image at build time (include `/api/`).
+- `BACKEND_HEALTH_URL` — public URL of `/healthz/` used for post-deploy smoke checks.
+
+If deploy-hook secrets or the health URL are not configured, the CD job safely skips those deployment steps while still publishing images to GHCR (`ghcr.io/<owner>/aashrya-backend:<sha>` and `ghcr.io/<owner>/aashrya-frontend:<sha>`).
+
+Container builds:
+
+- `backend/djangoserver/Dockerfile` runs migrations and Gunicorn, serves collected static files through WhiteNoise, and exposes `/healthz/`.
+- `frontend/Dockerfile` builds with Vite and serves the SPA through Nginx with history fallback.
+
+Backend production environment must include `SECRET_KEY`, `DATABASE_URL`, `DEBUG=False`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `COOKIE_SECURE=True`, `SESSION_COOKIE_SECURE=True`, `CSRF_COOKIE_SECURE=True`, and Cloudinary credentials.
+
+## Original baseline deployment gaps
 
 ## What exists
 
 | Concern | Current configuration |
 |---|---|
 | Frontend build | Vite production build via `npm run build` → default `dist/` |
-| Frontend runtime | Static SPA output; `npm run preview` exists for local preview only |
+| Frontend runtime | Nginx container serving the Vite build with SPA fallback (`frontend/Dockerfile`, `frontend/nginx.conf`) |
 | Backend runtime | Standard Django WSGI (`djangoserver.wsgi.application`) and ASGI (`djangoserver.asgi.application`) entry points |
-| Backend web server | None configured (`runserver` is development-only) |
-| Static files | `STATIC_URL = 'static/'`; no `STATIC_ROOT`, `STATICFILES_DIRS`, or WhiteNoise/static server configuration |
+| Backend web server | Gunicorn via `backend/djangoserver/Dockerfile` |
+| Static files | `STATIC_ROOT` set and WhiteNoise middleware added; collected during image build |
 | Media files | Not served locally; documents are stored in Cloudinary and URLs are saved in the database |
 | Database | External PostgreSQL via mandatory `DATABASE_URL`, SSL required, `conn_max_age=600` |
-| Containerization | No Dockerfile, Compose file, or image build |
+| Containerization | Backend and frontend Dockerfiles; images built/pushed by CD workflow |
 | Process management | No Procfile, systemd unit, gunicorn/uvicorn dependency, or platform config |
-| CI/CD | No workflow files |
+| CI/CD | GitHub Actions workflows for CI, CD, CodeQL; images published to GHCR |
 | Reverse proxy / TLS | No configuration or documentation |
 
 ## Build and run commands present in the repository
@@ -34,21 +68,17 @@ npm run build
 npm run preview
 ```
 
-No production WSGI/ASGI server dependency (gunicorn, uvicorn, etc.) is listed in `requirements.txt`, and no `collectstatic` configuration is provided. Deployment commands beyond the above would need to be chosen and verified separately.
+Backend production dependencies now include Gunicorn and WhiteNoise with `collectstatic` run in the Docker image build. The container command runs migrations before starting Gunicorn.
 
 ## Production blockers
 
-1. **Settings are development-only.** `DEBUG = True`, `ALLOWED_HOSTS` limited to localhost, no environment toggle for debug/hosts, and `AUTH_COOKIE_SECURE = False`.
-2. **CORS is permissive.** `CORS_ALLOW_ALL_ORIGINS = True` with `CORS_ALLOW_CREDENTIALS = True`; `CORS_ALLOWED_ORIGINS` is localhost-only. This combination is unsuitable for a public deployment.
-3. **Frontend API URL is hard-coded** to `http://localhost:8000/api/`, and the backend expects `http://localhost:8000`; a production SPA build would call the visitor's localhost.
-4. **No SPA history fallback.** React Router uses `BrowserRouter` with paths such as `/admin/manage-user`; a static host must be configured to serve `index.html` for unknown paths, or use hash routing. No server configuration is provided.
-5. **No static file serving for Django admin.** `STATIC_ROOT` is not set and no static-serving solution is included, so Django admin styling would not be served correctly by a production WSGI server without additional configuration.
-6. **Dependency installation is broken.** `requirements.txt` contains a malformed line and duplicated pins (see [Setup and installation](../setup-and-installation.md)).
-7. **Project startup risk.** The `"services"` app is installed without source files in the inspected tree. Startup must be verified on the target environment.
-8. **Database migrations are unverified** against PostgreSQL and the schema has known source-level mismatches with views.
-9. **Cloudinary configuration is implicit.** Settings contain no Cloudinary credential keys or explicit SDK configuration; the deployment mechanism is **Needs Investigation**.
-10. **No logging, monitoring, health check, backup, or error reporting** configuration exists beyond Django defaults and the root text response.
-11. **Tracked credentials:** `backend/djangoserver/.env` is tracked in Git and contains real-looking database and Cloudinary credentials. Rotate them, untrack the file, and supply deployment secrets through the hosting environment before deploying.
+1. **Production environment values:** settings now read `DEBUG`, hosts, CORS, cookies, and DB SSL from environment variables, but each hosting environment must set them correctly; defaults are secure (`DEBUG=False`, secure cookies) while local `.env.example` documents development overrides.
+2. **Hosting deployment target:** GHCR images are built, but Render deploy hooks/production environment secrets and variables must be configured to deploy automatically.
+3. **Reverse proxy/TLS and domain setup:** configure HTTPS, `CSRF_TRUSTED_ORIGINS`, CORS, and `VITE_API_BASE_URL` for the real hosts.
+4. **Cloudinary configuration:** `.env.example` uses `CLOUDINARY_URL`; confirm the deployed SDK reads the configured credentials before enabling uploads.
+5. **Backend startup static check:** the `"services"` app entry remains in `INSTALLED_APPS` without tracked source; verify container startup logs in the target environment.
+6. **Credentials hygiene:** rotate the credentials that were previously committed in `.env` and keep `.env` untracked; use GitHub/hosting secrets.
+7. **Observability:** `/healthz/` exists, but logging, monitoring, backups, and error reporting still need production configuration.
 
 ## Security hardening required before exposure
 
@@ -70,8 +100,8 @@ No production WSGI/ASGI server dependency (gunicorn, uvicorn, etc.) is listed in
 | Environment configuration | No template; Cloudinary unclear |
 | Database setup | Configuration path exists; unverified migrations and no seed/admin setup |
 | Production server configuration | Missing |
-| CI/CD | Missing |
-| Observability | Missing |
-| Security hardening | Not ready |
+| CI/CD | Workflows and images ready; hosting deployment target/secrets still needed |
+| Observability | Health check exists; logging/monitoring still missing |
+| Security hardening | Environment-driven settings, secure defaults, `/healthz/`, tests, and audits added; rotate exposed credentials |
 
 A production deployment should be considered blocked until at least the critical items in the [Roadmap](../project-status/roadmap.md) are resolved and the documented setup has been executed successfully on a clean environment.
