@@ -2,6 +2,26 @@
 
 This changelog records documentation baselines and notable repository states. It is not a product release history; no version tags or release artifacts were found in the repository.
 
+## 2026-12-16 — CI/CD foundation
+
+### Added
+
+- `.github/workflows/ci.yml`: PostgreSQL-backed Django check/migration check/collectstatic/tests; frontend npm ci, lint, Vitest tests, build and artifact; dependency audits.
+- `.github/workflows/cd.yml`: GHCR backend/frontend image builds, optional Render deploy hooks, health smoke check, production environment.
+- `.github/workflows/codeql.yml`, `.github/dependabot.yml`, `.github/CODEOWNERS`, PR template.
+- Backend and frontend Dockerfiles, Nginx SPA config, `.dockerignore` files, and `.env.example` templates.
+- `/healthz/` database health endpoint.
+- Environment-driven settings for DEBUG, hosts, CORS, CSRF trust, cookies, and DB SSL; WhiteNoise static serving; static root.
+- Baseline backend tests for registration role guard, application→agreement→work→dispute flow, admin actions/notifications, and health check.
+- Vitest setup and baseline tests for error helpers, validators, and StatusBadge.
+- Cleaned/deduplicated `requirements.txt`, added gunicorn/whitenoise and `requirements-dev.txt`.
+
+### Verified
+
+- Backend `manage.py check` and 3 API tests pass.
+- Frontend 6 Vitest tests, lint, and build pass.
+- Local credentials file `.env` removed from Git tracking (local file preserved) and replaced by `.env.example`.
+
 ## 2026-12-16 — Agreement lifecycle after application acceptance
 
 ### Added
