@@ -46,8 +46,9 @@ class RegisterView(APIView):
         role = data.get('role','careseeker')
         if not all([phone, email, name, password]):
             return Response({"error": "All fields are required"}, status=status.HTTP_400_BAD_REQUEST)
-        
-        if role not in dict(User.ROLE_CHOICES):
+
+        # Admin accounts must be provisioned by an administrator, never self-registered.
+        if role not in {"caretaker", "careseeker"}:
             return Response({"error": "Invalid role"}, status=status.HTTP_400_BAD_REQUEST)
 
         if User.objects.filter(phone=phone).exists():
@@ -58,6 +59,14 @@ class RegisterView(APIView):
 
         user = User.objects.create_user(phone=phone, email=email, name=name, password=password, role=role) 
         user.save()
+
+        if role == "caretaker":
+            from caretakers.models import UserProfile
+
+            UserProfile.objects.get_or_create(
+                user=user,
+                defaults={"hourly_rate": 0},
+            )
 
         response = Response({"message": "User created successfully"}, status=status.HTTP_201_CREATED)
         response = set_jwt_cookies(response, user)

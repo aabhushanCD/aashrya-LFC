@@ -1,68 +1,167 @@
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .models import Agreement, AgreementTemplate
-from vacancy.models import Vacancy
-from caretakers.models import UserProfile
-from .serializers import AgreementSerializer
+from .models import Agreement
+from .serializers import AgreementDetailSerializer, AgreementListSerializer, TerminationSerializer
+from .services import build_agreement_text
+
+
+def is_admin(user):
+    return bool(user and (user.role == "admin" or user.is_staff))
+
+
+def is_participant(user, agreement):
+    return user.id in {agreement.careseeker_id, agreement.caretaker.user_id}
+
+
+def agreement_queryset():
+    return Agreement.objects.select_related(
+        "application",
+        "vacancy",
+        "caretaker",
+        "caretaker__user",
+        "careseeker",
+        "template",
+    ).prefetch_related("disputes")
+
+
+def get_agreement_for_user(request, agreement_id):
+    agreement = get_object_or_404(agreement_queryset(), agreement_id=agreement_id)
+    if not is_admin(request.user) and not is_participant(request.user, agreement):
+        return None
+    return agreement
+
+
+class AgreementListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = agreement_queryset()
+        if not is_admin(request.user):
+            queryset = queryset.filter(
+                Q(careseeker=request.user) | Q(caretaker__user=request.user)
+            ).distinct()
+        return Response(AgreementListSerializer(queryset, many=True).data, status=200)
+
+
+class AgreementDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, agreement_id):
+        agreement = get_agreement_for_user(request, agreement_id)
+        if not agreement:
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        return Response(AgreementDetailSerializer(agreement).data, status=200)
+
+
+class AgreementAcceptView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, agreement_id):
+        agreement = get_agreement_for_user(request, agreement_id)
+        if not agreement:
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        if agreement.caretaker.user_id != request.user.id:
+            return Response({"error": "Only the caretaker can accept this agreement."}, status=status.HTTP_403_FORBIDDEN)
+        if agreement.agreement_status != "pending":
+            return Response({"error": "Only pending agreements can be accepted."}, status=status.HTTP_400_BAD_REQUEST)
+
+        agreement.caretaker_accepted = True
+        agreement.agreement_status = "active"
+        agreement.accepted_at = timezone.now()
+        agreement.save(update_fields=["caretaker_accepted", "agreement_status", "accepted_at"])
+        return Response(
+            {"message": "Agreement accepted. Work can begin.", "agreement": AgreementDetailSerializer(agreement).data},
+            status=200,
+        )
+
+
+class AgreementRequestCompletionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, agreement_id):
+        agreement = get_agreement_for_user(request, agreement_id)
+        if not agreement:
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        if agreement.caretaker.user_id != request.user.id:
+            return Response({"error": "Only the caretaker can request completion."}, status=status.HTTP_403_FORBIDDEN)
+        if agreement.agreement_status != "active":
+            return Response({"error": "Only active agreements can be marked for completion."}, status=status.HTTP_400_BAD_REQUEST)
+
+        agreement.agreement_status = "completion_requested"
+        agreement.completion_requested_at = timezone.now()
+        agreement.save(update_fields=["agreement_status", "completion_requested_at"])
+        return Response(
+            {"message": "Completion requested. Waiting for careseeker confirmation.", "agreement": AgreementDetailSerializer(agreement).data},
+            status=200,
+        )
+
+
+class AgreementConfirmCompletionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, agreement_id):
+        agreement = get_agreement_for_user(request, agreement_id)
+        if not agreement:
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        if agreement.careseeker_id != request.user.id:
+            return Response({"error": "Only the careseeker can confirm completion."}, status=status.HTTP_403_FORBIDDEN)
+        if agreement.agreement_status != "completion_requested":
+            return Response({"error": "This agreement is not waiting for completion confirmation."}, status=status.HTTP_400_BAD_REQUEST)
+
+        agreement.agreement_status = "completed"
+        agreement.completed_at = timezone.now()
+        agreement.save(update_fields=["agreement_status", "completed_at"])
+        return Response(
+            {"message": "Agreement completed.", "agreement": AgreementDetailSerializer(agreement).data},
+            status=200,
+        )
+
+
+class AgreementTerminateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, agreement_id):
+        agreement = get_agreement_for_user(request, agreement_id)
+        if not agreement:
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        if not is_participant(request.user, agreement):
+            return Response({"error": "Only agreement participants can terminate it."}, status=status.HTTP_403_FORBIDDEN)
+        if agreement.agreement_status not in {"pending", "active", "completion_requested"}:
+            return Response({"error": "This agreement can no longer be terminated."}, status=status.HTTP_400_BAD_REQUEST)
+
+        serializer = TerminationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        agreement.agreement_status = "terminated"
+        agreement.terminated_at = timezone.now()
+        agreement.termination_reason = serializer.validated_data["reason"]
+        agreement.save(update_fields=["agreement_status", "terminated_at", "termination_reason"])
+        return Response(
+            {"message": "Agreement terminated.", "agreement": AgreementDetailSerializer(agreement).data},
+            status=200,
+        )
+
+
+# Legacy endpoints retained for compatibility with existing routes/docs.
+class AgreementListViewLegacy(AgreementListView):
+    pass
 
 
 class GenerateAgreementView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        vacancy_id = request.data.get("vacancy_id")
-        caretaker_id = request.data.get("caretaker_id")
-        template_id = request.data.get("template_id")
-        agreed_price = request.data.get("agreed_price")
-        start_date = request.data.get("start_date")
-        end_date = request.data.get("end_date")
-        tasks = request.data.get("tasks")
-        timing = request.data.get("timing")
-
-        vacancy = get_object_or_404(Vacancy, id=vacancy_id)
-        caretaker = get_object_or_404(UserProfile, caretaker_id=caretaker_id)
-        template = get_object_or_404(AgreementTemplate, template_id=template_id)
-
-        # Render final agreement text
-        final_text = template.body.format(
-            caretaker_name=caretaker.user.name,
-            careseeker_name=request.user.name,
-            start_date=start_date,
-            end_date=end_date,
-            amount=agreed_price,
-            tasks=tasks,
-            timing=timing,
+        return Response(
+            {"error": "Agreements are generated when a careseeker accepts an application."},
+            status=status.HTTP_410_GONE,
         )
 
-        agreement = Agreement.objects.create(
-            vacancy=vacancy,
-            caretaker=caretaker,
-            careseeker=request.user,
-            template=template,
-            final_text=final_text,
-            agreed_price=agreed_price,
-        )
 
-        return Response(AgreementSerializer(agreement).data, status=201)
-
-class AcceptAgreementView(APIView):
-    permission_classes = [IsAuthenticated]
-
+class AcceptAgreementView(AgreementAcceptView):
     def post(self, request, agreement_id):
-        agreement = get_object_or_404(Agreement, agreement_id=agreement_id)
-
-        # Only caretaker can accept
-        if agreement.caretaker.user != request.user:
-            return Response({"error": "Unauthorized"}, status=403)
-
-        agreement.caretaker_accepted = True
-        agreement.agreement_status = "active"
-        agreement.save()
-
-        return Response({
-            "message": "Agreement accepted",
-            "status": agreement.agreement_status
-        })
+        return super().post(request, agreement_id)

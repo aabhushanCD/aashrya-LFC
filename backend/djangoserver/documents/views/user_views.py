@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -5,6 +6,34 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework import status
 from ..models import Document
 from utils.cloudinaryService import (upload_file, delete_file, extract_public_id)
+
+MAX_DOCUMENT_SIZE = 10 * 1024 * 1024
+ALLOWED_DOCUMENT_TYPES = {"application/pdf", "image/jpeg", "image/png"}
+
+
+class MyDocumentsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        documents = Document.objects.filter(user=request.user).order_by("-uploaded_at")
+        return Response(
+            {
+                "count": documents.count(),
+                "documents": [
+                    {
+                        "document_id": str(doc.document_id),
+                        "document_type": doc.document_type,
+                        "document_type_label": doc.get_document_type_display(),
+                        "file_url": doc.file_url,
+                        "status": doc.status,
+                        "uploaded_at": doc.uploaded_at,
+                        "rejection_reason": doc.rejection_reason or None,
+                    }
+                    for doc in documents
+                ],
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class UploadDocumentView(APIView):
@@ -14,7 +43,6 @@ class UploadDocumentView(APIView):
     def post(self, request):
         document_type = request.data.get("document_type")
         file = request.FILES.get("file")
-        print(document_type)
         #  validations
         if not document_type:
             return Response(
@@ -31,6 +59,24 @@ class UploadDocumentView(APIView):
         if not file:
             return Response(
                 {"error": "file is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if file.size > MAX_DOCUMENT_SIZE:
+            return Response(
+                {"error": "File must be 10 MB or smaller"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if file.content_type not in ALLOWED_DOCUMENT_TYPES:
+            return Response(
+                {"error": "Only PDF, JPG, and PNG files are supported"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if Document.objects.filter(user=request.user, document_type=document_type).exists():
+            return Response(
+                {"error": "You already uploaded this document type. Re-upload it instead."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -62,6 +108,11 @@ class UploadDocumentView(APIView):
                 status=status.HTTP_201_CREATED
             )
 
+        except IntegrityError:
+            return Response(
+                {"error": "You already uploaded this document type. Re-upload it instead."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         except Exception as e:
             return Response(
                 {"error": str(e)},
@@ -93,6 +144,18 @@ class ReuploadDocumentView(APIView):
         if not file:
             return Response(
                 {"error": "file is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if file.size > MAX_DOCUMENT_SIZE:
+            return Response(
+                {"error": "File must be 10 MB or smaller"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if file.content_type not in ALLOWED_DOCUMENT_TYPES:
+            return Response(
+                {"error": "Only PDF, JPG, and PNG files are supported"},
                 status=status.HTTP_400_BAD_REQUEST
             )
 

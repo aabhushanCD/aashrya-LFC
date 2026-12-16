@@ -1,140 +1,245 @@
-import json
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from .models import Dispute
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.models import AdminActionLog
 from agreement.models import Agreement
 
-# Ownership Check
-def is_owner(user, dispute):
-    return (
-        dispute.agreement.caretaker == user or
-        dispute.agreement.careseeker == user
+from .models import Dispute
+from .serializers import (
+    DisputeAdminUpdateSerializer,
+    DisputeCreateSerializer,
+    DisputeSerializer,
+    DisputeUpdateSerializer,
+)
+
+
+def is_admin(user):
+    return bool(
+        user
+        and user.is_authenticated
+        and (getattr(user, 'role', None) == 'admin' or user.is_staff)
     )
 
-# CREATE Dispute (Caretaker / Careseeker)
-@csrf_exempt
-@login_required
-def create_dispute(request):
-    if request.method != 'POST':
-        return JsonResponse({'error': 'POST required'}, status=405)
 
-    data = json.loads(request.body)
+def is_agreement_participant(user, agreement):
+    return user.id in {
+        agreement.careseeker_id,
+        agreement.caretaker.user_id,
+    }
 
-    agreement = get_object_or_404(Agreement, id=data.get('agreement_id'))
 
-    if request.user not in [agreement.caretaker, agreement.careseeker]:
-        return JsonResponse({'error': 'Unauthorized'}, status=403)
+def is_dispute_participant(user, dispute):
+    return is_agreement_participant(user, dispute.agreement)
 
-    dispute = Dispute.objects.create(
-        agreement=agreement,
-        issue_description=data.get('issue_description')
+
+def with_relations(queryset):
+    return queryset.select_related(
+        'agreement',
+        'agreement__vacancy',
+        'agreement__careseeker',
+        'agreement__caretaker',
+        'agreement__caretaker__user',
+        'opened_by',
+        'resolved_by',
     )
 
-    return JsonResponse({
-        'message': 'Dispute created',
-        'dispute_id': str(dispute.dispute_id)
-    }, status=201)
 
+class DisputeListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
 
-# LIST Disputes
-@login_required
-def list_disputes(request):
-    if request.user.is_staff:
-        disputes = Dispute.objects.all()
-    else:
-        disputes = Dispute.objects.filter(
-            agreement__caretaker=request.user
-        ) | Dispute.objects.filter(
-            agreement__careseeker=request.user
+    def get(self, request):
+        if is_admin(request.user):
+            queryset = Dispute.objects.all()
+        else:
+            queryset = Dispute.objects.filter(
+                Q(agreement__careseeker=request.user)
+                | Q(agreement__caretaker__user=request.user)
+            ).distinct()
+
+        status_filter = request.query_params.get('status')
+        category = request.query_params.get('category')
+        priority = request.query_params.get('priority')
+        agreement_id = request.query_params.get('agreement')
+
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        if category:
+            queryset = queryset.filter(category=category)
+        if priority:
+            queryset = queryset.filter(priority=priority)
+        if agreement_id:
+            queryset = queryset.filter(agreement_id=agreement_id)
+
+        serializer = DisputeSerializer(
+            with_relations(queryset).order_by('-created_at'),
+            many=True,
+        )
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = DisputeCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        agreement = get_object_or_404(
+            Agreement.objects.select_related('caretaker', 'careseeker', 'vacancy'),
+            agreement_id=serializer.validated_data['agreement_id'],
         )
 
-    data = [
-        {
-            'dispute_id': str(d.dispute_id),
-            'agreement_id': d.agreement.id,
-            'status': d.status,
-            'issue_description': d.issue_description,
-            'resolution': d.resolution
-        }
-        for d in disputes
-    ]
+        if not is_agreement_participant(request.user, agreement):
+            return Response(
+                {'error': 'You can only raise a dispute on your own agreements.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
-    return JsonResponse(data, safe=False)
+        if agreement.agreement_status not in {'active', 'completion_requested', 'completed', 'terminated'}:
+            return Response(
+                {'error': 'The caretaker must accept the agreement before a dispute can be raised.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
+        active_exists = Dispute.objects.filter(
+            agreement=agreement,
+            opened_by=request.user,
+            status__in=['open', 'under_review'],
+        ).exists()
+        if active_exists:
+            return Response(
+                {'error': 'You already have an active dispute for this agreement.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-#GET Dispute Detail
-@login_required
-def dispute_detail(request, dispute_id):
-    dispute = get_object_or_404(Dispute, dispute_id=dispute_id)
+        dispute = Dispute.objects.create(
+            agreement=agreement,
+            opened_by=request.user,
+            category=serializer.validated_data['category'],
+            priority=serializer.validated_data['priority'],
+            issue_description=serializer.validated_data['issue_description'],
+        )
 
-    if not request.user.is_staff and not is_owner(request.user, dispute):
-        return JsonResponse({'error': 'Forbidden'}, status=403)
+        from accounts.models import User
+        from notifications.models import Notification
 
-    return JsonResponse({
-        'dispute_id': str(dispute.dispute_id),
-        'agreement_id': dispute.agreement.id,
-        'status': dispute.status,
-        'issue_description': dispute.issue_description,
-        'resolution': dispute.resolution
-    })
+        admins = User.objects.filter(Q(role='admin') | Q(is_staff=True)).distinct()
+        notifications = [
+            Notification(
+                user=admin_user,
+                message=(
+                    f"New {dispute.get_priority_display().lower()}-priority dispute on "
+                    f"'{agreement.vacancy.title}' raised by {request.user.name}."
+                ),
+            )
+            for admin_user in admins
+        ]
+        if notifications:
+            Notification.objects.bulk_create(notifications)
 
-
-#UPDATE Dispute (Owner Only)
-@csrf_exempt
-@login_required
-def update_dispute(request, dispute_id):
-    if request.method != 'PUT':
-        return JsonResponse({'error': 'PUT required'}, status=405)
-
-    dispute = get_object_or_404(Dispute, dispute_id=dispute_id)
-
-    if not is_owner(request.user, dispute):
-        return JsonResponse({'error': 'Forbidden'}, status=403)
-
-    data = json.loads(request.body)
-    dispute.issue_description = data.get('issue_description', dispute.issue_description)
-    dispute.save()
-
-    return JsonResponse({'message': 'Dispute updated'})
-
-
-# DELETE Dispute (Owner Only)
-@csrf_exempt
-@login_required
-def delete_dispute(request, dispute_id):
-    if request.method != 'DELETE':
-        return JsonResponse({'error': 'DELETE required'}, status=405)
-
-    dispute = get_object_or_404(Dispute, dispute_id=dispute_id)
-
-    if not is_owner(request.user, dispute):
-        return JsonResponse({'error': 'Forbidden'}, status=403)
-
-    dispute.delete()
-    return JsonResponse({'message': 'Dispute deleted'})
+        dispute = with_relations(Dispute.objects.filter(pk=dispute.pk)).get()
+        return Response(DisputeSerializer(dispute).data, status=status.HTTP_201_CREATED)
 
 
-# ADMIN: Update Status & Resolution
-@csrf_exempt
-@login_required
-def admin_update_dispute(request, dispute_id):
-    if not request.user.is_staff:
-        return JsonResponse({'error': 'Admin only'}, status=403)
+class DisputeDetailView(APIView):
+    permission_classes = [IsAuthenticated]
 
-    if request.method != 'PATCH':
-        return JsonResponse({'error': 'PATCH required'}, status=405)
+    def get_object(self, request, dispute_id):
+        return get_object_or_404(
+            with_relations(Dispute.objects.all()),
+            dispute_id=dispute_id,
+        )
 
-    dispute = get_object_or_404(Dispute, dispute_id=dispute_id)
-    data = json.loads(request.body)
+    def get(self, request, dispute_id):
+        dispute = self.get_object(request, dispute_id)
+        if not is_admin(request.user) and not is_dispute_participant(request.user, dispute):
+            return Response({'error': 'Forbidden'}, status=status.HTTP_403_FORBIDDEN)
+        return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)
 
-    dispute.status = data.get('status', dispute.status)
-    dispute.resolution = data.get('resolution', dispute.resolution)
-    dispute.save()
+    def patch(self, request, dispute_id):
+        dispute = self.get_object(request, dispute_id)
+        if dispute.opened_by_id != request.user.id:
+            return Response(
+                {'error': 'Only the person who raised the dispute can edit it.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if dispute.status != 'open':
+            return Response(
+                {'error': 'This dispute can no longer be edited.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-    return JsonResponse({'message': 'Dispute updated by admin'})
+        serializer = DisputeUpdateSerializer(dispute, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        dispute.refresh_from_db()
+        return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)
 
 
+class DisputeWithdrawView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, dispute_id):
+        dispute = get_object_or_404(with_relations(Dispute.objects.all()), dispute_id=dispute_id)
+        if dispute.opened_by_id != request.user.id:
+            return Response(
+                {'error': 'Only the person who raised the dispute can withdraw it.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if dispute.status != 'open':
+            return Response(
+                {'error': 'Only open disputes can be withdrawn.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        dispute.status = 'closed'
+        dispute.resolution = 'Withdrawn by reporter.'
+        dispute.resolved_by = request.user
+        dispute.resolved_at = timezone.now()
+        dispute.save(update_fields=['status', 'resolution', 'resolved_by', 'resolved_at', 'updated_at'])
+        return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)
 
 
+class DisputeAdminUpdateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def patch(self, request, dispute_id):
+        if not is_admin(request.user):
+            return Response({'error': 'Admin only.'}, status=status.HTTP_403_FORBIDDEN)
+
+        dispute = get_object_or_404(with_relations(Dispute.objects.all()), dispute_id=dispute_id)
+        if dispute.status in {'resolved', 'closed'}:
+            return Response(
+                {'error': 'This dispute is already finalised.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = DisputeAdminUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        target_status = serializer.validated_data['status']
+        resolution = serializer.validated_data.get('resolution', '')
+
+        if dispute.status == 'open' and target_status == 'open':
+            return Response({'error': 'Invalid status transition.'}, status=status.HTTP_400_BAD_REQUEST)
+        if dispute.status == 'under_review' and target_status == 'under_review':
+            return Response(
+                {'error': 'This dispute is already under review.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        dispute.status = target_status
+        if resolution:
+            dispute.resolution = resolution
+        if target_status in {'resolved', 'closed'}:
+            dispute.resolved_by = request.user
+            dispute.resolved_at = timezone.now()
+            AdminActionLog.objects.create(
+                admin=request.user,
+                action_type='dispute_resolve',
+                target_entity=str(dispute.dispute_id),
+            )
+        dispute.save()
+        return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)
