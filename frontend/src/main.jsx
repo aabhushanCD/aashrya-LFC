@@ -1,13 +1,23 @@
 import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 import "./index.css";
-import App from "./App";
+import App from "./app/App";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider } from "./features/auth/context/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
 const root = createRoot(document.getElementById("root"));
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+      staleTime: 15_000,
+    },
+  },
+});
+
 root.render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

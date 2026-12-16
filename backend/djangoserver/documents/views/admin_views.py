@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
@@ -29,7 +30,33 @@ class AdminVerifyDocumentView(APIView):
             )
 
         document.status = new_status
+        document.reviewed_at = timezone.now()
+        document.reviewed_by = request.user
+        if new_status == "rejected":
+            document.rejection_reason = (request.data.get("rejection_reason") or "").strip()
+        else:
+            document.rejection_reason = ""
         document.save()
+
+        from caretakers.models import UserProfile
+
+        profile, _ = UserProfile.objects.get_or_create(
+            user=document.user,
+            defaults={"hourly_rate": 0},
+        )
+        if new_status == "approved":
+            document.user.is_verified = True
+            document.user.save(update_fields=["is_verified"])
+            profile.verification_status = "verified"
+            profile.save(update_fields=["verification_status"])
+        elif not Document.objects.filter(
+            user=document.user,
+            status="approved",
+        ).exists():
+            document.user.is_verified = False
+            document.user.save(update_fields=["is_verified"])
+            profile.verification_status = "rejected"
+            profile.save(update_fields=["verification_status"])
 
         return Response({
             "success": True,
