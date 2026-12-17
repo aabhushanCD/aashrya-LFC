@@ -173,3 +173,33 @@ CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
 
 
 AUTH_USER_MODEL = 'accounts.User'
+
+# ==================== PAYMENTS ====================
+PAYMENT_PLATFORM_FEE_PERCENT = float(os.getenv("PAYMENT_PLATFORM_FEE_PERCENT", "0"))
+
+PAYMENT_GATEWAYS = {
+    "khalti": {
+        "enabled": env_bool("KHALTI_ENABLED", True),
+        "secret_key": os.getenv("KHALTI_SECRET_KEY", ""),
+        "base_url": os.getenv("KHALTI_BASE_URL", "https://a.khalti.com/api/v2/"),
+    },
+    "esewa": {
+        "enabled": env_bool("ESEWA_ENABLED", True),
+        "product_code": os.getenv("ESEWA_PRODUCT_CODE", ""),
+        "secret_key": os.getenv("ESEWA_SECRET_KEY", ""),
+        "form_url": os.getenv(
+            "ESEWA_FORM_URL",
+            "https://rc-epay.esewa.com.np/api/epay/main/v2/form",
+        ),
+        "status_url": os.getenv(
+            "ESEWA_STATUS_URL",
+            "https://rc-epay.esewa.com.np/api/epay/transaction/status/",
+        ),
+    },
+    "stripe": {
+        "enabled": env_bool("STRIPE_ENABLED", True),
+        "secret_key": os.getenv("STRIPE_SECRET_KEY", ""),
+        "currency": os.getenv("STRIPE_CURRENCY", "usd"),
+        "api_base": os.getenv("STRIPE_API_BASE", "https://api.stripe.com/v1"),
+    },
+}
