@@ -7,6 +7,7 @@ from .base import (
     VerificationResult,
 )
 from .registry import GATEWAY_CLASSES, get_gateway, list_gateways
+from .sandbox import SandboxGateway
 
 __all__ = [
     "GATEWAY_CLASSES",
@@ -15,6 +16,7 @@ __all__ = [
     "PaymentGatewayError",
     "PaymentMethodOption",
     "RefundResult",
+    "SandboxGateway",
     "VerificationResult",
     "get_gateway",
     "list_gateways",
