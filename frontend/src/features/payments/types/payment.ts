@@ -1,7 +1,7 @@
 import type { NumericValue } from "@/shared/types/api";
 
 export type PaymentStatus = "initiated" | "pending" | "completed" | "failed" | "refunded";
-export type EscrowStatus = "held" | "released" | "refunded" | "disputed";
+export type EscrowStatus = "pending" | "held" | "released" | "refunded" | "disputed" | "cancelled";
 
 export interface PaymentMethodOption {
   code: string;
@@ -58,4 +58,37 @@ export interface InitiatePaymentResponse {
   redirect_url: string;
   form_url: string;
   form_fields: Record<string, string>;
+}
+
+export interface AdminEscrowRow {
+  escrow: EscrowInfo;
+  agreement_id: string;
+  vacancy_title: string;
+  agreement_status: string;
+  agreement_status_label: string;
+  careseeker_id: number;
+  careseeker_name: string;
+  caretaker_id: number;
+  caretaker_name: string;
+  agreement_created_at: string;
+  latest_payment: Payment | null;
+  payments: Payment[];
+}
+
+export interface AdminPaymentOverview {
+  summary: {
+    escrow_totals: Record<string, { count: number; total: string }>;
+    payment_status_counts: Record<string, number>;
+    awaiting_funding_agreements: number;
+    active_agreements: number;
+    completed_agreements: number;
+  };
+  escrows: AdminEscrowRow[];
+}
+
+export interface AdminPaymentFilters {
+  escrow_status?: string;
+  agreement_status?: string;
+  gateway?: string;
+  search?: string;
 }

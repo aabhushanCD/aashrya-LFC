@@ -19,6 +19,7 @@ interface AgreementPaymentSectionProps {
   agreementId: string;
   agreedPrice: NumericValue;
   isCareseeker: boolean;
+  isAdmin?: boolean;
   agreementStatus: AgreementStatus;
 }
 
@@ -26,6 +27,7 @@ function AgreementPaymentSection({
   agreementId,
   agreedPrice,
   isCareseeker,
+  isAdmin = false,
   agreementStatus,
 }: AgreementPaymentSectionProps) {
   const queryClient = useQueryClient();
@@ -190,7 +192,7 @@ function AgreementPaymentSection({
   const canInitiate =
     isCareseeker &&
     !completedPayment &&
-    ["active", "completion_requested"].includes(agreementStatus);
+    agreementStatus === "awaiting_payment";
   const allConfiguredGatewayCodes = new Set(configuredGateways.map((gateway) => gateway.code));
 
   return (
@@ -247,7 +249,7 @@ function AgreementPaymentSection({
               Released to caretaker on {formatDateTime(completedPayment.release_date)}.
             </p>
           )}
-          {isCareseeker && escrow?.escrow_status === "held" && (
+          {isCareseeker && agreementStatus === "completed" && escrow?.escrow_status === "held" && (
             <button
               type="button"
               className="btn-success mt-3"
@@ -255,6 +257,11 @@ function AgreementPaymentSection({
             >
               Release payment to caretaker
             </button>
+          )}
+          {isCareseeker && escrow?.escrow_status === "held" && agreementStatus !== "completed" && (
+            <p className="mt-2 text-xs text-emerald-800/80">
+              Escrow can be released to the caretaker after the agreement is marked completed.
+            </p>
           )}
         </div>
       )}
@@ -377,9 +384,17 @@ function AgreementPaymentSection({
         </div>
       )}
 
-      {!isCareseeker && !completedPayment && !pendingPayment && (
+      {isCareseeker && agreementStatus === "pending" && !completedPayment && !pendingPayment && (
         <p className="mt-5 rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-slate-500">
-          No payment has been made yet. The careseeker will fund the escrow for this agreement.
+          Escrow funding opens once the caretaker accepts the agreement.
+        </p>
+      )}
+
+      {!isCareseeker && !isAdmin && !completedPayment && !pendingPayment && (
+        <p className="mt-5 rounded-xl bg-slate-50 px-3.5 py-3 text-sm text-slate-500">
+          {agreementStatus === "awaiting_payment"
+            ? "Waiting for the careseeker to fund escrow. You can start work once funding is confirmed."
+            : "No payment has been made yet. The careseeker will fund the escrow for this agreement."}
         </p>
       )}
 

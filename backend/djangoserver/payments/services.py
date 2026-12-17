@@ -3,11 +3,20 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
 from django.utils import timezone
 
-from notifications.services import notify
+from accounts.models import AdminActionLog
+from notifications.services import notify, notify_admins
 from .gateways import PaymentGatewayError, get_gateway
 from .models import EscrowTransaction, Payment
 
-PAYABLE_AGREEMENT_STATUSES = {"active", "completion_requested"}
+PAYABLE_AGREEMENT_STATUSES = {"awaiting_payment"}
+
+
+def is_admin(user):
+    return bool(
+        user
+        and getattr(user, "is_authenticated", False)
+        and (getattr(user, "role", None) == "admin" or getattr(user, "is_staff", False))
+    )
 
 
 def calculate_platform_fee(amount) -> Decimal:
@@ -25,10 +34,49 @@ def ensure_escrow(agreement) -> EscrowTransaction:
         defaults={
             "total_amount": agreement.agreed_price,
             "platform_fee": calculate_platform_fee(agreement.agreed_price),
-            "escrow_status": "held",
+            "escrow_status": "pending",
         },
     )
     return escrow
+
+
+def cancel_pending_escrow(agreement):
+    escrow = EscrowTransaction.objects.filter(agreement=agreement).first()
+    if not escrow:
+        return
+    if escrow.escrow_status != "pending":
+        return
+    has_completed_payment = Payment.objects.filter(
+        escrow=escrow,
+        status="completed",
+    ).exists()
+    if has_completed_payment:
+        return
+    escrow.escrow_status = "cancelled"
+    escrow.save(update_fields=["escrow_status"])
+
+
+def mark_escrow_disputed(agreement):
+    escrow = EscrowTransaction.objects.filter(agreement=agreement).first()
+    if escrow and escrow.escrow_status == "held":
+        escrow.escrow_status = "disputed"
+        escrow.save(update_fields=["escrow_status"])
+
+
+def restore_escrow_held_if_clear(agreement):
+    """Return a disputed escrow to held once no active disputes remain."""
+    from disputes.models import Dispute
+
+    active_exists = Dispute.objects.filter(
+        agreement=agreement,
+        status__in=["open", "under_review"],
+    ).exists()
+    if active_exists:
+        return
+    escrow = EscrowTransaction.objects.filter(agreement=agreement).first()
+    if escrow and escrow.escrow_status == "disputed":
+        escrow.escrow_status = "held"
+        escrow.save(update_fields=["escrow_status"])
 
 
 def initiate_payment(
@@ -47,11 +95,16 @@ def initiate_payment(
         )
     if agreement.agreement_status not in PAYABLE_AGREEMENT_STATUSES:
         raise PaymentGatewayError(
-            "Payments can only be made for active agreements.",
+            "Escrow can only be funded after the caretaker accepts the agreement.",
             status_code=400,
         )
 
     escrow = ensure_escrow(agreement)
+    if escrow.escrow_status in {"released", "refunded", "cancelled"}:
+        raise PaymentGatewayError(
+            "This escrow is no longer open for payment.",
+            status_code=400,
+        )
     if Payment.objects.filter(escrow=escrow, status="completed").exists():
         raise PaymentGatewayError(
             "This agreement has already been paid.",
@@ -111,8 +164,8 @@ def verify_payment(*, payment, data=None):
     gateway = get_gateway(payment.gateway)
     result = gateway.verify(payment=payment, data=data or {})
 
-    agreement = payment.escrow.agreement
-    previously_completed = payment.status == "completed"
+    escrow = payment.escrow
+    agreement = escrow.agreement
 
     if result.provider_payment_id:
         payment.provider_payment_id = result.provider_payment_id
@@ -127,29 +180,60 @@ def verify_payment(*, payment, data=None):
         payment.status = "completed"
         payment.paid_at = payment.paid_at or timezone.now()
         payment.failure_reason = ""
-    elif result.status == "pending":
+        payment.save()
+
+        if escrow.escrow_status in {"pending", "cancelled"}:
+            escrow.escrow_status = "held"
+            escrow.save(update_fields=["escrow_status"])
+
+        if agreement.agreement_status == "awaiting_payment":
+            agreement.agreement_status = "active"
+            agreement.save(update_fields=["agreement_status"])
+            notify(
+                agreement.caretaker.user,
+                f'Payment for "{agreement.vacancy.title}" is complete and held in escrow. '
+                "You can start work now.",
+            )
+            notify(
+                agreement.careseeker,
+                f'Payment for "{agreement.vacancy.title}" is confirmed. '
+                "The caretaker can now start work.",
+            )
+        elif agreement.agreement_status in {"active", "completion_requested", "completed"}:
+            notify(
+                agreement.caretaker.user,
+                f'Payment for "{agreement.vacancy.title}" is complete and held in escrow.',
+            )
+        else:
+            notify_admins(
+                f'Payment received for agreement "{agreement.vacancy.title}" while its '
+                f"status is {agreement.agreement_status}. Please review and refund if needed."
+            )
+        return payment
+
+    if result.status == "pending":
         payment.status = "pending"
-    else:
-        payment.status = "failed"
-        payment.failure_reason = result.failure_reason or "Payment failed."
-
-    payment.save()
-
-    if payment.status == "completed" and not previously_completed:
-        notify(
-            agreement.caretaker.user,
-            f'Payment for "{agreement.vacancy.title}" is complete and held in escrow.',
+        payment.save(
+            update_fields=[
+                "status",
+                "provider_payment_id",
+                "provider_reference",
+                "gateway_payload",
+                "updated_at",
+            ]
         )
+        return payment
 
+    payment.status = "failed"
+    payment.failure_reason = result.failure_reason or "Payment failed."
+    payment.save()
     return payment
 
 
 def release_payment(*, payment, user):
     agreement = payment.escrow.agreement
-    is_admin = getattr(user, "role", None) == "admin" or getattr(
-        user, "is_staff", False
-    )
-    if agreement.careseeker_id != user.id and not is_admin:
+    admin = is_admin(user)
+    if agreement.careseeker_id != user.id and not admin:
         raise PaymentGatewayError(
             "Only the careseeker or an admin can release this payment.",
             status_code=403,
@@ -167,23 +251,42 @@ def release_payment(*, payment, user):
             status_code=400,
         )
 
+    if not admin and agreement.agreement_status != "completed":
+        raise PaymentGatewayError(
+            "Escrow can only be released after the agreement is marked completed.",
+            status_code=400,
+        )
+    if admin and agreement.agreement_status not in {"completed", "terminated"}:
+        raise PaymentGatewayError(
+            "Escrow can only be released once the agreement is completed or terminated.",
+            status_code=400,
+        )
+
     payment.release_date = timezone.now()
     payment.save(update_fields=["release_date", "updated_at"])
     escrow.escrow_status = "released"
     escrow.save(update_fields=["escrow_status"])
 
+    if admin:
+        AdminActionLog.objects.create(
+            admin=user,
+            action_type="payment_release",
+            target_entity=str(payment.payment_id),
+        )
+
     notify(
         agreement.caretaker.user,
         f'Payment for "{agreement.vacancy.title}" has been released to you.',
+    )
+    notify(
+        agreement.careseeker,
+        f'Payment for "{agreement.vacancy.title}" has been released to the caretaker.',
     )
     return payment
 
 
 def refund_payment(*, payment, user, reason: str = ""):
-    is_admin = getattr(user, "role", None) == "admin" or getattr(
-        user, "is_staff", False
-    )
-    if not is_admin:
+    if not is_admin(user):
         raise PaymentGatewayError(
             "Only admins can refund payments.",
             status_code=403,
@@ -195,9 +298,9 @@ def refund_payment(*, payment, user, reason: str = ""):
         )
 
     escrow = payment.escrow
-    if escrow.escrow_status == "released":
+    if escrow.escrow_status not in {"held", "disputed"}:
         raise PaymentGatewayError(
-            "Released payments cannot be refunded.",
+            "Only held or disputed escrow payments can be refunded.",
             status_code=400,
         )
 
@@ -225,9 +328,19 @@ def refund_payment(*, payment, user, reason: str = ""):
     escrow.escrow_status = "refunded"
     escrow.save(update_fields=["escrow_status"])
 
+    AdminActionLog.objects.create(
+        admin=user,
+        action_type="payment_refund",
+        target_entity=str(payment.payment_id),
+    )
+
     agreement = escrow.agreement
     notify(
         agreement.careseeker,
         f'Payment for "{agreement.vacancy.title}" has been refunded.',
+    )
+    notify(
+        agreement.caretaker.user,
+        f'Payment for "{agreement.vacancy.title}" was refunded by an administrator.',
     )
     return payment

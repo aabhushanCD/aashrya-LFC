@@ -27,6 +27,8 @@ function PaymentResultPage() {
       setPayment(result);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["agreement-payments", result.agreement_id] }),
+        queryClient.invalidateQueries({ queryKey: ["agreement", result.agreement_id] }),
+        queryClient.invalidateQueries({ queryKey: ["agreements"] }),
         queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] }),
       ]);
     } catch (verifyError) {
@@ -82,6 +84,11 @@ function PaymentResultPage() {
               {formatCurrency(payment.amount)} via {payment.gateway}
               {payment.failure_reason ? ` — ${payment.failure_reason}` : ""}
             </p>
+            {payment.status === "completed" && (
+              <p className="mt-2 text-sm text-emerald-700">
+                Funds are held in escrow. The caretaker can now start work.
+              </p>
+            )}
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               {(payment.status === "pending" || payment.status === "initiated") && (

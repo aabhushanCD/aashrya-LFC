@@ -36,6 +36,7 @@ import ManageUsersPage from "@/features/admin/pages/ManageUsersPage";
 import UserDetailPage from "@/features/admin/pages/UserDetailPage";
 import DocumentReviewPage from "@/features/admin/pages/DocumentReviewPage";
 import AgreementTemplatesPage from "@/features/admin/pages/AgreementTemplatesPage";
+import AdminPaymentsPage from "@/features/admin/pages/AdminPaymentsPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -158,6 +159,7 @@ const App = () => {
           <Route path="manage-user" element={<ManageUsersPage />} />
           <Route path="view-user/:id" element={<UserDetailPage />} />
           <Route path="document-requests" element={<DocumentReviewPage />} />
+          <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="templates" element={<AgreementTemplatesPage />} />
           <Route path="disputes" element={<DisputesPage />} />
           <Route path="profile" element={<AccountPage />} />

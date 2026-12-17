@@ -10,6 +10,7 @@ import {
   ShieldAlert,
   UserRound,
   Users,
+  Wallet,
 } from "lucide-react";
 import type { UserRole } from "@/features/auth/types/auth";
 
@@ -43,6 +44,7 @@ export const ROLE_NAVIGATION: Record<UserRole, NavigationItem[]> = {
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/admin/manage-user", label: "Users", icon: Users },
     { to: "/admin/document-requests", label: "Document reviews", icon: FileCheck2 },
+    { to: "/admin/payments", label: "Payments & escrow", icon: Wallet },
     { to: "/admin/templates", label: "Agreement templates", icon: FileSignature },
     { to: "/admin/disputes", label: "Disputes", icon: ShieldAlert },
     { to: "/admin/profile", label: "Account", icon: UserRound },
