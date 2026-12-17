@@ -26,6 +26,7 @@ class AgreementTemplate(models.Model):
 class Agreement(models.Model):
     STATUS_CHOICES = (
         ('pending', 'Pending Acceptance'),
+        ('awaiting_payment', 'Awaiting Escrow Funding'),
         ('active', 'Active'),
         ('completion_requested', 'Completion Requested'),
         ('completed', 'Completed'),

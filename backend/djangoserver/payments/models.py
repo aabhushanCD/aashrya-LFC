@@ -10,17 +10,19 @@ class EscrowTransaction(models.Model):
     """Escrow transactions for secure payments"""
 
     STATUS_CHOICES = (
+        ('pending', 'Awaiting Funding'),
         ('held', 'Held'),
         ('released', 'Released to Caretaker'),
         ('refunded', 'Refunded to Vendor'),
         ('disputed', 'Disputed'),
+        ('cancelled', 'Cancelled'),
     )
 
     escrow_id = models.CharField(primary_key=True, default=uuid.uuid4, editable=False)
     agreement = models.OneToOneField(Agreement, on_delete=models.CASCADE, related_name='escrow')
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     platform_fee = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    escrow_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='held')
+    escrow_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
 
     class Meta:
         db_table = 'escrow_transactions'

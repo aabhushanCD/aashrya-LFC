@@ -445,6 +445,7 @@ class AdminActionLog(models.Model):
         ('user_suspend', 'User Suspension'),
         ('dispute_resolve', 'Dispute Resolution'),
         ('payment_release', 'Payment Release'),
+        ('payment_refund', 'Payment Refund'),
         ('other', 'Other'),
     )
     

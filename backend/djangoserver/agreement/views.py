@@ -78,19 +78,24 @@ class AgreementAcceptView(APIView):
             return Response({"error": "Only pending agreements can be accepted."}, status=status.HTTP_400_BAD_REQUEST)
 
         agreement.caretaker_accepted = True
-        agreement.agreement_status = "active"
+        agreement.agreement_status = "awaiting_payment"
         agreement.accepted_at = timezone.now()
         agreement.save(update_fields=["caretaker_accepted", "agreement_status", "accepted_at"])
 
         from notifications.services import notify
+        from payments.services import ensure_escrow
 
+        ensure_escrow(agreement)
         notify(
             agreement.careseeker,
             f'{agreement.caretaker.user.name} accepted the agreement for '
-            f'"{agreement.vacancy.title}". Work can begin.',
+            f'"{agreement.vacancy.title}". Fund the escrow to let work begin.',
         )
         return Response(
-            {"message": "Agreement accepted. Work can begin.", "agreement": AgreementDetailSerializer(agreement).data},
+            {
+                "message": "Agreement accepted. Waiting for the careseeker to fund escrow.",
+                "agreement": AgreementDetailSerializer(agreement).data,
+            },
             status=200,
         )
 
@@ -161,7 +166,12 @@ class AgreementTerminateView(APIView):
             return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
         if not is_participant(request.user, agreement):
             return Response({"error": "Only agreement participants can terminate it."}, status=status.HTTP_403_FORBIDDEN)
-        if agreement.agreement_status not in {"pending", "active", "completion_requested"}:
+        if agreement.agreement_status not in {
+            "pending",
+            "awaiting_payment",
+            "active",
+            "completion_requested",
+        }:
             return Response({"error": "This agreement can no longer be terminated."}, status=status.HTTP_400_BAD_REQUEST)
 
         serializer = TerminationSerializer(data=request.data)
@@ -172,7 +182,9 @@ class AgreementTerminateView(APIView):
         agreement.save(update_fields=["agreement_status", "terminated_at", "termination_reason"])
 
         from notifications.services import notify
+        from payments.services import cancel_pending_escrow
 
+        cancel_pending_escrow(agreement)
         other_participant = (
             agreement.careseeker
             if request.user.id == agreement.caretaker.user_id
