@@ -126,7 +126,7 @@ flowchart TB
 - `src/shared/components/ui/` contains reusable UI components split by component and re-exported from `index.js`.
 - `src/shared/components/layout/AppLayout.jsx` is the single authenticated shell for all roles; navigation configuration lives in `shared/constants/navigation.js`.
 - `src/features/auth/context/AuthContext.jsx` is the only React context and holds the authenticated user.
-- `src/features/*/services/` wrap Axios calls; `shared/services/apiClient.js` creates the credentialed Axios instance and `shared/services/apiEndpoints.js` holds the base URL and endpoint paths.
+- `src/features/*/services/` wrap Axios calls; `shared/services/apiClient.ts` creates the credentialed Axios instance and `shared/services/apiEndpoints.ts` holds the base URL and endpoint paths.
 - `shared/utils/` contains error parsing, formatting, and validators.
 
 ### Frontend/backend communication
@@ -137,7 +137,7 @@ flowchart TB
 4. Feature services call endpoint paths relative to the API base URL.
 5. React Query is used for all data queries; mutations invalidate affected query keys. Auth screens use event handlers and context directly.
 
-The API base reads `VITE_API_BASE_URL` in `frontend/src/shared/services/apiEndpoints.js` and falls back to `http://localhost:8000/api/`, so the SPA and API run at matching local origins in development.
+The API base reads `VITE_API_BASE_URL` in `frontend/src/shared/services/apiEndpoints.ts` and falls back to `http://localhost:8000/api/`, so the SPA and API run at matching local origins in development.
 
 ## Important design decisions and inconsistencies
 

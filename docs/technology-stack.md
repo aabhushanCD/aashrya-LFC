@@ -30,6 +30,7 @@ A clean `pip install -r requirements.txt` is therefore expected to fail at the m
 
 | Technology | Declared version | Use in repository |
 |---|---|---|
+| TypeScript | `^5.9.3` | Static typing across all frontend source, tests, and Vite config (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`) |
 | React | `^19.2.0` | UI runtime and components |
 | React DOM | `^19.2.0` | Browser rendering |
 | Vite | `^7.2.4` | Dev server and production build |
@@ -47,7 +48,7 @@ Dependencies used only by the removed demo/shadcn code (`@radix-ui/*`, `@headles
 
 Additional frontend observations:
 
-- All active source files are `.jsx`/`.js`. `tsconfig.json` only defines `baseUrl` and the `@/*` alias; there is no TypeScript dependency or `tsc` script.
+- All active frontend source and tests are TypeScript (`.ts`/`.tsx`). `tsconfig.json` references `tsconfig.app.json` (browser source) and `tsconfig.node.json` (Vite config). Scripts include `typecheck` (`tsc -b`) and `build` (`tsc -b && vite build`). ESLint uses `typescript-eslint` alongside React Hooks and Refresh rules.
 - `frontend/README.md` is still the unmodified Vite React template README and does not describe this project.
 - No frontend test framework or test script is declared.
 - `npm run lint` and `npm run build` pass in the current workspace.
