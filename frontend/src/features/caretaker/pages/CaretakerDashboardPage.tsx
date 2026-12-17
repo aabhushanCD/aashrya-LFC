@@ -23,7 +23,8 @@ import { vacancyService } from "@/features/vacancies/services/vacancyService";
 import { applicationService } from "@/features/applications/services/applicationService";
 import { profileService } from "@/features/profile/services/profileService";
 import { formatCurrency, formatDate } from "@/shared/utils/format";
-import type { AccountProfile, UserDocument } from "@/shared/types";
+import type { UserDocument } from "@/features/documents/types/document";
+import type { AccountProfile } from "@/features/profile/types/profile";
 
 function calculateCompleteness(account: AccountProfile | undefined, documents: UserDocument[]): number {
   const profile = account?.profile;

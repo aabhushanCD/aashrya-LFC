@@ -1,4 +1,4 @@
-import type { NumericValue } from "./api";
+import type { NumericValue } from "@/shared/types/api";
 
 export type DisputeStatus = "open" | "under_review" | "resolved" | "closed";
 export type DisputeCategory = "payment" | "care_quality" | "safety" | "schedule" | "conduct" | "other";

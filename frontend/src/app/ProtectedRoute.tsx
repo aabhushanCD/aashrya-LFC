@@ -3,7 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { roleHome } from "@/shared/utils/format";
-import type { UserRole } from "@/shared/types";
+import type { UserRole } from "@/features/auth/types/auth";
 
 interface ProtectedRouteProps {
   requiredRole?: UserRole;

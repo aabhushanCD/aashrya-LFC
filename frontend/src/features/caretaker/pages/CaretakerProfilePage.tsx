@@ -23,7 +23,9 @@ import { profileService } from "@/features/profile/services/profileService";
 import { locationService } from "@/features/location/services/locationService";
 import LocationForm from "@/features/location/components/LocationForm";
 import { getErrorMessage } from "@/shared/utils/errors";
-import type { DocumentType, LocationPayload, NumericValue, UserDocument } from "@/shared/types";
+import type { DocumentType, UserDocument } from "@/features/documents/types/document";
+import type { LocationPayload } from "@/features/location/types/location";
+import type { NumericValue } from "@/shared/types/api";
 
 interface ProfileFormState {
   experience_years: number | string;

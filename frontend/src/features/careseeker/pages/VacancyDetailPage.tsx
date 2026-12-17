@@ -33,7 +33,7 @@ import { applicationService } from "@/features/applications/services/application
 import AgreementFormModal from "@/features/agreements/components/AgreementFormModal";
 import { formatCurrency, formatDate } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
-import type { Application } from "@/shared/types";
+import type { Application } from "@/features/applications/types/application";
 
 interface RejectDecision {
   application: Application;
