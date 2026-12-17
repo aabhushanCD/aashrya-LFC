@@ -3,11 +3,16 @@ import API_PATHS from "@/shared/services/apiEndpoints";
 import type {
   AdminPaymentFilters,
   AdminPaymentOverview,
+  AdminPayoutsOverview,
   AgreementPaymentOverview,
+  CaretakerEarningsOverview,
   InitiatePaymentPayload,
   InitiatePaymentResponse,
   Payment,
   PaymentGatewayOption,
+  PayoutProcessPayload,
+  PayoutRequestItem,
+  PayoutRequestPayload,
 } from "@/features/payments/types/payment";
 
 export const paymentService = {
@@ -18,6 +23,34 @@ export const paymentService = {
   async overview(agreementId: string): Promise<AgreementPaymentOverview> {
     const { data } = await axiosInstance.get<AgreementPaymentOverview>(
       `${API_PATHS.PAYMENTS.AGREEMENT}${agreementId}/`,
+    );
+    return data;
+  },
+  async earnings(): Promise<CaretakerEarningsOverview> {
+    const { data } = await axiosInstance.get<CaretakerEarningsOverview>(API_PATHS.PAYMENTS.EARNINGS);
+    return data;
+  },
+  async requestPayout(payload: PayoutRequestPayload): Promise<PayoutRequestItem> {
+    const { data } = await axiosInstance.post<PayoutRequestItem>(
+      API_PATHS.PAYMENTS.PAYOUTS,
+      payload,
+    );
+    return data;
+  },
+  async adminPayouts(filters?: { status?: string; method?: string; search?: string }): Promise<AdminPayoutsOverview> {
+    const params = Object.fromEntries(
+      Object.entries(filters || {}).filter(([, value]) => value !== "" && value !== undefined),
+    );
+    const { data } = await axiosInstance.get<AdminPayoutsOverview>(
+      API_PATHS.PAYMENTS.ADMIN_PAYOUTS,
+      { params },
+    );
+    return data;
+  },
+  async updatePayout(payoutId: string, payload: PayoutProcessPayload): Promise<PayoutRequestItem> {
+    const { data } = await axiosInstance.patch<PayoutRequestItem>(
+      `${API_PATHS.PAYMENTS.ADMIN_PAYOUTS}${payoutId}/`,
+      payload,
     );
     return data;
   },

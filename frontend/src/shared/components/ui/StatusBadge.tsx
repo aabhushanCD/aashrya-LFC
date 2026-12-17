@@ -21,6 +21,9 @@ const statusStyles: Record<string, string> = {
   disputed: "bg-rose-50 text-rose-700 ring-rose-600/20",
   failed: "bg-rose-50 text-rose-700 ring-rose-600/20",
   initiated: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  requested: "bg-amber-50 text-amber-700 ring-amber-600/20",
+  processing: "bg-blue-50 text-blue-700 ring-blue-600/20",
+  paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   suspended: "bg-rose-50 text-rose-700 ring-rose-600/20",
   inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
 };

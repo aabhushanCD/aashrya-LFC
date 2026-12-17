@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -65,3 +66,54 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment {self.payment_id} - {self.gateway} ({self.status})"
+
+
+class PayoutRequest(models.Model):
+    """Caretaker payout request tracked by admins."""
+
+    METHOD_CHOICES = (
+        ("bank_transfer", "Bank Transfer"),
+        ("esewa", "eSewa"),
+        ("khalti", "Khalti"),
+    )
+    STATUS_CHOICES = (
+        ("requested", "Requested"),
+        ("processing", "Processing"),
+        ("paid", "Paid"),
+        ("rejected", "Rejected"),
+    )
+
+    payout_id = models.CharField(primary_key=True, default=uuid.uuid4, editable=False)
+    caretaker = models.ForeignKey(
+        "caretakers.UserProfile",
+        on_delete=models.CASCADE,
+        related_name="payout_requests",
+    )
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+    )
+    method = models.CharField(max_length=20, choices=METHOD_CHOICES)
+    account_name = models.CharField(max_length=120)
+    account_number = models.CharField(max_length=80)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="requested")
+    note = models.TextField(blank=True, default="")
+    rejection_reason = models.TextField(blank=True, default="")
+    requested_at = models.DateTimeField(default=timezone.now)
+    processed_at = models.DateTimeField(null=True, blank=True)
+    processed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="processed_payouts",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "payout_requests"
+        ordering = ["-requested_at"]
+
+    def __str__(self):
+        return f"Payout {self.payout_id} - {self.caretaker} ({self.status})"

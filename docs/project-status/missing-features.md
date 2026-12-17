@@ -2,7 +2,7 @@
 
 This list covers functionality that is either absent from the codebase or represented only by models/placeholders. It excludes optional enhancements; items here are gaps relative to the workflows already implied by the application.
 
-Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, escrow work gating, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, email verification, password reset/change, throttling/lockout, API schema/documentation tooling, expanded backend/frontend tests, password validation, and error boundary work.
+Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, escrow work gating, earnings/payout workflow, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, email verification, password reset/change, throttling/lockout, API schema/documentation tooling, expanded backend/frontend tests, password validation, and error boundary work.
 
 ## Core marketplace workflow
 
@@ -20,7 +20,7 @@ Last verified against the codebase after the reviews, notifications, messaging, 
 
 | Missing capability | Current state |
 |---|---|
-| Caretaker payouts and earnings reporting | No payout/transfer API or earnings reporting; escrow release marks funds released but no settlement/payout execution; caretaker dashboard shows live job/application stats only |
+| Automated payout transfers | Earnings reporting, caretaker payout requests, and admin processing (processing/paid/rejected with audit logs) exist; actual transfer to eSewa/Khalti/bank is tracked manually by admins |
 | Khalti/eSewa automated refunds | Refund adapter implemented for Stripe; Khalti/eSewa adapters raise unsupported and refunds must be handled in the provider dashboard |
 
 ## Platform and operations
