@@ -8,7 +8,8 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from agreement.models import Agreement
 from caretakers.models import UserProfile
-from reviews.models import Review
+from notifications.models import Notification
+from reviews.models import Message, Review
 from vacancy.models import Vacancy
 
 
@@ -196,3 +197,112 @@ class ReviewFlowTests(TestCase):
         deleted = owner_client.delete(f"/api/reviews/{review_id}/delete/")
         self.assertEqual(deleted.status_code, 204)
         self.assertFalse(Review.objects.filter(pk=review_id).exists())
+
+
+class MessageFlowTests(TestCase):
+    def setUp(self):
+        self.careseeker = User.objects.create_user(
+            phone="9811111201",
+            email="seeker@messages.test",
+            name="Message Seeker",
+            password="TestPass123!",
+            role="careseeker",
+        )
+        self.caretaker = User.objects.create_user(
+            phone="9811111202",
+            email="caretaker@messages.test",
+            name="Message Caretaker",
+            password="TestPass123!",
+            role="caretaker",
+        )
+        self.outsider = User.objects.create_user(
+            phone="9811111203",
+            email="outsider@messages.test",
+            name="Message Outsider",
+            password="TestPass123!",
+            role="careseeker",
+        )
+        profile = UserProfile.objects.create(user=self.caretaker, hourly_rate=0)
+        vacancy = Vacancy.objects.create(
+            title="Daily care support",
+            description="Support with daily routines.",
+            location="Kathmandu",
+            salary=15000,
+            posted_by=self.careseeker,
+        )
+        self.agreement = Agreement.objects.create(
+            vacancy=vacancy,
+            caretaker=profile,
+            careseeker=self.careseeker,
+            final_text="Agreement text",
+            agreed_price=15000,
+            agreement_status="active",
+        )
+        self.thread_url = f"/api/messages/agreement/{self.agreement.agreement_id}/"
+
+    def client_for(self, user):
+        client = APIClient()
+        client.force_authenticate(user=user)
+        return client
+
+    def test_participants_can_exchange_messages_and_receiver_is_notified(self):
+        caretaker_client = self.client_for(self.caretaker)
+        created = caretaker_client.post(
+            self.thread_url,
+            {"content": "Hello, I can start Monday morning."},
+            format="json",
+        )
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertEqual(created.data["sender"], self.caretaker.id)
+        self.assertEqual(created.data["receiver"], self.careseeker.id)
+        self.assertEqual(created.data["sender_name"], self.caretaker.name)
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.careseeker,
+                message__contains="New message from Message Caretaker",
+            ).exists()
+        )
+
+        seeker_client = self.client_for(self.careseeker)
+        reply = seeker_client.post(
+            self.thread_url,
+            {"content": "Great, see you then."},
+            format="json",
+        )
+        self.assertEqual(reply.status_code, 201)
+
+        thread = seeker_client.get(self.thread_url)
+        self.assertEqual(thread.status_code, 200)
+        self.assertEqual(len(thread.data), 2)
+        self.assertEqual(
+            [item["content"] for item in thread.data],
+            ["Hello, I can start Monday morning.", "Great, see you then."],
+        )
+        first_message = Message.objects.get(message_id=thread.data[0]["message_id"])
+        self.assertTrue(first_message.is_read)
+
+    def test_outsider_cannot_read_or_send(self):
+        outsider_client = self.client_for(self.outsider)
+        self.assertEqual(outsider_client.get(self.thread_url).status_code, 403)
+        response = outsider_client.post(
+            self.thread_url,
+            {"content": "Let me in."},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_message_validation(self):
+        caretaker_client = self.client_for(self.caretaker)
+        empty = caretaker_client.post(
+            self.thread_url,
+            {"content": "   "},
+            format="json",
+        )
+        self.assertEqual(empty.status_code, 400)
+
+        too_long = caretaker_client.post(
+            self.thread_url,
+            {"content": "x" * 4001},
+            format="json",
+        )
+        self.assertEqual(too_long.status_code, 400)

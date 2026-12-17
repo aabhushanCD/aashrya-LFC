@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/location/', include('location.urls')),
     path('api/',include('caretakers.urls')),
     path('api/reviews/', include('reviews.urls')),
+    path('api/messages/', include('reviews.message_urls')),
     path('api/notifications/', include('notifications.urls')),
     path('api/disputes/', include('disputes.urls')),
     path('', home),

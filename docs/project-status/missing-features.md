@@ -2,7 +2,7 @@
 
 This list covers functionality that is either absent from the codebase or represented only by models/placeholders. It excludes optional enhancements; items here are gaps relative to the workflows already implied by the application.
 
-Last verified against the codebase after the reviews, notifications, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, password validation, and error boundary work.
+Last verified against the codebase after the reviews, notifications, messaging, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, password validation, and error boundary work.
 
 ## Core marketplace workflow
 
@@ -15,7 +15,6 @@ Last verified against the codebase after the reviews, notifications, availabilit
 | Missing capability | Current state | Evidence |
 |---|---|---|
 | Automated review visibility scheduling | Review APIs, UI, and ratings are live; visibility update view and management command exist, but nothing runs them on a schedule | `reviews/views.py`, `reviews/management/commands/update_review_visibility.py` |
-| Messaging/chat | `Message` model only; no views, URLs, or UI | `reviews/models.py` |
 
 ## Payments
 

@@ -35,6 +35,9 @@ export const API_PATHS = {
     UNREAD_COUNT: "notifications/unread-count/",
     READ_ALL: "notifications/read-all/",
   },
+  MESSAGES: {
+    AGREEMENT: "messages/agreement/",
+  },
   LOCATION: {
     SET: "location/set/",
     RESOLVE: "location/resolve/",
