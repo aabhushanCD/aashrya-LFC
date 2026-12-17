@@ -4,6 +4,7 @@ from .views import healthz, home  # import home view
 
 urlpatterns = [
     path('healthz/', healthz, name='healthz'),
+    path('health/', healthz, name='health'),
     path('admin/', admin.site.urls),
     path('api/vacancy/', include('vacancy.urls')),
     path('api/auth/', include('accounts.urls')),

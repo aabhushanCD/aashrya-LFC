@@ -2,9 +2,22 @@ from pathlib import Path
 import os
 from datetime import timedelta
 from dotenv import load_dotenv
+import cloudinary
 import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+
+# Support both CLOUDINARY_URL and separate CLOUDINARY_NAME/API_KEY/API_SECRET vars.
+_cloudinary_cloud_name = os.getenv("CLOUDINARY_NAME") or os.getenv("CLOUDINARY_CLOUD_NAME")
+_cloudinary_api_key = os.getenv("API_KEY") or os.getenv("CLOUDINARY_API_KEY")
+_cloudinary_api_secret = os.getenv("API_SECRET") or os.getenv("CLOUDINARY_API_SECRET")
+if _cloudinary_cloud_name and _cloudinary_api_key and _cloudinary_api_secret:
+    cloudinary.config(
+        cloud_name=_cloudinary_cloud_name,
+        api_key=_cloudinary_api_key,
+        api_secret=_cloudinary_api_secret,
+        secure=True,
+    )
 
 
 SECRET_KEY = os.getenv('SECRET_KEY')
