@@ -38,6 +38,7 @@ export interface AccountProfile {
   role: UserRole;
   status: AccountStatus;
   is_verified: boolean;
+  email_verified?: boolean;
   avatar_url?: string | null;
   profile: UserProfile | null;
 }

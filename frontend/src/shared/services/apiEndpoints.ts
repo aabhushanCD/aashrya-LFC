@@ -8,6 +8,11 @@ export const API_PATHS = {
     LOGOUT: "auth/logout/",
     REFRESH: "auth/refresh/",
     ME: "auth/authme/",
+    VERIFY_EMAIL: "auth/verify-email/",
+    RESEND_VERIFICATION: "auth/resend-verification/",
+    PASSWORD_RESET: "auth/password-reset/",
+    PASSWORD_RESET_CONFIRM: "auth/password-reset/confirm/",
+    CHANGE_PASSWORD: "auth/change-password/",
   },
   VACANCIES: "vacancy/vacancies/",
   APPLICATIONS: {

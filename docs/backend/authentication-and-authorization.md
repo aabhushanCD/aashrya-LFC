@@ -122,3 +122,23 @@ Disputes now use DRF cookie JWT authentication with participant/admin permission
 5. **Frontend guards are not the only security boundary:** `ProtectedRoute` is a UX guard; backend permissions must continue to enforce every rule.
 6. **Deployment configuration:** settings are environment-driven with secure defaults (`DEBUG=False`, secure cookies, restricted CORS), but each production environment must set `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, HTTPS, and secret values correctly. Local `.env.example` intentionally documents insecure local overrides.
 7. **No throttling, lockout, email verification, password reset, or token refresh:** None are configured for authentication endpoints.
+
+## Email verification, password reset/change, and rate limiting
+
+- New self-registered users are created with `email_verified=False` and must verify their email before signing in.
+- Verification and password-reset emails are delivered through Resend (`RESEND_API_KEY`, `EMAIL_FROM`, `RESEND_API_URL`); in DEBUG without an API key, email contents are logged to the backend console.
+- Endpoints:
+  - `POST /api/auth/verify-email/` (`token`)
+  - `POST /api/auth/resend-verification/` (`email`)
+  - `POST /api/auth/password-reset/` (`email`)
+  - `POST /api/auth/password-reset/confirm/` (`uid`, `token`, `new_password`)
+  - `POST /api/auth/change-password/` (authenticated; `current_password`, `new_password`)
+- Password reset/change increments `User.password_version`; existing access/refresh tokens are invalidated (blacklist + `pwd_ver` token claim check).
+- DRF throttling scopes protect login, registration, password reset, resend verification, and email verification. Failed logins are locked out per phone using Django cache after `LOGIN_MAX_FAILED_ATTEMPTS` failures for `LOGIN_LOCKOUT_SECONDS`.
+- Cache configuration: LocMemCache by default; set `REDIS_URL` for a shared Redis cache in multi-worker production.
+
+### Resend sender setup
+
+- Production requires a verified sending domain in Resend and `EMAIL_FROM` on that domain.
+- Before verifying a domain, Resend's `onboarding@resend.dev` sender can only deliver to the email address on the Resend account.
+- When `DEBUG=True`, email delivery failures (missing key, network error, or provider rejection) are logged to the backend console including the email body/link so local verification and reset flows still work.

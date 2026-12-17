@@ -8,6 +8,10 @@ import AppLayout from "@/shared/components/layout/AppLayout";
 import LandingPage from "@/features/landing/pages/LandingPage";
 import SignInPage from "@/features/auth/pages/SignInPage";
 import SignUpPage from "@/features/auth/pages/SignUpPage";
+import VerifyEmailPage from "@/features/auth/pages/VerifyEmailPage";
+import CheckEmailPage from "@/features/auth/pages/CheckEmailPage";
+import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/features/auth/pages/ResetPasswordPage";
 import AccountPage from "@/features/account/pages/AccountPage";
 
 import CareSeekerDashboardPage from "@/features/careseeker/pages/CareSeekerDashboardPage";
@@ -54,6 +58,10 @@ const App = () => {
         <Route path="/" element={<LandingPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/check-email" element={<CheckEmailPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route
           path="/careseeker"

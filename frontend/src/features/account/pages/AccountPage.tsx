@@ -10,6 +10,7 @@ import {
   StatusBadge,
 } from "@/shared/components/ui";
 import AvatarUpload from "@/features/profile/components/AvatarUpload";
+import ChangePasswordSection from "@/features/account/components/ChangePasswordSection";
 import { profileService } from "@/features/profile/services/profileService";
 import { locationService } from "@/features/location/services/locationService";
 import LocationForm from "@/features/location/components/LocationForm";
@@ -85,6 +86,16 @@ function AccountPage() {
               <dd className="truncate font-medium text-slate-800">{account.email}</dd>
             </div>
             <div className="flex items-center gap-3">
+              <Mail size={16} className="text-slate-400" />
+              <dt className="w-16 shrink-0 text-slate-500">Email status</dt>
+              <dd>
+                <StatusBadge
+                  status={account.email_verified === false ? "pending" : "verified"}
+                  label={account.email_verified === false ? "Unverified" : "Verified"}
+                />
+              </dd>
+            </div>
+            <div className="flex items-center gap-3">
               <ShieldCheck size={16} className="text-slate-400" />
               <dt className="w-16 shrink-0 text-slate-500">Account</dt>
               <dd><StatusBadge status={account.status} /></dd>
@@ -120,6 +131,10 @@ function AccountPage() {
             />
           </div>
         </section>
+      </div>
+
+      <div className="mt-6">
+        <ChangePasswordSection />
       </div>
     </div>
   );
