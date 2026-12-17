@@ -11,7 +11,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import type { UserRole } from "@/shared/types";
+import type { UserRole } from "@/features/auth/types/auth";
 
 export interface NavigationItem {
   to: string;

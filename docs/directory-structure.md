@@ -61,6 +61,7 @@ aashram-LFC/
         │   │       │   StatCard.jsx, StatusBadge.jsx
         │   │       └── index.js          # Barrel exports for shared UI
         │   ├── constants/navigation.js   # Role-based sidebar navigation map
+        │   ├── types/api.ts              # Generic API primitives only
         │   ├── services/
         │   │   ├── apiClient.js          # Axios instance + 401 event
         │   │   └── apiEndpoints.js       # API base URL and endpoint paths
@@ -69,6 +70,7 @@ aashram-LFC/
         │       ├── format.js             # Dates, currency, initials, role helpers
         │       └── validators.js         # Signup phone/password validators
         └── features/
+            ├── <feature>/types/          # Feature-owned domain and API types
             ├── landing/pages/LandingPage.jsx
             ├── auth/
             │   ├── context/AuthContext.jsx

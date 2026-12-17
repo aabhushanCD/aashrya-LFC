@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 import { Field } from "@/shared/components/ui";
-import type { Vacancy, VacancyPayload } from "@/shared/types";
+import type { Vacancy, VacancyPayload } from "@/features/vacancies/types/vacancy";
 
 interface VacancyFormState {
   title: string;

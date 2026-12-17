@@ -4,7 +4,8 @@ import { CheckCircle2, Crosshair, Loader2, MapPin } from "lucide-react";
 import { Field } from "@/shared/components/ui";
 import { locationService } from "@/features/location/services/locationService";
 import { getErrorMessage } from "@/shared/utils/errors";
-import type { LocationData, LocationPayload, NumericValue } from "@/shared/types";
+import type { LocationData, LocationPayload } from "@/features/location/types/location";
+import type { NumericValue } from "@/shared/types/api";
 
 interface LocationFormProps {
   initialLocation?: Partial<LocationData>;

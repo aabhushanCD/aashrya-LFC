@@ -1,6 +1,6 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type { AgreementActionResponse, AgreementDetail, AgreementListItem } from "@/shared/types";
+import type { AgreementActionResponse, AgreementDetail, AgreementListItem } from "@/features/agreements/types/agreement";
 
 export const agreementService = {
   async list(): Promise<AgreementListItem[]> {

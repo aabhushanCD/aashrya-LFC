@@ -4,7 +4,7 @@ The frontend is a React 19 SPA built with Vite in `frontend/`. It implements a r
 
 ## Feature-based architecture
 
-The frontend is a TypeScript project: all source and test files are `.ts`/`.tsx` (the tree below is illustrative of paths, not file extensions). Shared API/domain models live in `src/shared/types`. The source is organized around product features, with cross-feature building blocks under `shared/`.
+The frontend is a TypeScript project: all source and test files are `.ts`/`.tsx` (the tree below is illustrative of paths, not file extensions). Domain/API types live with their owning feature under `features/<feature>/types/` (`auth`, `profile`, `location`, `vacancies`, `applications`, `agreements`, `disputes`, `documents`, `admin`). Only generic API primitives (`ApiErrorData`, `ApiFieldErrors`, `NumericValue`) remain in `src/shared/types/api.ts`. The source is organized around product features, with cross-feature building blocks under `shared/`.
 
 ```text
 src/

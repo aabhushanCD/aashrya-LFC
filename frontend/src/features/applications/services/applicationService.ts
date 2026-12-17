@@ -1,11 +1,6 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type {
-  AcceptApplicationPayload,
-  AcceptApplicationResponse,
-  Application,
-  ApplyPayload,
-} from "@/shared/types";
+import type { AcceptApplicationPayload, AcceptApplicationResponse, Application, ApplyPayload } from "@/features/applications/types/application";
 
 export const applicationService = {
   async apply(vacancyId: number, message = ""): Promise<Application> {

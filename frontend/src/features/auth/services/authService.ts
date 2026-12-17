@@ -1,12 +1,6 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type {
-  AuthUser,
-  LoginCredentials,
-  LoginResponse,
-  MessageResponse,
-  RegisterPayload,
-} from "@/shared/types";
+import type { AuthUser, LoginCredentials, LoginResponse, MessageResponse, RegisterPayload } from "@/features/auth/types/auth";
 
 export const authService = {
   async login(data: LoginCredentials): Promise<LoginResponse> {

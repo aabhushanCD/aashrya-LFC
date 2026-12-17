@@ -1,27 +1,8 @@
-import type { AccountStatus, UserRole } from "./auth";
-import type { NumericValue } from "./api";
+import type { AccountStatus, UserRole } from "@/features/auth/types/auth";
+import type { LocationData } from "@/features/location/types/location";
+import type { NumericValue } from "@/shared/types/api";
 
 export type VerificationStatus = "pending" | "verified" | "rejected";
-
-export interface LocationData {
-  address: string;
-  latitude: NumericValue;
-  longitude: NumericValue;
-}
-
-export interface LocationPayload {
-  address: string;
-  latitude: number;
-  longitude: number;
-}
-
-export interface ResolvedLocation extends LocationData {
-  area: string | null;
-  city: string | null;
-  district: string | null;
-  state: string | null;
-  display_name: string;
-}
 
 export interface UserProfile {
   experience_years: number;
