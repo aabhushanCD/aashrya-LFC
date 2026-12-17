@@ -92,3 +92,53 @@ export interface AdminPaymentFilters {
   gateway?: string;
   search?: string;
 }
+
+export type PayoutStatus = "requested" | "processing" | "paid" | "rejected";
+export type PayoutMethod = "bank_transfer" | "esewa" | "khalti";
+
+export interface PayoutRequestItem {
+  payout_id: string;
+  caretaker_id: number;
+  caretaker_name: string;
+  amount: NumericValue;
+  method: PayoutMethod;
+  method_label: string;
+  account_name: string;
+  account_number: string;
+  status: PayoutStatus;
+  status_label: string;
+  note: string;
+  rejection_reason: string;
+  requested_at: string;
+  processed_at: string | null;
+  processed_by_name: string | null;
+}
+
+export interface CaretakerEarningsOverview {
+  available_balance: string;
+  released_total: string;
+  held_total: string;
+  pending_total: string;
+  paid_total: string;
+  released_payments: Array<Payment & { vacancy_title: string }>;
+  held_payments: Array<Payment & { vacancy_title: string }>;
+  payouts: PayoutRequestItem[];
+}
+
+export interface AdminPayoutsOverview {
+  summary: Record<PayoutStatus, { count: number; total: string }>;
+  payouts: PayoutRequestItem[];
+}
+
+export interface PayoutRequestPayload {
+  amount: string | number;
+  method: PayoutMethod;
+  account_name: string;
+  account_number: string;
+}
+
+export interface PayoutProcessPayload {
+  status: "processing" | "paid" | "rejected";
+  note?: string;
+  rejection_reason?: string;
+}

@@ -26,6 +26,7 @@ import CaretakerDashboardPage from "@/features/caretaker/pages/CaretakerDashboar
 import FindJobsPage from "@/features/caretaker/pages/FindJobsPage";
 import MyApplicationsPage from "@/features/caretaker/pages/MyApplicationsPage";
 import CaretakerProfilePage from "@/features/caretaker/pages/CaretakerProfilePage";
+import EarningsPage from "@/features/caretaker/pages/EarningsPage";
 import VacancyDetailPage from "@/features/caretaker/pages/VacancyDetailPage";
 import UserProfilePage from "@/features/profile/pages/UserProfilePage";
 import DisputesPage from "@/features/disputes/pages/DisputesPage";
@@ -41,6 +42,7 @@ import UserDetailPage from "@/features/admin/pages/UserDetailPage";
 import DocumentReviewPage from "@/features/admin/pages/DocumentReviewPage";
 import AgreementTemplatesPage from "@/features/admin/pages/AgreementTemplatesPage";
 import AdminPaymentsPage from "@/features/admin/pages/AdminPaymentsPage";
+import AdminPayoutsPage from "@/features/admin/pages/AdminPayoutsPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -95,6 +97,7 @@ const App = () => {
           <Route path="jobs" element={<FindJobsPage />} />
           <Route path="jobs/:id" element={<VacancyDetailPage />} />
           <Route path="applications" element={<MyApplicationsPage />} />
+          <Route path="earnings" element={<EarningsPage />} />
           <Route path="agreements" element={<AgreementsPage />} />
           <Route path="disputes" element={<DisputesPage />} />
           <Route path="profile" element={<CaretakerProfilePage />} />
@@ -168,6 +171,7 @@ const App = () => {
           <Route path="view-user/:id" element={<UserDetailPage />} />
           <Route path="document-requests" element={<DocumentReviewPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
+          <Route path="payouts" element={<AdminPayoutsPage />} />
           <Route path="templates" element={<AgreementTemplatesPage />} />
           <Route path="disputes" element={<DisputesPage />} />
           <Route path="profile" element={<AccountPage />} />

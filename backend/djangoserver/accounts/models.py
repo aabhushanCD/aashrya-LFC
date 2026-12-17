@@ -454,6 +454,8 @@ class AdminActionLog(models.Model):
         ('dispute_resolve', 'Dispute Resolution'),
         ('payment_release', 'Payment Release'),
         ('payment_refund', 'Payment Refund'),
+        ('payout_paid', 'Payout Paid'),
+        ('payout_rejected', 'Payout Rejected'),
         ('other', 'Other'),
     )
     
