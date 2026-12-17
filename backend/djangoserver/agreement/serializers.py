@@ -1,5 +1,8 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from disputes.serializers import DisputeSerializer
 from .models import Agreement, AgreementTemplate
 
 
@@ -54,6 +57,7 @@ class AgreementListSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
+    @extend_schema_field(OpenApiTypes.INT)
     def get_open_disputes(self, obj):
         return obj.disputes.filter(status__in=["open", "under_review"]).count()
 
@@ -75,9 +79,8 @@ class AgreementDetailSerializer(AgreementListSerializer):
             "disputes",
         ]
 
+    @extend_schema_field(DisputeSerializer(many=True))
     def get_disputes(self, obj):
-        from disputes.serializers import DisputeSerializer
-
         return DisputeSerializer(obj.disputes.all(), many=True).data
 
 

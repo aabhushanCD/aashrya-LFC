@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -53,6 +54,7 @@ def with_relations(queryset):
 class DisputeListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(operation_id="dispute_list", responses=DisputeSerializer(many=True))
     def get(self, request):
         if is_admin(request.user):
             queryset = Dispute.objects.all()
@@ -155,6 +157,7 @@ class DisputeDetailView(APIView):
             dispute_id=dispute_id,
         )
 
+    @extend_schema(operation_id="dispute_retrieve", responses=DisputeSerializer)
     def get(self, request, dispute_id):
         dispute = self.get_object(request, dispute_id)
         if not is_admin(request.user) and not is_dispute_participant(request.user, dispute):
