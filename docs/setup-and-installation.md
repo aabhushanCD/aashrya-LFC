@@ -132,7 +132,7 @@ Vite's default dev port is 5173, which matches the backend's `CORS_ALLOWED_ORIGI
 npm run build
 ```
 
-This runs `vite build`. No output directory customization is configured, so Vite's default `dist/` applies. The build was executed successfully after the frontend rebuild.
+This runs `tsc -b && vite build`, typechecking the app and Vite config before creating the production bundle. No output directory customization is configured, so Vite's default `dist/` applies.
 
 ### 4. Preview the production build
 
@@ -146,22 +146,40 @@ npm run preview
 npm run lint
 ```
 
-This runs `eslint .` using the flat config in `eslint.config.js`. The lint run passes with no errors or warnings after the frontend rebuild.
+This runs `eslint .` using the flat config in `eslint.config.js`, including TypeScript rules.
+
+### 6. Typecheck
+
+```powershell
+npm run typecheck
+```
+
+This runs `tsc -b` against the app and Vite config projects. `npm run build` also runs this before building.
+
+### 7. Run frontend tests
+
+```powershell
+npm test
+```
+
+This runs the Vitest suite.
 
 ### Available frontend scripts
 
 | Script | Command | Verified source |
 |---|---|---|
 | `dev` | `vite` | `frontend/package.json` |
-| `build` | `vite build` | `frontend/package.json` |
+| `build` | `tsc -b && vite build` | `frontend/package.json` |
 | `lint` | `eslint .` | `frontend/package.json` |
 | `preview` | `vite preview` | `frontend/package.json` |
+| `test` | `vitest run` | `frontend/package.json` |
+| `typecheck` | `tsc -b` | `frontend/package.json` |
 
-There is no `test`, `typecheck`, `format`, or `start` script.
+There is no `format` or `start` script.
 
 ## Environment-specific setup notes
 
-- **Backend URL:** Not configurable through environment variables. `ALLOWED_HOSTS` is limited to `127.0.0.1` and `localhost`.
-- **Frontend API URL:** `frontend/src/shared/services/apiEndpoints.js` reads `VITE_API_BASE_URL` and falls back to `http://localhost:8000/api/`. Set `VITE_API_BASE_URL` in `frontend/.env.local` or the build environment to target another backend; include the `/api/` suffix.
-- **CORS:** `CORS_ALLOW_ALL_ORIGINS = True` and `CORS_ALLOW_CREDENTIALS = True` are both set, alongside `CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]`. See [Authentication and authorization](backend/authentication-and-authorization.md) for security implications.
+- **Backend configuration:** `DEBUG`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CORS_ALLOW_ALL_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, cookie security flags, and `DATABASE_SSL_REQUIRE` are environment-driven. Local defaults allow `127.0.0.1` and `localhost`; production should set explicit hosts, HTTPS, and secure cookies. See [Environment variables](environment-variables.md).
+- **Frontend API URL:** `frontend/src/shared/services/apiEndpoints.ts` reads `VITE_API_BASE_URL` and falls back to `http://localhost:8000/api/`. Set `VITE_API_BASE_URL` in `frontend/.env.local` or the build environment to target another backend; include the `/api/` suffix.
+- **CORS:** Defaults are restricted (`CORS_ALLOW_ALL_ORIGINS=False`, `CORS_ALLOWED_ORIGINS=http://localhost:5173`, credentials enabled). Set allowed origins through environment variables for deployed frontend domains.
 - **No automatic setup:** There are no root npm scripts, Makefile, task runner, or setup script to start both applications together.

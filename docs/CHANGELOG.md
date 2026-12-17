@@ -2,6 +2,23 @@
 
 This changelog records documentation baselines and notable repository states. It is not a product release history; no version tags or release artifacts were found in the repository.
 
+## 2026-12-17 — Frontend TypeScript migration
+
+### Changed
+
+- Converted all frontend source and tests from `.js/.jsx` to `.ts/.tsx`; no JavaScript source files remain under `frontend/src`.
+- Added TypeScript tooling: `typescript`, `@types/node`, `typescript-eslint`.
+- Replaced minimal `tsconfig.json` with project references: `tsconfig.app.json` (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noUnusedLocals/Parameters`) and `tsconfig.node.json`.
+- Added `npm run typecheck` (`tsc -b`); `npm run build` now runs `tsc -b && vite build`.
+- Added typed API/domain models under `src/shared/types` for auth, profiles/locations, vacancies, applications, agreements, disputes, documents, and admin users.
+- Typed all feature services with request/response generics, typed shared UI props, typed auth context, form/event handlers, React Query data guards, and route params.
+- Renamed Vite config to `vite.config.ts`; Vitest setup/tests converted to TypeScript.
+- Updated ESLint for TypeScript, CI frontend job now runs typecheck, and docs updated.
+
+### Verified
+
+- `npm run typecheck`, `npm run lint`, `npm test` (6 tests), and `npm run build` pass.
+
 ## 2026-12-16 — CI/CD foundation
 
 ### Added

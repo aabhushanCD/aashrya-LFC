@@ -4,7 +4,7 @@ The frontend is a React 19 SPA built with Vite in `frontend/`. It implements a r
 
 ## Feature-based architecture
 
-The source is organized around product features, with cross-feature building blocks under `shared/`.
+The frontend is a TypeScript project: all source and test files are `.ts`/`.tsx` (the tree below is illustrative of paths, not file extensions). Shared API/domain models live in `src/shared/types`. The source is organized around product features, with cross-feature building blocks under `shared/`.
 
 ```text
 src/
@@ -103,7 +103,7 @@ src/
 
 ## API communication
 
-- `shared/services/apiEndpoints.js` reads `VITE_API_BASE_URL`, normalizes the trailing slash, falls back to `http://localhost:8000/api/`, and centralizes endpoint paths.
+- `shared/services/apiEndpoints.ts` reads `VITE_API_BASE_URL`, normalizes the trailing slash, falls back to `http://localhost:8000/api/`, and centralizes endpoint paths.
 - `shared/services/apiClient.js` creates the Axios instance with `withCredentials: true` and dispatches `auth:expired` on HTTP 401.
 - Feature services:
   - `features/auth/services/authService.js` — register, login, logout, current user
@@ -122,9 +122,11 @@ src/
 ## Verification
 
 ```powershell
-npm install
+npm ci
+npm run typecheck
 npm run lint
+npm test
 npm run build
 ```
 
-`npm run lint` and `npm run build` pass after the feature-based restructure. The dev server runs at `http://localhost:5173/` and resolves the new module paths.
+All five checks pass. `build` runs `tsc -b && vite build`; TypeScript uses strict mode with `noUncheckedIndexedAccess` and `verbatimModuleSyntax`.

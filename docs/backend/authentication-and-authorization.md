@@ -120,5 +120,5 @@ Disputes now use DRF cookie JWT authentication with participant/admin permission
 3. **Profile visibility:** Any authenticated user can fetch any user's profile summary; email is hidden only when not the owner. Admin endpoints return full contact details.
 4. **Search scope:** Search does not restrict candidates to users with role `caretaker`; any `UserProfile` with a location can appear, and the search code still has field-name mismatches.
 5. **Frontend guards are not the only security boundary:** `ProtectedRoute` is a UX guard; backend permissions must continue to enforce every rule.
-6. **Insecure development settings:** `DEBUG = True`, cookies are not `Secure`, and `CORS_ALLOW_ALL_ORIGINS = True` with credentials enabled. These remain unsuitable for production.
+6. **Deployment configuration:** settings are environment-driven with secure defaults (`DEBUG=False`, secure cookies, restricted CORS), but each production environment must set `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, HTTPS, and secret values correctly. Local `.env.example` intentionally documents insecure local overrides.
 7. **No throttling, lockout, email verification, password reset, or token refresh:** None are configured for authentication endpoints.
