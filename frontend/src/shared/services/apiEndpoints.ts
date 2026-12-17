@@ -6,6 +6,7 @@ export const API_PATHS = {
     REGISTER: "auth/register/",
     LOGIN: "auth/login/",
     LOGOUT: "auth/logout/",
+    REFRESH: "auth/refresh/",
     ME: "auth/authme/",
   },
   VACANCIES: "vacancy/vacancies/",
@@ -17,9 +18,23 @@ export const API_PATHS = {
   PROFILE: {
     ME: "profile/me/",
     UPDATE: "profile/update/",
+    AVATAR: "profile/avatar/",
+    AVAILABILITY: "profile/availability/",
+  },
+  SEARCH: {
+    CARETAKERS: "search/caretakers/",
   },
   AGREEMENTS: "agreement/",
   DISPUTES: "disputes/",
+  REVIEWS: {
+    BASE: "reviews/",
+    MINE: "reviews/mine/",
+  },
+  NOTIFICATIONS: {
+    BASE: "notifications/",
+    UNREAD_COUNT: "notifications/unread-count/",
+    READ_ALL: "notifications/read-all/",
+  },
   LOCATION: {
     SET: "location/set/",
     RESOLVE: "location/resolve/",
@@ -33,6 +48,7 @@ export const API_PATHS = {
   ADMIN: {
     USERS: "admin/users/profiles/",
     USER: "admin/users/profile/",
+    TEMPLATES: "agreement/templates/",
     PENDING_DOCUMENTS: "document/admin/documents/pending/",
     VERIFY_DOCUMENT: "document/admin/documents/",
   },

@@ -4,6 +4,7 @@ import { ChevronDown, Heart, LogOut, Menu, UserRound, X } from "lucide-react";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { Avatar } from "@/shared/components/ui";
 import { ROLE_NAVIGATION } from "@/shared/constants/navigation";
+import NotificationBell from "@/features/notifications/components/NotificationBell";
 import { roleLabel } from "@/shared/utils/format";
 
 function AppLayout() {
@@ -102,7 +103,7 @@ function AppLayout() {
 
         <div className="border-t border-slate-100 p-4">
           <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-            <Avatar name={user?.name} size="sm" />
+            <Avatar name={user?.name} size="sm" src={user?.avatar_url} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
               <p className="truncate text-xs text-slate-500">{user?.phone}</p>
@@ -130,46 +131,49 @@ function AppLayout() {
             </div>
           </div>
 
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((value) => !value)}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm hover:bg-slate-50"
-              aria-expanded={menuOpen}
-            >
-              <Avatar name={user?.name} size="sm" />
-              <span className="hidden max-w-32 truncate font-medium text-slate-700 sm:block">
-                {user?.name}
-              </span>
-              <ChevronDown size={16} className="text-slate-400" />
-            </button>
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((value) => !value)}
+                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm hover:bg-slate-50"
+                aria-expanded={menuOpen}
+              >
+                <Avatar name={user?.name} size="sm" src={user?.avatar_url} />
+                <span className="hidden max-w-32 truncate font-medium text-slate-700 sm:block">
+                  {user?.name}
+                </span>
+                <ChevronDown size={16} className="text-slate-400" />
+              </button>
 
-            {menuOpen && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-0 z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                  <div className="px-3 py-2">
-                    <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
-                    <p className="truncate text-xs text-slate-500">{user?.email}</p>
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
+                  <div className="absolute right-0 z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <div className="px-3 py-2">
+                      <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
+                      <p className="truncate text-xs text-slate-500">{user?.email}</p>
+                    </div>
+                    <div className="my-1 border-t border-slate-100" />
+                    <Link
+                      to={`/users/${user?.id}`}
+                      onClick={closeNavigation}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      <UserRound size={16} /> View my profile
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => { closeNavigation(); handleLogout(); }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
+                    >
+                      <LogOut size={16} /> Sign out
+                    </button>
                   </div>
-                  <div className="my-1 border-t border-slate-100" />
-                  <Link
-                    to={`/users/${user?.id}`}
-                    onClick={closeNavigation}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    <UserRound size={16} /> View my profile
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => { closeNavigation(); handleLogout(); }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
-                  >
-                    <LogOut size={16} /> Sign out
-                  </button>
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
         </header>
 

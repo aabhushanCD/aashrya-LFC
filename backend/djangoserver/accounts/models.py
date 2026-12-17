@@ -54,6 +54,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     name = models.CharField(max_length=255)
     email = models.EmailField(max_length=254, unique=True)
     phone = models.CharField(max_length=20, unique=True)
+    avatar_url = models.URLField(max_length=1000, blank=True, default="")
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     is_verified = models.BooleanField(default=False)

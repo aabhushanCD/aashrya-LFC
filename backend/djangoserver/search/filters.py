@@ -30,7 +30,7 @@ def filter_by_salary(qs, min_rate=None, max_rate=None):
 
 def filter_by_rating(qs, min_rating=None):
     if min_rating is not None:
-        qs = qs.filter(rating__gte=min_rating)
+        qs = qs.filter(avg_rating__gte=min_rating)
 
     return qs
 

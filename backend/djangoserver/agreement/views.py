@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -6,8 +7,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Agreement
-from .serializers import AgreementDetailSerializer, AgreementListSerializer, TerminationSerializer
+from .models import Agreement, AgreementTemplate
+from .serializers import (
+    AgreementDetailSerializer,
+    AgreementListSerializer,
+    AgreementTemplateSerializer,
+    TerminationSerializer,
+)
 from .services import build_agreement_text
 
 
@@ -75,6 +81,14 @@ class AgreementAcceptView(APIView):
         agreement.agreement_status = "active"
         agreement.accepted_at = timezone.now()
         agreement.save(update_fields=["caretaker_accepted", "agreement_status", "accepted_at"])
+
+        from notifications.services import notify
+
+        notify(
+            agreement.careseeker,
+            f'{agreement.caretaker.user.name} accepted the agreement for '
+            f'"{agreement.vacancy.title}". Work can begin.',
+        )
         return Response(
             {"message": "Agreement accepted. Work can begin.", "agreement": AgreementDetailSerializer(agreement).data},
             status=200,
@@ -96,6 +110,14 @@ class AgreementRequestCompletionView(APIView):
         agreement.agreement_status = "completion_requested"
         agreement.completion_requested_at = timezone.now()
         agreement.save(update_fields=["agreement_status", "completion_requested_at"])
+
+        from notifications.services import notify
+
+        notify(
+            agreement.careseeker,
+            f'{agreement.caretaker.user.name} requested completion for '
+            f'"{agreement.vacancy.title}". Please confirm.',
+        )
         return Response(
             {"message": "Completion requested. Waiting for careseeker confirmation.", "agreement": AgreementDetailSerializer(agreement).data},
             status=200,
@@ -117,6 +139,13 @@ class AgreementConfirmCompletionView(APIView):
         agreement.agreement_status = "completed"
         agreement.completed_at = timezone.now()
         agreement.save(update_fields=["agreement_status", "completed_at"])
+
+        from notifications.services import notify
+
+        notify(
+            agreement.caretaker.user,
+            f'"{agreement.vacancy.title}" was marked completed. You can now leave a review.',
+        )
         return Response(
             {"message": "Agreement completed.", "agreement": AgreementDetailSerializer(agreement).data},
             status=200,
@@ -141,10 +170,81 @@ class AgreementTerminateView(APIView):
         agreement.terminated_at = timezone.now()
         agreement.termination_reason = serializer.validated_data["reason"]
         agreement.save(update_fields=["agreement_status", "terminated_at", "termination_reason"])
+
+        from notifications.services import notify
+
+        other_participant = (
+            agreement.careseeker
+            if request.user.id == agreement.caretaker.user_id
+            else agreement.caretaker.user
+        )
+        notify(
+            other_participant,
+            f'"{agreement.vacancy.title}" agreement was terminated: '
+            f'{agreement.termination_reason}',
+        )
         return Response(
             {"message": "Agreement terminated.", "agreement": AgreementDetailSerializer(agreement).data},
             status=200,
         )
+
+
+class AgreementTemplateListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not is_admin(request.user):
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        templates = AgreementTemplate.objects.all().order_by("-created_at")
+        return Response(AgreementTemplateSerializer(templates, many=True).data, status=200)
+
+    def post(self, request):
+        if not is_admin(request.user):
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        serializer = AgreementTemplateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            if serializer.validated_data.get("is_active"):
+                AgreementTemplate.objects.filter(is_active=True).update(is_active=False)
+            template = serializer.save()
+        return Response(AgreementTemplateSerializer(template).data, status=201)
+
+
+class AgreementTemplateDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, template_id):
+        if not is_admin(request.user):
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        template = get_object_or_404(AgreementTemplate, template_id=template_id)
+        return Response(AgreementTemplateSerializer(template).data, status=200)
+
+    def patch(self, request, template_id):
+        return self._update(request, template_id, partial=True)
+
+    def put(self, request, template_id):
+        return self._update(request, template_id, partial=False)
+
+    def _update(self, request, template_id, partial):
+        if not is_admin(request.user):
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        template = get_object_or_404(AgreementTemplate, template_id=template_id)
+        serializer = AgreementTemplateSerializer(template, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            if serializer.validated_data.get("is_active"):
+                AgreementTemplate.objects.filter(is_active=True).exclude(
+                    template_id=template.template_id
+                ).update(is_active=False)
+            template = serializer.save()
+        return Response(AgreementTemplateSerializer(template).data, status=200)
+
+    def delete(self, request, template_id):
+        if not is_admin(request.user):
+            return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        template = get_object_or_404(AgreementTemplate, template_id=template_id)
+        template.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # Legacy endpoints retained for compatibility with existing routes/docs.
