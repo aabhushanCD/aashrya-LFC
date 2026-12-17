@@ -22,4 +22,50 @@ export const authService = {
     const response = await axiosInstance.get<AuthUser>(API_PATHS.AUTH.ME);
     return response.data;
   },
+
+  async verifyEmail(token: string): Promise<MessageResponse> {
+    const response = await axiosInstance.post<MessageResponse>(API_PATHS.AUTH.VERIFY_EMAIL, {
+      token,
+    });
+    return response.data;
+  },
+
+  async resendVerification(email: string): Promise<MessageResponse> {
+    const response = await axiosInstance.post<MessageResponse>(
+      API_PATHS.AUTH.RESEND_VERIFICATION,
+      { email },
+    );
+    return response.data;
+  },
+
+  async requestPasswordReset(email: string): Promise<MessageResponse> {
+    const response = await axiosInstance.post<MessageResponse>(
+      API_PATHS.AUTH.PASSWORD_RESET,
+      { email },
+    );
+    return response.data;
+  },
+
+  async confirmPasswordReset(payload: {
+    uid: string;
+    token: string;
+    new_password: string;
+  }): Promise<MessageResponse> {
+    const response = await axiosInstance.post<MessageResponse>(
+      API_PATHS.AUTH.PASSWORD_RESET_CONFIRM,
+      payload,
+    );
+    return response.data;
+  },
+
+  async changePassword(payload: {
+    current_password: string;
+    new_password: string;
+  }): Promise<MessageResponse> {
+    const response = await axiosInstance.post<MessageResponse>(
+      API_PATHS.AUTH.CHANGE_PASSWORD,
+      payload,
+    );
+    return response.data;
+  },
 };

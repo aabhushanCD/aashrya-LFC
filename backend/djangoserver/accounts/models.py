@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.utils import timezone
 from caretakers.models import UserProfile
 import uuid
 
@@ -19,6 +20,9 @@ class UserManager(BaseUserManager):
             raise ValueError("Name must be provided")
         
         email = self.normalize_email(email)
+        extra_fields.setdefault("email_verified", True)
+        if extra_fields.get("email_verified") and not extra_fields.get("email_verified_at"):
+            extra_fields["email_verified_at"] = timezone.now()
         user = self.model(phone=phone, email=email, name=name, role=role, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -58,6 +62,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     is_verified = models.BooleanField(default=False)
+    email_verified = models.BooleanField(default=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+    password_changed_at = models.DateTimeField(null=True, blank=True)
+    password_version = models.PositiveIntegerField(default=0)
     role = models.CharField(choices=ROLE_CHOICES, default="careseeker")
     created_at = models.DateTimeField(auto_now_add=True)
     
