@@ -190,7 +190,6 @@ function AgreementPaymentSection({
   const canInitiate =
     isCareseeker &&
     !completedPayment &&
-    !pendingPayment &&
     ["active", "completion_requested"].includes(agreementStatus);
   const allConfiguredGatewayCodes = new Set(configuredGateways.map((gateway) => gateway.code));
 
@@ -292,7 +291,9 @@ function AgreementPaymentSection({
 
       {canInitiate && (
         <div className="mt-5 rounded-xl border border-slate-200 p-4">
-          <h3 className="font-semibold text-slate-900">Pay into escrow</h3>
+          <h3 className="font-semibold text-slate-900">
+            {pendingPayment ? "Start a new payment attempt" : "Pay into escrow"}
+          </h3>
           <p className="mt-1 text-sm text-slate-500">
             Choose a payment provider. You will be redirected to complete the payment securely.
           </p>
