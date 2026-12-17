@@ -1,10 +1,11 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from accounts.models import AdminActionLog, User
 from agreement.models import Agreement
 from disputes.models import Dispute
 from notifications.models import Notification
+from payments.models import EscrowTransaction
 
 
 class MarketplaceFlowTests(TestCase):
@@ -56,6 +57,14 @@ class MarketplaceFlowTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(User.objects.filter(phone="9800000099").exists())
 
+    @override_settings(
+        PAYMENT_GATEWAYS={
+            "sandbox": {
+                "enabled": True,
+                "base_url": "http://testserver",
+            }
+        }
+    )
     def test_marketplace_lifecycle_and_dispute_resolution(self):
         seeker = self.client_for(self.careseeker.phone)
         caretaker = self.client_for(self.caretaker.phone)
@@ -115,7 +124,41 @@ class MarketplaceFlowTests(TestCase):
 
         accept_agreement = caretaker.post(f"/api/agreement/{agreement_id}/accept/")
         self.assertEqual(accept_agreement.status_code, 200)
-        self.assertEqual(accept_agreement.data["agreement"]["agreement_status"], "active")
+        self.assertEqual(
+            accept_agreement.data["agreement"]["agreement_status"],
+            "awaiting_payment",
+        )
+        escrow = EscrowTransaction.objects.get(agreement=agreement)
+        self.assertEqual(escrow.escrow_status, "pending")
+
+        blocked_completion = caretaker.post(
+            f"/api/agreement/{agreement_id}/request-completion/"
+        )
+        self.assertEqual(blocked_completion.status_code, 400)
+
+        initiated = seeker.post(
+            "/api/payments/initiate/",
+            {
+                "agreement_id": agreement_id,
+                "gateway": "sandbox",
+                "method": "sandbox",
+                "return_url": "http://testserver/payments/result",
+            },
+            format="json",
+        )
+        self.assertEqual(initiated.status_code, 201, initiated.data)
+        payment_id = initiated.data["payment"]["payment_id"]
+        verified = seeker.post(
+            f"/api/payments/{payment_id}/verify/",
+            {"sandbox_result": "success"},
+            format="json",
+        )
+        self.assertEqual(verified.status_code, 200, verified.data)
+        self.assertEqual(verified.data["status"], "completed")
+        agreement.refresh_from_db()
+        self.assertEqual(agreement.agreement_status, "active")
+        escrow.refresh_from_db()
+        self.assertEqual(escrow.escrow_status, "held")
 
         request_completion = caretaker.post(f"/api/agreement/{agreement_id}/request-completion/")
         self.assertEqual(request_completion.status_code, 200)
@@ -137,6 +180,8 @@ class MarketplaceFlowTests(TestCase):
         self.assertEqual(dispute_response.status_code, 201)
         dispute_id = dispute_response.data["dispute_id"]
         self.assertTrue(Notification.objects.filter(user=self.admin).exists())
+        escrow.refresh_from_db()
+        self.assertEqual(escrow.escrow_status, "disputed")
 
         non_participant = self.client_for(self.careseeker.phone)
         admin_only = non_participant.patch(
@@ -160,6 +205,8 @@ class MarketplaceFlowTests(TestCase):
         )
         self.assertEqual(resolve_response.status_code, 200)
         self.assertEqual(Dispute.objects.get(pk=dispute_id).status, "resolved")
+        escrow.refresh_from_db()
+        self.assertEqual(escrow.escrow_status, "held")
         self.assertTrue(
             AdminActionLog.objects.filter(
                 admin=self.admin,

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    AdminPaymentOverviewView,
     AgreementPaymentOverviewView,
     PaymentDetailView,
     PaymentGatewayListView,
@@ -13,6 +14,7 @@ from .views import (
 
 urlpatterns = [
     path("gateways/", PaymentGatewayListView.as_view(), name="payment-gateways"),
+    path("admin/overview/", AdminPaymentOverviewView.as_view(), name="admin-payment-overview"),
     path("initiate/", PaymentInitiateView.as_view(), name="payment-initiate"),
     path(
         "sandbox/checkout/<str:payment_id>/",

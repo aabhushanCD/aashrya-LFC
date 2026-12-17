@@ -1,6 +1,8 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
 import type {
+  AdminPaymentFilters,
+  AdminPaymentOverview,
   AgreementPaymentOverview,
   InitiatePaymentPayload,
   InitiatePaymentResponse,
@@ -16,6 +18,16 @@ export const paymentService = {
   async overview(agreementId: string): Promise<AgreementPaymentOverview> {
     const { data } = await axiosInstance.get<AgreementPaymentOverview>(
       `${API_PATHS.PAYMENTS.AGREEMENT}${agreementId}/`,
+    );
+    return data;
+  },
+  async adminOverview(filters?: AdminPaymentFilters): Promise<AdminPaymentOverview> {
+    const params = Object.fromEntries(
+      Object.entries(filters || {}).filter(([, value]) => value !== "" && value !== undefined),
+    );
+    const { data } = await axiosInstance.get<AdminPaymentOverview>(
+      API_PATHS.PAYMENTS.ADMIN_OVERVIEW,
+      { params },
     );
     return data;
   },

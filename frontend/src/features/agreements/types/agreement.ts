@@ -3,6 +3,7 @@ import type { NumericValue } from "@/shared/types/api";
 
 export type AgreementStatus =
   | "pending"
+  | "awaiting_payment"
   | "active"
   | "completion_requested"
   | "completed"

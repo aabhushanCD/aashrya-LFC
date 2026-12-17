@@ -8,6 +8,7 @@ import {
   Clock,
   FileSignature,
   PlayCircle,
+  Wallet,
 } from "lucide-react";
 import {
   EmptyState,
@@ -23,7 +24,15 @@ import { formatCurrency, formatDate, roleLabel } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
 import type { AgreementStatus } from "@/features/agreements/types/agreement";
 
-const FILTERS = ["all", "pending", "active", "completion_requested", "completed", "terminated"];
+const FILTERS = [
+  "all",
+  "pending",
+  "awaiting_payment",
+  "active",
+  "completion_requested",
+  "completed",
+  "terminated",
+];
 
 function AgreementsPage() {
   const { user } = useAuth();
@@ -49,13 +58,14 @@ function AgreementsPage() {
         title="Agreements"
         description={
           user?.role === "caretaker"
-            ? "Review agreements offered by careseekers. Accept to start work, then request completion when the job is done."
-            : "Review agreements created from accepted applications and confirm completion when the caretaker finishes."
+            ? "Review agreements offered by careseekers. Accept an agreement, then start work once the careseeker funds escrow."
+            : "Review agreements created from accepted applications, fund escrow so work can begin, and confirm completion when the caretaker finishes."
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard label="Pending acceptance" value={count("pending")} icon={Clock} tone="amber" />
+        <StatCard label="Awaiting funding" value={count("awaiting_payment")} icon={Wallet} tone="amber" />
         <StatCard label="Active work" value={count("active")} icon={PlayCircle} tone="blue" />
         <StatCard label="Completion requested" value={count("completion_requested")} icon={FileSignature} tone="violet" />
         <StatCard label="Completed" value={count("completed")} icon={CheckCircle2} tone="emerald" />

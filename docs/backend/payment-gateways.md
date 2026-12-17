@@ -60,3 +60,24 @@ Environment variables (see `backend/djangoserver/.env.example`):
 - `POST /api/payments/<payment_id>/refund/` — admin refunds completed, unreleased payment.
 
 The frontend redirects provider callbacks to `/payments/result/:paymentId`, which calls the verify endpoint with the callback query parameters.
+
+## Escrow-gated work flow
+
+1. Careseeker accepts an application → agreement is `pending`.
+2. Caretaker accepts the agreement → agreement becomes `awaiting_payment`; a pending escrow is created.
+3. Careseeker funds escrow through `/api/payments/initiate/` + verification.
+4. On verified payment → payment `completed`, escrow `held`, agreement `active`; caretaker is notified they can start work.
+5. Caretaker requests completion (`active` → `completion_requested`), careseeker confirms (`completed`).
+6. Careseeker or admin releases escrow manually after completion (`held` → `released`).
+7. Admin can refund completed held/disputed payments; admin actions are written to `AdminActionLog`.
+
+Additional rules:
+- Payment initiation is only allowed while the agreement is `awaiting_payment`.
+- Terminating before funding marks the pending escrow `cancelled`.
+- Opening a dispute on a funded agreement marks escrow `disputed`; once all active disputes are resolved/withdrawn, escrow returns to `held`.
+- Legacy unfunded `active` agreements are backfilled to `awaiting_payment` by migration `payments.0004_backfill_escrow_gating` (also available as `manage.py backfill_escrow_gating`).
+
+## Admin monitoring
+
+- `GET /api/payments/admin/overview/` (admin only) returns summary totals and escrow rows with payment attempts, supporting `escrow_status`, `agreement_status`, `gateway`, and `search` filters.
+- Frontend admin page: `/admin/payments` ("Payments & escrow" in admin navigation) with summary cards, filters, attempt history, and release/refund actions.

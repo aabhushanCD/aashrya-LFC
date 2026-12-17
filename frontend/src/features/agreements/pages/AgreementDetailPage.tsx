@@ -58,11 +58,14 @@ function AgreementDetailPage() {
   const status = agreement.agreement_status;
   const isFinal = ["completed", "terminated"].includes(status);
   const canTerminate = (isCaretaker || isCareseeker) && !isFinal;
-  const canDispute = (isCaretaker || isCareseeker) && status !== "pending";
+  const canDispute =
+    (isCaretaker || isCareseeker) &&
+    ["active", "completion_requested", "completed", "terminated"].includes(status);
   const counterpartyId = isCaretaker ? agreement.careseeker : agreement.caretaker_user_id;
   const counterpartyName = isCaretaker ? agreement.careseeker_name : agreement.caretaker_name;
   const canReview = (isCaretaker || isCareseeker) && status === "completed";
-  const backTarget = user?.role === "admin" ? "/admin/disputes" : `/${user?.role}/agreements`;
+  const isAdminViewer = user?.role === "admin";
+  const backTarget = isAdminViewer ? "/admin/payments" : `/${user?.role}/agreements`;
 
   const refresh = () =>
     Promise.all([
@@ -96,9 +99,11 @@ function AgreementDetailPage() {
     setReason("");
   };
 
+  const workStarted = ["active", "completion_requested", "completed"].includes(status);
   const steps = [
     { label: "Agreement created", done: true, icon: FileSignature },
-    { label: "Caretaker accepted & started", done: Boolean(agreement.accepted_at), icon: PlayCircle },
+    { label: "Caretaker accepted", done: Boolean(agreement.accepted_at), icon: PlayCircle },
+    { label: "Escrow funded — work started", done: workStarted, icon: Wallet },
     { label: "Completion requested", done: Boolean(agreement.completion_requested_at), icon: Clock },
     { label: "Completed", done: Boolean(agreement.completed_at), icon: CheckCircle2 },
   ];
@@ -134,7 +139,7 @@ function AgreementDetailPage() {
             <p className="mt-2 text-xs">Terminated {formatDateTime(agreement.terminated_at)}</p>
           </div>
         ) : (
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((step) => {
               const Icon = step.icon;
               return (
@@ -157,11 +162,12 @@ function AgreementDetailPage() {
             </div>
           </section>
 
-          {(isCaretaker || isCareseeker) && (
+          {(isCaretaker || isCareseeker || isAdminViewer) && (
             <AgreementPaymentSection
               agreementId={agreement.agreement_id}
               agreedPrice={agreement.agreed_price}
               isCareseeker={isCareseeker}
+              isAdmin={isAdminViewer}
               agreementStatus={status}
             />
           )}
@@ -220,10 +226,27 @@ function AgreementDetailPage() {
                   type="button"
                   className="btn-primary w-full"
                   disabled={processing}
-                  onClick={() => runAction(() => agreementService.accept(agreement.agreement_id), "Agreement accepted. Work can begin.")}
+                  onClick={() => runAction(() => agreementService.accept(agreement.agreement_id), "Agreement accepted. Waiting for the careseeker to fund escrow.")}
                 >
-                  <PlayCircle size={16} /> {processing ? "Starting..." : "Accept & start work"}
+                  <PlayCircle size={16} /> {processing ? "Accepting..." : "Accept agreement"}
                 </button>
+              )}
+              {isCaretaker && status === "awaiting_payment" && (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                  Waiting for {agreement.careseeker_name} to fund escrow. You can start work once the
+                  escrow is funded.
+                </p>
+              )}
+              {isCareseeker && status === "pending" && (
+                <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+                  Waiting for {agreement.caretaker_name} to accept the agreement. Escrow funding opens
+                  after acceptance.
+                </p>
+              )}
+              {isCareseeker && status === "awaiting_payment" && (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                  Fund the escrow below so {agreement.caretaker_name} can start work.
+                </p>
               )}
               {isCaretaker && status === "active" && (
                 <button
@@ -254,7 +277,9 @@ function AgreementDetailPage() {
                   <XCircle size={16} /> Terminate agreement
                 </button>
               )}
-              {!isCaretaker && !isCareseeker && <p className="text-sm text-slate-500">You are viewing this agreement as an administrator.</p>}
+              {isAdminViewer && !isCaretaker && !isCareseeker && (
+                <p className="text-sm text-slate-500">You are viewing this agreement as an administrator.</p>
+              )}
               {isFinal && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">This agreement is finalised and has no further actions.</p>}
             </div>
           </section>
