@@ -21,7 +21,7 @@ import {
   PageHeader,
 } from "@/shared/components/ui";
 import { adminService } from "@/features/admin/services/adminService";
-import type { PendingDocumentItem } from "@/shared/types";
+import type { PendingDocumentItem } from "@/features/documents/types/document";
 import { formatDateTime, roleLabel } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
 

@@ -1,11 +1,6 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type {
-  Dispute,
-  DisputeAdminUpdatePayload,
-  DisputeCreatePayload,
-  DisputeUpdatePayload,
-} from "@/shared/types";
+import type { Dispute, DisputeAdminUpdatePayload, DisputeCreatePayload, DisputeUpdatePayload } from "@/features/disputes/types/dispute";
 
 export interface DisputeFilters {
   status?: string;

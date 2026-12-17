@@ -1,5 +1,5 @@
-import type { NumericValue } from "./api";
-import type { Dispute } from "./dispute";
+import type { Dispute } from "@/features/disputes/types/dispute";
+import type { NumericValue } from "@/shared/types/api";
 
 export type AgreementStatus =
   | "pending"

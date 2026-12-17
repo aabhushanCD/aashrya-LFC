@@ -25,7 +25,7 @@ No formatter, linter configuration for Python, style guide, or contributor guide
 
 ## Frontend conventions
 
-- **Language:** All frontend source and tests are TypeScript (`.tsx` for components/pages, `.ts` for services/utilities/types). Types live under `src/shared/types` and are reused by feature services and pages. `npm run typecheck` runs `tsc -b`; no `any` or `@ts-ignore` should be introduced without justification.
+- **Language:** All frontend source and tests are TypeScript (`.tsx` for components/pages, `.ts` for services/utilities/types). Feature-owned domain/API types live in `src/features/<feature>/types/`; only generic API primitives live in `src/shared/types/api.ts`. `npm run typecheck` runs `tsc -b`; no `any` or `@ts-ignore` should be introduced without justification.
 - **Components:** Function components with arrow functions or `function` declarations; default exports at file bottom. Hooks are called at component top level.
 - **Styling:** Tailwind utility classes inline, with occasional template literals for conditional styles. Shared UI variants use `class-variance-authority`; conditional class merging uses `cn` from `@/lib/utils`.
 - **Imports:** Mix of relative paths (`../../utils/...`) and the `@/` alias. Both `react-router` and `react-router-dom` are imported in different files.

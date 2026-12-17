@@ -1,12 +1,7 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type {
-  AccountProfile,
-  ProfileUpdatePayload,
-  PublicProfile,
-  UserDocument,
-  UserProfile,
-} from "@/shared/types";
+import type { UserDocument } from "@/features/documents/types/document";
+import type { AccountProfile, ProfileUpdatePayload, PublicProfile, UserProfile } from "@/features/profile/types/profile";
 
 interface MyDocumentsResponse {
   count: number;

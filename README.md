@@ -165,7 +165,8 @@ See the [Deployment Guide](docs/deployment/deployment-guide.md) for production e
 │   ├── src/
 │   │   ├── app/                   # TypeScript routes, guard, 404
 │   │   ├── features/              # auth, landing, careseeker, caretaker, admin, agreements, disputes, location, profile, vacancies, applications
-│   │   └── shared/                # typed UI components, layout, API client, shared types, constants, utilities
+│   │   ├── features/*/types/      # feature-owned domain and API types
+│   │   └── shared/                # typed UI components, layout, API client, generic API types, constants, utilities
 │   ├── Dockerfile / nginx.conf
 │   └── package.json
 ├── docs/                          # full project documentation

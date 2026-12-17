@@ -17,7 +17,7 @@ import { authService } from "@/features/auth/services/authService";
 import { getErrorMessage, getFieldErrors } from "@/shared/utils/errors";
 import { validatePassword, validatePhone } from "@/shared/utils/validators";
 import { roleHome } from "@/shared/utils/format";
-import type { RegisterPayload } from "@/shared/types";
+import type { RegisterPayload } from "@/features/auth/types/auth";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

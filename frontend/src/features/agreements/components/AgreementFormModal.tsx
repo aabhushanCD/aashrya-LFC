@@ -6,7 +6,7 @@ import { Field, Modal } from "@/shared/components/ui";
 import { applicationService } from "@/features/applications/services/applicationService";
 import { getErrorMessage } from "@/shared/utils/errors";
 import { formatCurrency } from "@/shared/utils/format";
-import type { Application } from "@/shared/types";
+import type { Application } from "@/features/applications/types/application";
 
 interface AgreementFormModalProps {
   application: Application;
