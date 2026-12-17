@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from django.core.management import call_command
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
@@ -24,7 +25,7 @@ from payments.gateways.esewa import EsewaGateway
 from payments.gateways.khalti import KhaltiGateway
 from payments.gateways.sandbox import SandboxGateway
 from payments.gateways.stripe import StripeGateway
-from payments.models import EscrowTransaction, Payment
+from payments.models import EscrowTransaction, Payment, PayoutRequest
 from vacancy.models import Vacancy
 
 
@@ -847,3 +848,270 @@ class EscrowGatingTests(TestCase):
             "pending",
         )
         self.assertEqual(funded.agreement_status, "active")
+
+
+class PayoutFlowTests(TestCase):
+    def setUp(self):
+        self.careseeker = User.objects.create_user(
+            phone="9900000051",
+            email="seeker@payout.test",
+            name="Payout Seeker",
+            password="TestPass123!",
+            role="careseeker",
+        )
+        self.caretaker = User.objects.create_user(
+            phone="9900000052",
+            email="caretaker@payout.test",
+            name="Payout Caretaker",
+            password="TestPass123!",
+            role="caretaker",
+        )
+        self.admin = User.objects.create_superuser(
+            phone="9900000053",
+            email="admin@payout.test",
+            name="Payout Admin",
+            password="TestPass123!",
+        )
+        self.profile = UserProfile.objects.create(user=self.caretaker, hourly_rate=0)
+        self.vacancy = Vacancy.objects.create(
+            title="Released care role",
+            description="Role for payout tests.",
+            location="Kathmandu",
+            salary=15000,
+            posted_by=self.careseeker,
+        )
+        self.agreement = Agreement.objects.create(
+            vacancy=self.vacancy,
+            caretaker=self.profile,
+            careseeker=self.careseeker,
+            final_text="Text",
+            agreed_price=Decimal("15000.00"),
+            agreement_status="completed",
+        )
+        self.escrow = EscrowTransaction.objects.create(
+            agreement=self.agreement,
+            total_amount=Decimal("15000.00"),
+            platform_fee=Decimal("0.00"),
+            escrow_status="released",
+        )
+        self.payment = Payment.objects.create(
+            escrow=self.escrow,
+            gateway="sandbox",
+            payment_method="sandbox",
+            amount=Decimal("15000.00"),
+            status="completed",
+            paid_at=timezone.now(),
+            release_date=timezone.now(),
+        )
+        self.caretaker_client = APIClient()
+        self.caretaker_client.force_authenticate(user=self.caretaker)
+        self.seeker_client = APIClient()
+        self.seeker_client.force_authenticate(user=self.careseeker)
+        self.admin_client = APIClient()
+        self.admin_client.force_authenticate(user=self.admin)
+
+    def request_payout(self, amount="5000", method="esewa"):
+        return self.caretaker_client.post(
+            "/api/payments/payouts/",
+            {
+                "amount": amount,
+                "method": method,
+                "account_name": "Payout Caretaker",
+                "account_number": "9800000000",
+            },
+            format="json",
+        )
+
+    def test_earnings_summary_and_request_validation(self):
+        held_vacancy = Vacancy.objects.create(
+            title="Held care role",
+            description="Held role.",
+            location="Kathmandu",
+            salary=3000,
+            posted_by=self.careseeker,
+        )
+        held_agreement = Agreement.objects.create(
+            vacancy=held_vacancy,
+            caretaker=self.profile,
+            careseeker=self.careseeker,
+            final_text="Text",
+            agreed_price=Decimal("3000.00"),
+            agreement_status="active",
+        )
+        held_escrow = EscrowTransaction.objects.create(
+            agreement=held_agreement,
+            total_amount=Decimal("3000.00"),
+            platform_fee=Decimal("0.00"),
+            escrow_status="held",
+        )
+        Payment.objects.create(
+            escrow=held_escrow,
+            gateway="sandbox",
+            payment_method="sandbox",
+            amount=Decimal("3000.00"),
+            status="completed",
+            paid_at=timezone.now(),
+        )
+
+        earnings = self.caretaker_client.get("/api/payments/earnings/")
+        self.assertEqual(earnings.status_code, 200, earnings.data)
+        self.assertEqual(earnings.data["released_total"], "15000.00")
+        self.assertEqual(earnings.data["held_total"], "3000.00")
+        self.assertEqual(earnings.data["available_balance"], "15000.00")
+        self.assertEqual(len(earnings.data["released_payments"]), 1)
+        self.assertEqual(
+            earnings.data["released_payments"][0]["vacancy_title"],
+            "Released care role",
+        )
+
+        forbidden = self.seeker_client.get("/api/payments/earnings/")
+        self.assertEqual(forbidden.status_code, 403)
+
+        too_much = self.request_payout(amount="15000.01")
+        self.assertEqual(too_much.status_code, 400)
+        self.assertIn("available balance", too_much.data["error"].lower())
+
+        bad_method = self.request_payout(method="cash")
+        self.assertEqual(bad_method.status_code, 400)
+        bad_method_again = self.request_payout(method="bank_transfer", amount="0")
+        self.assertEqual(bad_method_again.status_code, 400)
+
+        missing_account = self.caretaker_client.post(
+            "/api/payments/payouts/",
+            {"amount": "1000", "method": "esewa", "account_name": "", "account_number": ""},
+            format="json",
+        )
+        self.assertEqual(missing_account.status_code, 400)
+
+        seeker_attempt = self.seeker_client.post(
+            "/api/payments/payouts/",
+            {
+                "amount": "1000",
+                "method": "esewa",
+                "account_name": "Seeker",
+                "account_number": "123",
+            },
+            format="json",
+        )
+        self.assertEqual(seeker_attempt.status_code, 403)
+
+        created = self.request_payout(amount="5000")
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertEqual(created.data["status"], "requested")
+        self.assertEqual(created.data["method_label"], "eSewa")
+        self.assertEqual(created.data["caretaker_name"], self.caretaker.name)
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.admin,
+                message__contains="New payout request",
+            ).exists()
+        )
+
+        after = self.caretaker_client.get("/api/payments/earnings/")
+        self.assertEqual(after.data["pending_total"], "5000.00")
+        self.assertEqual(after.data["available_balance"], "10000.00")
+
+        exceeding = self.request_payout(amount="10000.01")
+        self.assertEqual(exceeding.status_code, 400)
+
+    def test_admin_payout_workflow_and_audit(self):
+        from accounts.models import AdminActionLog
+
+        created = self.request_payout(amount="5000")
+        payout_id = created.data["payout_id"]
+
+        forbidden_list = self.caretaker_client.get("/api/payments/admin/payouts/")
+        self.assertEqual(forbidden_list.status_code, 403)
+
+        listing = self.admin_client.get("/api/payments/admin/payouts/")
+        self.assertEqual(listing.status_code, 200)
+        self.assertEqual(listing.data["summary"]["requested"]["count"], 1)
+        self.assertEqual(listing.data["summary"]["requested"]["total"], "5000.00")
+        self.assertEqual(len(listing.data["payouts"]), 1)
+
+        filtered = self.admin_client.get("/api/payments/admin/payouts/?status=paid")
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(filtered.data["payouts"], [])
+
+        forbidden_update = self.caretaker_client.patch(
+            f"/api/payments/admin/payouts/{payout_id}/",
+            {"status": "paid"},
+            format="json",
+        )
+        self.assertEqual(forbidden_update.status_code, 403)
+
+        invalid_status = self.admin_client.patch(
+            f"/api/payments/admin/payouts/{payout_id}/",
+            {"status": "bogus"},
+            format="json",
+        )
+        self.assertEqual(invalid_status.status_code, 400)
+
+        processing = self.admin_client.patch(
+            f"/api/payments/admin/payouts/{payout_id}/",
+            {"status": "processing"},
+            format="json",
+        )
+        self.assertEqual(processing.status_code, 200, processing.data)
+        self.assertEqual(processing.data["status"], "processing")
+        self.assertEqual(processing.data["processed_by_name"], self.admin.name)
+
+        paid = self.admin_client.patch(
+            f"/api/payments/admin/payouts/{payout_id}/",
+            {"status": "paid", "note": "Sent via eSewa"},
+            format="json",
+        )
+        self.assertEqual(paid.status_code, 200, paid.data)
+        self.assertEqual(paid.data["status"], "paid")
+        self.assertIsNotNone(paid.data["processed_at"])
+        self.assertTrue(
+            AdminActionLog.objects.filter(
+                admin=self.admin,
+                action_type="payout_paid",
+                target_entity=payout_id,
+            ).exists()
+        )
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.caretaker,
+                message__contains="marked paid",
+            ).exists()
+        )
+
+        finalised = self.admin_client.patch(
+            f"/api/payments/admin/payouts/{payout_id}/",
+            {"status": "rejected"},
+            format="json",
+        )
+        self.assertEqual(finalised.status_code, 400)
+
+        second = self.request_payout(amount="1000", method="bank_transfer")
+        self.assertEqual(second.status_code, 201, second.data)
+        second_id = second.data["payout_id"]
+
+        rejected = self.admin_client.patch(
+            f"/api/payments/admin/payouts/{second_id}/",
+            {"status": "rejected", "rejection_reason": "Wrong account number"},
+            format="json",
+        )
+        self.assertEqual(rejected.status_code, 200, rejected.data)
+        self.assertEqual(rejected.data["status"], "rejected")
+        self.assertEqual(rejected.data["rejection_reason"], "Wrong account number")
+        self.assertTrue(
+            AdminActionLog.objects.filter(
+                admin=self.admin,
+                action_type="payout_rejected",
+                target_entity=second_id,
+            ).exists()
+        )
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.caretaker,
+                message__contains="Wrong account number",
+            ).exists()
+        )
+
+        earnings = self.caretaker_client.get("/api/payments/earnings/")
+        self.assertEqual(earnings.data["paid_total"], "5000.00")
+        self.assertEqual(earnings.data["pending_total"], "0.00")
+        self.assertEqual(earnings.data["available_balance"], "10000.00")

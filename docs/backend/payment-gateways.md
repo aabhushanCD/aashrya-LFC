@@ -81,3 +81,11 @@ Additional rules:
 
 - `GET /api/payments/admin/overview/` (admin only) returns summary totals and escrow rows with payment attempts, supporting `escrow_status`, `agreement_status`, `gateway`, and `search` filters.
 - Frontend admin page: `/admin/payments` ("Payments & escrow" in admin navigation) with summary cards, filters, attempt history, and release/refund actions.
+
+## Earnings and payout workflow
+
+- `GET /api/payments/earnings/` (caretaker only) returns available balance, released total, held escrow total, pending/paid payout totals, released/held payments, and payout history.
+- `POST /api/payments/payouts/` lets a caretaker request a payout (`amount`, `method` = `esewa|khalti|bank_transfer`, `account_name`, `account_number`); requests are validated against available balance and notify admins.
+- `GET /api/payments/admin/payouts/` (admin only) lists payout requests with summary totals and filters (`status`, `method`, `search`).
+- `PATCH /api/payments/admin/payouts/<payout_id>/` transitions a payout to `processing`, `paid`, or `rejected`; paid/rejected actions are written to `AdminActionLog` and notify the caretaker.
+- Frontend: `/caretaker/earnings` for caretakers and `/admin/payouts` for admins.
