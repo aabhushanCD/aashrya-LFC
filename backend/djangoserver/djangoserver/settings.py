@@ -245,6 +245,25 @@ LOGIN_MAX_FAILED_ATTEMPTS = int(os.getenv("LOGIN_MAX_FAILED_ATTEMPTS", "5"))
 LOGIN_LOCKOUT_SECONDS = int(os.getenv("LOGIN_LOCKOUT_SECONDS", "900"))
 LOGIN_FAILURE_WINDOW_SECONDS = int(os.getenv("LOGIN_FAILURE_WINDOW_SECONDS", "900"))
 
+# ==================== BACKGROUND JOBS (CELERY) ====================
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+)
+CELERY_RESULT_BACKEND = os.getenv(
+    "CELERY_RESULT_BACKEND",
+    os.getenv("REDIS_URL", "redis://localhost:6379/1"),
+)
+CELERY_TIMEZONE = "UTC"
+CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", False)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_BEAT_SCHEDULE = {
+    "update-review-visibility": {
+        "task": "reviews.tasks.update_review_visibility_task",
+        "schedule": float(os.getenv("REVIEW_VISIBILITY_INTERVAL_SECONDS", "900")),
+    },
+}
+
 # ==================== PAYMENTS ====================
 PAYMENT_PLATFORM_FEE_PERCENT = float(os.getenv("PAYMENT_PLATFORM_FEE_PERCENT", "0"))
 

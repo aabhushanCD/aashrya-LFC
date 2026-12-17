@@ -306,3 +306,81 @@ class MessageFlowTests(TestCase):
             format="json",
         )
         self.assertEqual(too_long.status_code, 400)
+
+
+class ReviewTaskAndScheduleTests(TestCase):
+    def setUp(self):
+        from accounts.models import User
+        from agreement.models import Agreement
+        from caretakers.models import UserProfile
+        from vacancy.models import Vacancy
+
+        self.careseeker = User.objects.create_user(
+            phone="9911000001",
+            email="seeker@reviewtask.test",
+            name="Task Seeker",
+            password="TestPass123!",
+            role="careseeker",
+        )
+        self.caretaker = User.objects.create_user(
+            phone="9911000002",
+            email="caretaker@reviewtask.test",
+            name="Task Caretaker",
+            password="TestPass123!",
+            role="caretaker",
+        )
+        self.profile = UserProfile.objects.create(user=self.caretaker, hourly_rate=0)
+        self.vacancy = Vacancy.objects.create(
+            title="Review task role",
+            description="Role for task tests.",
+            location="Kathmandu",
+            salary=12000,
+            posted_by=self.careseeker,
+        )
+        Agreement.objects.create(
+            vacancy=self.vacancy,
+            caretaker=self.profile,
+            careseeker=self.careseeker,
+            final_text="Text",
+            agreed_price=12000,
+            agreement_status="completed",
+            completed_at=timezone.now(),
+        )
+
+    def test_task_activates_visibility_and_refreshes_ratings(self):
+        from django.utils import timezone
+        from caretakers.models import UserProfile
+        from reviews.models import Review
+        from reviews.tasks import update_review_visibility_task
+
+        review = Review.objects.create(
+            reviewer=self.caretaker,
+            reviewee=self.careseeker,
+            job=self.vacancy,
+            rating=4,
+            comment="Delayed review",
+        )
+        Review.objects.filter(pk=review.pk).update(
+            created_at=timezone.now() - timedelta(days=3)
+        )
+
+        processed = update_review_visibility_task()
+        self.assertEqual(processed, 1)
+        review.refresh_from_db()
+        self.assertTrue(review.is_visible)
+        profile = UserProfile.objects.get(user=self.careseeker)
+        self.assertEqual(profile.rating_count, 1)
+        self.assertEqual(float(profile.avg_rating), 4.0)
+        self.assertEqual(update_review_visibility_task(), 0)
+
+    def test_beat_schedule_is_configured(self):
+        from django.conf import settings
+        from reviews.tasks import update_review_visibility_task
+
+        schedule_entry = settings.CELERY_BEAT_SCHEDULE["update-review-visibility"]
+        self.assertEqual(
+            schedule_entry["task"],
+            "reviews.tasks.update_review_visibility_task",
+        )
+        self.assertEqual(update_review_visibility_task.name, schedule_entry["task"])
+        self.assertGreater(float(schedule_entry["schedule"]), 0)
