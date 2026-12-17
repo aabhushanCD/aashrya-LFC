@@ -35,6 +35,26 @@ export function getErrorMessage(
   return candidate.message || fallback;
 }
 
+export function getErrorCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const data = (error as ErrorWithResponse).response?.data;
+  if (data && typeof data === "object") {
+    const code = (data as { code?: unknown }).code;
+    if (typeof code === "string") return code;
+  }
+  return undefined;
+}
+
+export function getErrorEmail(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const data = (error as ErrorWithResponse).response?.data;
+  if (data && typeof data === "object") {
+    const email = (data as { email?: unknown }).email;
+    if (typeof email === "string") return email;
+  }
+  return undefined;
+}
+
 export function getFieldErrors(error: unknown): Record<string, string> {
   if (!error || typeof error !== "object") return {};
   const data = (error as ErrorWithResponse).response?.data;

@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Heart, Loader2, Lock, Phone } from "lucide-react";
 import { toast } from "react-toastify";
 import { useAuth } from "@/features/auth/context/AuthContext";
-import { getErrorMessage } from "@/shared/utils/errors";
+import { getErrorCode, getErrorEmail, getErrorMessage } from "@/shared/utils/errors";
 import { roleHome } from "@/shared/utils/format";
 
 function SignInPage() {
@@ -11,6 +11,7 @@ function SignInPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ phone: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [unverifiedEmail, setUnverifiedEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,9 +30,15 @@ function SignInPage() {
     setSubmitting(true);
     try {
       const signedInUser = await login({ phone: form.phone.trim(), password: form.password });
+      setUnverifiedEmail("");
       toast.success(`Welcome back, ${signedInUser.name.split(" ")[0]}!`);
       navigate(roleHome(signedInUser.role), { replace: true });
     } catch (error) {
+      if (getErrorCode(error) === "email_not_verified") {
+        setUnverifiedEmail(getErrorEmail(error) || "");
+      } else {
+        setUnverifiedEmail("");
+      }
       setErrors({ form: getErrorMessage(error, "Sign in failed. Check your phone and password.") });
     } finally {
       setSubmitting(false);
@@ -75,7 +82,15 @@ function SignInPage() {
           <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
             {errors.form && (
               <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-700">
-                {errors.form}
+                <p>{errors.form}</p>
+                {unverifiedEmail !== "" || errors.form.toLowerCase().includes("verify your email") ? (
+                  <Link
+                    to={`/check-email${unverifiedEmail ? `?email=${encodeURIComponent(unverifiedEmail)}` : ""}`}
+                    className="mt-2 inline-block text-xs font-semibold text-blue-700 hover:text-blue-800"
+                  >
+                    Resend verification email
+                  </Link>
+                ) : null}
               </div>
             )}
 
@@ -98,7 +113,15 @@ function SignInPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="label">Password</label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="label">Password</label>
+                <Link
+                  to="/forgot-password"
+                  className="mb-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <Lock size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
@@ -109,7 +132,10 @@ function SignInPage() {
                   placeholder="Enter your password"
                   className={`input pl-10 pr-11 ${errors.password ? "border-rose-400" : ""}`}
                   value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  onChange={(e) => {
+                    setForm({ ...form, password: e.target.value });
+                    setUnverifiedEmail("");
+                  }}
                 />
                 <button
                   type="button"

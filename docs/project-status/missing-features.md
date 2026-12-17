@@ -2,7 +2,7 @@
 
 This list covers functionality that is either absent from the codebase or represented only by models/placeholders. It excludes optional enhancements; items here are gaps relative to the workflows already implied by the application.
 
-Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, password validation, and error boundary work.
+Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, escrow work gating, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, email verification, password reset/change, throttling/lockout, password validation, and error boundary work.
 
 ## Core marketplace workflow
 
@@ -27,8 +27,6 @@ Last verified against the codebase after the reviews, notifications, messaging, 
 
 | Missing capability | Current state |
 |---|---|
-| Password reset/change and email verification | No endpoints, templates, or UI |
-| Rate limiting/lockout | No DRF throttling or login protection |
 | API schema/documentation tooling | No OpenAPI/drf-spectacular configuration |
 | Real-time transport | No channels/websocket/SSE setup |
 | Background job processing | No Celery/RQ/scheduler (needed for scheduled review visibility and future async work) |
