@@ -11,5 +11,16 @@ class EscrowTransactionAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ("payment_id", "escrow", "payment_method", "paid_at", "release_date")
-    list_filter = ("payment_method",)
+    list_display = (
+        "payment_id",
+        "escrow",
+        "gateway",
+        "payment_method",
+        "amount",
+        "status",
+        "created_at",
+        "release_date",
+    )
+    list_filter = ("gateway", "status", "payment_method")
+    search_fields = ("payment_id", "provider_payment_id", "provider_reference")
+    readonly_fields = ("payment_id", "created_at", "updated_at")
