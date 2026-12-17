@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 import "./index.css";
 import App from "./app/App";
+import ErrorBoundary from "./app/ErrorBoundary";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from "./features/auth/context/AuthContext";
@@ -23,15 +24,17 @@ const queryClient = new QueryClient({
 
 root.render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ToastContainer
-          position="bottom-right"
-          autoClose={3000}
-          theme="light"
-        />
-        <App />
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ToastContainer
+            position="bottom-right"
+            autoClose={3000}
+            theme="light"
+          />
+          <App />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

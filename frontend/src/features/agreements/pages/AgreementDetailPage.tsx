@@ -24,6 +24,7 @@ import {
 } from "@/shared/components/ui";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { agreementService } from "@/features/agreements/services/agreementService";
+import AgreementReviewSection from "@/features/reviews/components/AgreementReviewSection";
 import { formatCurrency, formatDate, formatDateTime } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
 
@@ -56,6 +57,9 @@ function AgreementDetailPage() {
   const isFinal = ["completed", "terminated"].includes(status);
   const canTerminate = (isCaretaker || isCareseeker) && !isFinal;
   const canDispute = (isCaretaker || isCareseeker) && status !== "pending";
+  const counterpartyId = isCaretaker ? agreement.careseeker : agreement.caretaker_user_id;
+  const counterpartyName = isCaretaker ? agreement.careseeker_name : agreement.caretaker_name;
+  const canReview = (isCaretaker || isCareseeker) && status === "completed";
   const backTarget = user?.role === "admin" ? "/admin/disputes" : `/${user?.role}/agreements`;
 
   const refresh = () =>
@@ -150,6 +154,14 @@ function AgreementDetailPage() {
               {agreement.final_text}
             </div>
           </section>
+
+          {canReview && (
+            <AgreementReviewSection
+              jobId={agreement.vacancy_id}
+              revieweeId={counterpartyId}
+              revieweeName={counterpartyName}
+            />
+          )}
 
           <section className="card p-6">
             <h2 className="font-semibold text-slate-900">Related disputes</h2>

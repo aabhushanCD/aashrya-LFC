@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "reviews",
     "services",
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
     'cloudinary',
     'cloudinary_storage',
     'location',

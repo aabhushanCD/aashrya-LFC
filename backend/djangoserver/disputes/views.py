@@ -122,22 +122,21 @@ class DisputeListCreateView(APIView):
             issue_description=serializer.validated_data['issue_description'],
         )
 
-        from accounts.models import User
-        from notifications.models import Notification
+        from notifications.services import notify, notify_admins
 
-        admins = User.objects.filter(Q(role='admin') | Q(is_staff=True)).distinct()
-        notifications = [
-            Notification(
-                user=admin_user,
-                message=(
-                    f"New {dispute.get_priority_display().lower()}-priority dispute on "
-                    f"'{agreement.vacancy.title}' raised by {request.user.name}."
-                ),
-            )
-            for admin_user in admins
-        ]
-        if notifications:
-            Notification.objects.bulk_create(notifications)
+        notify_admins(
+            f"New {dispute.get_priority_display().lower()}-priority dispute on "
+            f"'{agreement.vacancy.title}' raised by {request.user.name}."
+        )
+        other_participant = (
+            agreement.careseeker
+            if request.user.id == agreement.caretaker.user_id
+            else agreement.caretaker.user
+        )
+        notify(
+            other_participant,
+            f"A dispute was raised on '{agreement.vacancy.title}' by {request.user.name}.",
+        )
 
         dispute = with_relations(Dispute.objects.filter(pk=dispute.pk)).get()
         return Response(DisputeSerializer(dispute).data, status=status.HTTP_201_CREATED)
@@ -199,6 +198,19 @@ class DisputeWithdrawView(APIView):
         dispute.resolved_by = request.user
         dispute.resolved_at = timezone.now()
         dispute.save(update_fields=['status', 'resolution', 'resolved_by', 'resolved_at', 'updated_at'])
+
+        from notifications.services import notify
+
+        agreement = dispute.agreement
+        other_participant = (
+            agreement.careseeker
+            if request.user.id == agreement.caretaker.user_id
+            else agreement.caretaker.user
+        )
+        notify(
+            other_participant,
+            f"The dispute on '{agreement.vacancy.title}' was withdrawn by {request.user.name}.",
+        )
         return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)
 
 
@@ -242,4 +254,16 @@ class DisputeAdminUpdateView(APIView):
                 target_entity=str(dispute.dispute_id),
             )
         dispute.save()
+
+        from notifications.services import notify_many
+
+        agreement = dispute.agreement
+        message = (
+            f"Dispute on '{agreement.vacancy.title}' is now "
+            f"{dispute.get_status_display().lower()}."
+        )
+        if resolution:
+            message = f"{message} Resolution: {resolution}"
+        notify_many([agreement.careseeker, agreement.caretaker.user], message)
+
         return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)

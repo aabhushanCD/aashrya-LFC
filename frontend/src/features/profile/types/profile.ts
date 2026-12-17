@@ -4,6 +4,21 @@ import type { NumericValue } from "@/shared/types/api";
 
 export type VerificationStatus = "pending" | "verified" | "rejected";
 
+export type DayOfWeek =
+  | "monday"
+  | "tuesday"
+  | "wednesday"
+  | "thursday"
+  | "friday"
+  | "saturday"
+  | "sunday";
+
+export interface AvailabilitySlot {
+  day_of_week: DayOfWeek;
+  start_time: string;
+  end_time: string;
+}
+
 export interface UserProfile {
   experience_years: number;
   certifications: string | null;
@@ -23,6 +38,7 @@ export interface AccountProfile {
   role: UserRole;
   status: AccountStatus;
   is_verified: boolean;
+  avatar_url?: string | null;
   profile: UserProfile | null;
 }
 
@@ -47,6 +63,7 @@ export interface PublicProfile {
   role: UserRole;
   joined_at: string;
   is_own_profile: boolean;
+  avatar_url?: string | null;
   email: string | null;
   phone: string | null;
   profile: UserProfile | null;

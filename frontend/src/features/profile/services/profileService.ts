@@ -1,7 +1,13 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
 import type { UserDocument } from "@/features/documents/types/document";
-import type { AccountProfile, ProfileUpdatePayload, PublicProfile, UserProfile } from "@/features/profile/types/profile";
+import type {
+  AccountProfile,
+  AvailabilitySlot,
+  ProfileUpdatePayload,
+  PublicProfile,
+  UserProfile,
+} from "@/features/profile/types/profile";
 
 interface MyDocumentsResponse {
   count: number;
@@ -33,6 +39,29 @@ export const profileService = {
       API_PATHS.PROFILE.UPDATE,
       payload,
     );
+    return data;
+  },
+  async uploadAvatar(file: File): Promise<{ message: string; avatar_url: string }> {
+    const form = new FormData();
+    form.append("file", file);
+    const { data } = await axiosInstance.post<{ message: string; avatar_url: string }>(
+      API_PATHS.PROFILE.AVATAR,
+      form,
+    );
+    return data;
+  },
+  async removeAvatar(): Promise<{ message: string; avatar_url: string }> {
+    const { data } = await axiosInstance.delete<{ message: string; avatar_url: string }>(
+      API_PATHS.PROFILE.AVATAR,
+    );
+    return data;
+  },
+  async availability(): Promise<AvailabilitySlot[]> {
+    const { data } = await axiosInstance.get<AvailabilitySlot[]>(API_PATHS.PROFILE.AVAILABILITY);
+    return data;
+  },
+  async updateAvailability(slots: AvailabilitySlot[]): Promise<AvailabilitySlot[]> {
+    const { data } = await axiosInstance.put<AvailabilitySlot[]>(API_PATHS.PROFILE.AVAILABILITY, slots);
     return data;
   },
   async documents(): Promise<UserDocument[]> {

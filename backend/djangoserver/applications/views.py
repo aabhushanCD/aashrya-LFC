@@ -160,6 +160,14 @@ class AcceptApplicationView(APIView):
                 agreement_status="pending",
             )
 
+        from notifications.services import notify
+
+        notify(
+            application.caretaker,
+            f'Your application for "{application.vacancy.title}" was accepted. '
+            "An agreement is ready for you to review.",
+        )
+
         return Response(
             {
                 "message": "Application accepted & agreement created.",
@@ -192,6 +200,13 @@ class RejectApplicationView(APIView):
 
         application.status = "rejected"
         application.save(update_fields=["status"])
+
+        from notifications.services import notify
+
+        notify(
+            application.caretaker,
+            f'Your application for "{application.vacancy.title}" was declined.',
+        )
 
         return Response(
             {"message": "Application rejected."},
