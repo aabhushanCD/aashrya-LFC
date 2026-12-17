@@ -41,17 +41,17 @@ These values affect deployment and security but cannot currently be changed with
 | Cookie names | `access_token`, `refresh_token` | `SIMPLE_JWT` |
 | `TIME_ZONE` | `UTC` | Django settings |
 
-Note the conflicting CORS configuration: `CORS_ALLOW_ALL_ORIGINS = True` coexists with an explicit `CORS_ALLOWED_ORIGINS` list. `django-cors-headers` behavior should be verified for the installed version; the allow-all flag remains the permissive setting present in source.
+These values are now environment-driven: `DEBUG`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CORS_ALLOW_ALL_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, cookie security flags, and `DATABASE_SSL_REQUIRE` are read from environment variables/defaults rather than hard-coded for production. Local defaults allow localhost; production must set explicit domains, HTTPS, and secure cookies.
 
 ## Frontend
 
 | Variable | Required | Read by | Default / behavior |
 |---|---|---|---|
-| `VITE_API_BASE_URL` | No | `frontend/src/shared/services/apiEndpoints.js` via `import.meta.env.VITE_API_BASE_URL` | Defaults to `http://localhost:8000/api/`; a trailing slash is appended automatically if missing. Include the `/api/` path. |
+| `VITE_API_BASE_URL` | No | `frontend/src/shared/services/apiEndpoints.ts` via `import.meta.env.VITE_API_BASE_URL` | Defaults to `http://localhost:8000/api/`; a trailing slash is appended automatically if missing. Include the `/api/` path. |
 
 - Vite exposes only `VITE_`-prefixed variables to client code.
 - No frontend `.env` file is committed. `frontend/.gitignore` includes `*.local`, so a local override such as `frontend/.env.local` is ignored.
-- `frontend/src/shared/services/apiEndpoints.js` centralizes all endpoint paths relative to the API base.
+- `frontend/src/shared/services/apiEndpoints.ts` centralizes all endpoint paths relative to the API base.
 
 ## Authentication cookies
 

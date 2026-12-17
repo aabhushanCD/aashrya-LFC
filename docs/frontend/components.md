@@ -121,4 +121,4 @@ Screens import these from `@/shared/components/ui`.
 | `profileService` | `features/profile/services/profileService.js` | Account page, caretaker dashboard/profile |
 | `adminService` | `features/admin/services/adminService.js` | Admin dashboard/users/detail/document review |
 
-Shared API plumbing lives in `shared/services/apiClient.js` and `shared/services/apiEndpoints.js`; shared helpers live in `shared/utils/` (`errors.js`, `format.js`, `validators.js`).
+Shared API plumbing lives in `shared/services/apiClient.ts` and `shared/services/apiEndpoints.ts`; shared helpers live in `shared/utils/` (`errors.ts`, `format.ts`, `validators.ts`).
