@@ -44,11 +44,19 @@ class Review(models.Model):
 
 
 class Message(models.Model):
-    """Messages between users"""
+    """Messages between agreement participants"""
     message_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
+    agreement = models.ForeignKey(
+        'agreement.Agreement',
+        on_delete=models.CASCADE,
+        related_name='messages',
+        null=True,
+        blank=True,
+    )
     sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
     content = models.TextField()
+    is_read = models.BooleanField(default=False)
     sent_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:

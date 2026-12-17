@@ -8,10 +8,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from agreement.models import Agreement
 from reviews.constants import UPDATE_WINDOW
-from reviews.models import Review
+from reviews.models import Message, Review
 from reviews.permission import IsReviewerPermission
-from reviews.serializers import ReviewSerializer
+from reviews.serializers import MessageSerializer, ReviewSerializer
 from reviews.service.rating_update import refresh_job_ratings, update_user_rating
 from reviews.service.review_eligibility import (
     can_review_role,
@@ -183,6 +184,96 @@ class ReviewDetailAPIView(APIView):
         return Response(
             ReviewSerializer(review).data,
             status=status.HTTP_200_OK,
+        )
+
+
+class AgreementMessageListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def _get_agreement_and_recipient(self, request, agreement_id):
+        agreement = get_object_or_404(
+            Agreement.objects.select_related(
+                "vacancy",
+                "careseeker",
+                "caretaker__user",
+            ),
+            agreement_id=agreement_id,
+        )
+        participant_ids = {agreement.careseeker_id, agreement.caretaker.user_id}
+        if request.user.id not in participant_ids:
+            return agreement, None
+        recipient = (
+            agreement.caretaker.user
+            if request.user.id == agreement.careseeker_id
+            else agreement.careseeker
+        )
+        return agreement, recipient
+
+    def get(self, request, agreement_id):
+        agreement, recipient = self._get_agreement_and_recipient(request, agreement_id)
+        if recipient is None:
+            return Response(
+                {"error": "You are not a participant in this agreement."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        Message.objects.filter(
+            agreement=agreement,
+            receiver=request.user,
+            is_read=False,
+        ).update(is_read=True)
+
+        messages = (
+            Message.objects.filter(
+                agreement=agreement,
+                sender__in=[request.user, recipient],
+                receiver__in=[request.user, recipient],
+            )
+            .select_related("sender", "receiver")
+            .order_by("sent_at")
+        )
+        return Response(
+            MessageSerializer(messages, many=True).data,
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request, agreement_id):
+        agreement, recipient = self._get_agreement_and_recipient(request, agreement_id)
+        if recipient is None:
+            return Response(
+                {"error": "You are not a participant in this agreement."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        content = (request.data.get("content") or "").strip()
+        if not content:
+            return Response(
+                {"error": "Message content is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(content) > 4000:
+            return Response(
+                {"error": "Message is too long (4000 characters maximum)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        message = Message.objects.create(
+            agreement=agreement,
+            sender=request.user,
+            receiver=recipient,
+            content=content,
+        )
+
+        from notifications.services import notify
+
+        notify(
+            recipient,
+            f'New message from {request.user.name} about "{agreement.vacancy.title}".',
+        )
+
+        return Response(
+            MessageSerializer(message).data,
+            status=status.HTTP_201_CREATED,
         )
 
 

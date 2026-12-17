@@ -25,6 +25,7 @@ import {
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { agreementService } from "@/features/agreements/services/agreementService";
 import AgreementReviewSection from "@/features/reviews/components/AgreementReviewSection";
+import AgreementChat from "@/features/messages/components/AgreementChat";
 import { formatCurrency, formatDate, formatDateTime } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
 
@@ -154,6 +155,13 @@ function AgreementDetailPage() {
               {agreement.final_text}
             </div>
           </section>
+
+          {(isCaretaker || isCareseeker) && (
+            <AgreementChat
+              agreementId={agreement.agreement_id}
+              counterpartyName={counterpartyName}
+            />
+          )}
 
           {canReview && (
             <AgreementReviewSection
