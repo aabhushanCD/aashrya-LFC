@@ -564,3 +564,19 @@ There are no mounted endpoints for:
 - Token refresh
 
 Any frontend feature that implies these must be treated as planned or missing, not as a documented API capability.
+
+## OpenAPI schema and interactive docs
+
+- OpenAPI schema: `GET /api/schema/`
+- Swagger UI: `GET /api/schema/swagger-ui/`
+- ReDoc: `GET /api/schema/redoc/`
+
+Configuration lives in `SPECTACULAR_SETTINGS` in `djangoserver/settings.py` using `drf-spectacular`. Cookie JWT authentication is documented as the `cookieAuth` (`access_token` cookie) security scheme. Views without serializer metadata are documented as free-form objects via `accounts.schema.AashryaAutoSchema`; annotate specific endpoints with `@extend_schema` to provide richer request/response definitions.
+
+Validate and export the schema locally:
+
+```bash
+python manage.py spectacular --file schema.yml --validate
+```
+
+CI runs the same validation step on every push/PR.

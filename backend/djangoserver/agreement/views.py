@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -46,6 +47,7 @@ def get_agreement_for_user(request, agreement_id):
 class AgreementListView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(operation_id="agreement_list", responses=AgreementListSerializer(many=True))
     def get(self, request):
         queryset = agreement_queryset()
         if not is_admin(request.user):
@@ -58,6 +60,7 @@ class AgreementListView(APIView):
 class AgreementDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=AgreementDetailSerializer)
     def get(self, request, agreement_id):
         agreement = get_agreement_for_user(request, agreement_id)
         if not agreement:
@@ -204,6 +207,7 @@ class AgreementTerminateView(APIView):
 class AgreementTemplateListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(operation_id="agreement_template_list", responses=AgreementTemplateSerializer(many=True))
     def get(self, request):
         if not is_admin(request.user):
             return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
@@ -225,6 +229,7 @@ class AgreementTemplateListCreateView(APIView):
 class AgreementTemplateDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(operation_id="agreement_template_retrieve", responses=AgreementTemplateSerializer)
     def get(self, request, template_id):
         if not is_admin(request.user):
             return Response({"error": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
@@ -275,5 +280,6 @@ class GenerateAgreementView(APIView):
 
 
 class AcceptAgreementView(AgreementAcceptView):
+    @extend_schema(operation_id="agreement_accept_legacy")
     def post(self, request, agreement_id):
         return super().post(request, agreement_id)

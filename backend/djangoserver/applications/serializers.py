@@ -1,3 +1,5 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import Application
@@ -45,6 +47,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["caretaker", "status", "applied_at"]
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_caretaker_details(self, obj):
         profile = getattr(obj.caretaker, "user_profile", None)
         if not profile:

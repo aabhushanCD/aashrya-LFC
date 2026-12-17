@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "reviews",
     "services",
     'rest_framework',
+    'drf_spectacular',
     'rest_framework_simplejwt.token_blacklist',
     'cloudinary',
     'cloudinary_storage',
@@ -68,6 +69,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "accounts.authentication.CookieJWTAuthentication",
     ),
+    "DEFAULT_SCHEMA_CLASS": "accounts.schema.AashryaAutoSchema",
     "DEFAULT_THROTTLE_CLASSES": (
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
@@ -81,6 +83,23 @@ REST_FRAMEWORK = {
         "resend_verification": os.getenv("THROTTLE_RESEND_VERIFICATION_RATE", "18/hour"),
         "verify_email": os.getenv("THROTTLE_VERIFY_EMAIL_RATE", "20/min"),
         "change_password": os.getenv("THROTTLE_CHANGE_PASSWORD_RATE", "10/hour"),
+    },
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Aashrya Care Marketplace API",
+    "DESCRIPTION": (
+        "API documentation for Aashrya: accounts, profiles, vacancies, "
+        "applications, agreements, escrow payments, messaging, reviews, "
+        "disputes, notifications, and administration."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/",
+    "SWAGGER_UI_SETTINGS": {
+        "persistAuthorization": True,
+        "displayRequestDuration": True,
     },
 }
 
