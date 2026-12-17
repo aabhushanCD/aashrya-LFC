@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   UserRound,
   Users,
+  Wallet,
 } from "lucide-react";
 import {
   Avatar,
@@ -22,26 +23,27 @@ import {
 import { adminService } from "@/features/admin/services/adminService";
 import { disputeService } from "@/features/disputes/services/disputeService";
 import { vacancyService } from "@/features/vacancies/services/vacancyService";
-import { formatDate } from "@/shared/utils/format";
+import { paymentService } from "@/features/payments/services/paymentService";
+import { formatCurrency, formatDate } from "@/shared/utils/format";
 
 function AdminDashboardPage() {
   const usersQuery = useQuery({ queryKey: ["admin-users"], queryFn: adminService.users });
   const documentsQuery = useQuery({ queryKey: ["admin-pending-documents"], queryFn: adminService.pendingDocuments });
   const vacanciesQuery = useQuery({ queryKey: ["admin-vacancies"], queryFn: vacancyService.list });
   const disputesQuery = useQuery({ queryKey: ["disputes"], queryFn: () => disputeService.list() });
+  const paymentsQuery = useQuery({ queryKey: ["admin-payment-overview"], queryFn: () => paymentService.adminOverview() });
 
-  if ([usersQuery, documentsQuery, vacanciesQuery, disputesQuery].some((query) => query.isLoading)) {
+  const queries = [usersQuery, documentsQuery, vacanciesQuery, disputesQuery, paymentsQuery];
+
+  if (queries.some((query) => query.isLoading)) {
     return <LoadingState label="Loading platform overview..." />;
   }
-  if ([usersQuery, documentsQuery, vacanciesQuery, disputesQuery].some((query) => query.isError)) {
+  if (queries.some((query) => query.isError)) {
     return (
       <ErrorState
         message="The admin overview could not be loaded."
         onRetry={() => {
-          usersQuery.refetch();
-          documentsQuery.refetch();
-          vacanciesQuery.refetch();
-          disputesQuery.refetch();
+          queries.forEach((query) => query.refetch());
         }}
       />
     );
@@ -55,22 +57,30 @@ function AdminDashboardPage() {
   const openVacancies = vacancies.filter((vacancy) => vacancy.status === "open");
   const disputes = disputesQuery.data || [];
   const activeDisputes = disputes.filter((dispute) => ["open", "under_review"].includes(dispute.status));
+  const heldEscrowTotal = paymentsQuery.data?.summary.escrow_totals.held?.total || 0;
+  const awaitingFunding = paymentsQuery.data?.summary.awaiting_funding_agreements || 0;
 
   return (
     <div>
       <PageHeader
         eyebrow="Administration"
         title="Platform overview"
-        description="Monitor accounts, open care roles, and document verification from one place."
-        actions={<Link to="/admin/document-requests" className="btn-primary"><FileCheck2 size={17} /> Review documents</Link>}
+        description="Monitor accounts, escrow payments, open care roles, and document verification from one place."
+        actions={
+          <>
+            <Link to="/admin/payments" className="btn-secondary"><Wallet size={17} /> Payments &amp; escrow</Link>
+            <Link to="/admin/document-requests" className="btn-primary"><FileCheck2 size={17} /> Review documents</Link>
+          </>
+        }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
         <StatCard label="Total users" value={users.length} hint="Careseekers, caretakers, and admins" icon={Users} tone="blue" />
         <StatCard label="Caretakers" value={caretakers.length} hint="Available care providers" icon={HeartHandshake} tone="violet" />
         <StatCard label="Careseekers" value={careseekers.length} hint="People posting care needs" icon={UserRound} tone="emerald" />
         <StatCard label="Documents waiting" value={pendingDocuments.length} hint="Pending manual review" icon={FileCheck2} tone="amber" />
         <StatCard label="Active disputes" value={activeDisputes.length} hint="Open or under review" icon={ShieldAlert} tone="rose" />
+        <StatCard label="Escrow held" value={formatCurrency(heldEscrowTotal)} hint={`${awaitingFunding} awaiting funding`} icon={Wallet} tone="emerald" />
       </div>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">

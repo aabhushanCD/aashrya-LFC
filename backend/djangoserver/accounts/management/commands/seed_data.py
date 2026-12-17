@@ -13,6 +13,8 @@ from caretakers.models import UserProfile
 from disputes.models import Dispute
 from documents.models import Document
 from location.models import Location
+from payments.models import EscrowTransaction, Payment
+from payments.services import calculate_platform_fee
 from vacancy.models import Vacancy
 
 SEED_PASSWORD = "Password@123"
@@ -302,6 +304,17 @@ class Command(BaseCommand):
             accepted=False,
         )
 
+        self._upsert_funded_escrow(
+            agreement_one,
+            escrow_status="disputed",
+            paid_at=timezone.now() - timedelta(days=5),
+        )
+        self._upsert_funded_escrow(
+            agreement_two,
+            escrow_status="held",
+            paid_at=timezone.now() - timedelta(days=18),
+        )
+
         # ------------------------------------------------------------------
         # Disputes
         # ------------------------------------------------------------------
@@ -388,7 +401,8 @@ class Command(BaseCommand):
         self.stdout.write("")
         self.stdout.write(
             "Created or updated: 5 users, 2 profiles, 2 locations, 4 vacancies, "
-            "6 applications, 3 agreements (pending, active, completed), 3 disputes, 4 documents."
+            "6 applications, 3 agreements (pending, active, completed), "
+            "2 funded escrows, 3 disputes, 4 documents."
         )
 
     # ----------------------------------------------------------------------
@@ -555,6 +569,33 @@ class Command(BaseCommand):
         agreement.termination_reason = ""
         agreement.save()
         return agreement
+
+    def _upsert_funded_escrow(self, agreement, *, escrow_status, paid_at):
+        escrow, _ = EscrowTransaction.objects.update_or_create(
+            agreement=agreement,
+            defaults={
+                "total_amount": agreement.agreed_price,
+                "platform_fee": calculate_platform_fee(agreement.agreed_price),
+                "escrow_status": escrow_status,
+            },
+        )
+        payment = Payment.objects.filter(
+            escrow=escrow,
+            gateway="sandbox",
+            payment_method="sandbox",
+        ).first()
+        if payment is None:
+            payment = Payment(escrow=escrow)
+        payment.gateway = "sandbox"
+        payment.payment_method = "sandbox"
+        payment.amount = agreement.agreed_price
+        payment.status = "completed"
+        payment.provider_payment_id = f"seed_{agreement.agreement_id}"
+        payment.provider_reference = f"seed_ref_{agreement.agreement_id}"
+        payment.paid_at = paid_at
+        payment.failure_reason = ""
+        payment.save()
+        return payment
 
     def _upsert_dispute(
         self,

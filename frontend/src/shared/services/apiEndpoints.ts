@@ -43,6 +43,7 @@ export const API_PATHS = {
     GATEWAYS: "payments/gateways/",
     INITIATE: "payments/initiate/",
     AGREEMENT: "payments/agreement/",
+    ADMIN_OVERVIEW: "payments/admin/overview/",
   },
   LOCATION: {
     SET: "location/set/",

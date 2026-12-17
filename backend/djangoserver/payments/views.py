@@ -1,3 +1,4 @@
+from django.db.models import Count, Prefetch, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.html import escape
@@ -75,6 +76,124 @@ class AgreementPaymentOverviewView(APIView):
                 "escrow": EscrowTransactionSerializer(escrow).data if escrow else None,
                 "payments": PaymentSerializer(payments, many=True).data,
             },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AdminPaymentOverviewView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not is_admin(request.user):
+            return Response(
+                {"error": "Admin access only."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        payment_counts = {
+            row["status"]: row["count"]
+            for row in Payment.objects.values("status").annotate(
+                count=Count("payment_id")
+            )
+        }
+        escrow_totals = {
+            row["escrow_status"]: {
+                "count": row["count"],
+                "total": str(row["total"] or 0),
+            }
+            for row in EscrowTransaction.objects.values("escrow_status").annotate(
+                count=Count("escrow_id"),
+                total=Sum("total_amount"),
+            )
+        }
+        summary = {
+            "escrow_totals": escrow_totals,
+            "payment_status_counts": {
+                status_key: payment_counts.get(status_key, 0)
+                for status_key in [
+                    "initiated",
+                    "pending",
+                    "completed",
+                    "failed",
+                    "refunded",
+                ]
+            },
+            "awaiting_funding_agreements": Agreement.objects.filter(
+                agreement_status="awaiting_payment"
+            ).count(),
+            "active_agreements": Agreement.objects.filter(
+                agreement_status="active"
+            ).count(),
+            "completed_agreements": Agreement.objects.filter(
+                agreement_status="completed"
+            ).count(),
+        }
+
+        escrows = (
+            EscrowTransaction.objects.select_related(
+                "agreement",
+                "agreement__vacancy",
+                "agreement__careseeker",
+                "agreement__caretaker__user",
+            )
+            .prefetch_related(
+                Prefetch(
+                    "payments",
+                    queryset=Payment.objects.select_related(
+                        "escrow",
+                        "escrow__agreement",
+                    ).order_by("-created_at"),
+                    to_attr="ordered_payments",
+                )
+            )
+            .order_by("-agreement__created_at")
+        )
+
+        escrow_status = request.query_params.get("escrow_status")
+        agreement_status = request.query_params.get("agreement_status")
+        gateway = request.query_params.get("gateway")
+        search = (request.query_params.get("search") or "").strip()
+
+        if escrow_status:
+            escrows = escrows.filter(escrow_status=escrow_status)
+        if agreement_status:
+            escrows = escrows.filter(agreement__agreement_status=agreement_status)
+        if gateway:
+            escrows = escrows.filter(payments__gateway=gateway).distinct()
+        if search:
+            escrows = escrows.filter(
+                Q(agreement__vacancy__title__icontains=search)
+                | Q(agreement__careseeker__name__icontains=search)
+                | Q(agreement__caretaker__user__name__icontains=search)
+            )
+
+        rows = []
+        for escrow in escrows:
+            ordered_payments = getattr(escrow, "ordered_payments", [])
+            latest_payment = ordered_payments[0] if ordered_payments else None
+            rows.append(
+                {
+                    "escrow": EscrowTransactionSerializer(escrow).data,
+                    "agreement_id": str(escrow.agreement_id),
+                    "vacancy_title": escrow.agreement.vacancy.title,
+                    "agreement_status": escrow.agreement.agreement_status,
+                    "agreement_status_label": escrow.agreement.get_agreement_status_display(),
+                    "careseeker_id": escrow.agreement.careseeker_id,
+                    "careseeker_name": escrow.agreement.careseeker.name,
+                    "caretaker_id": escrow.agreement.caretaker.user_id,
+                    "caretaker_name": escrow.agreement.caretaker.user.name,
+                    "agreement_created_at": escrow.agreement.created_at,
+                    "latest_payment": (
+                        PaymentSerializer(latest_payment).data
+                        if latest_payment
+                        else None
+                    ),
+                    "payments": PaymentSerializer(ordered_payments, many=True).data,
+                }
+            )
+
+        return Response(
+            {"summary": summary, "escrows": rows},
             status=status.HTTP_200_OK,
         )
 

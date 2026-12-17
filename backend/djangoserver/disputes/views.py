@@ -138,6 +138,10 @@ class DisputeListCreateView(APIView):
             f"A dispute was raised on '{agreement.vacancy.title}' by {request.user.name}.",
         )
 
+        from payments.services import mark_escrow_disputed
+
+        mark_escrow_disputed(agreement)
+
         dispute = with_relations(Dispute.objects.filter(pk=dispute.pk)).get()
         return Response(DisputeSerializer(dispute).data, status=status.HTTP_201_CREATED)
 
@@ -211,6 +215,10 @@ class DisputeWithdrawView(APIView):
             other_participant,
             f"The dispute on '{agreement.vacancy.title}' was withdrawn by {request.user.name}.",
         )
+
+        from payments.services import restore_escrow_held_if_clear
+
+        restore_escrow_held_if_clear(agreement)
         return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)
 
 
@@ -266,4 +274,7 @@ class DisputeAdminUpdateView(APIView):
             message = f"{message} Resolution: {resolution}"
         notify_many([agreement.careseeker, agreement.caretaker.user], message)
 
+        from payments.services import restore_escrow_held_if_clear
+
+        restore_escrow_held_if_clear(agreement)
         return Response(DisputeSerializer(dispute).data, status=status.HTTP_200_OK)

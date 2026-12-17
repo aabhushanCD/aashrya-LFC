@@ -5,6 +5,7 @@ import json
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -414,7 +415,7 @@ class PaymentApiTests(TestCase):
             careseeker=self.careseeker,
             final_text="Text",
             agreed_price=Decimal("15000.00"),
-            agreement_status="active",
+            agreement_status="awaiting_payment",
         )
         self.seeker_client = APIClient()
         self.seeker_client.force_authenticate(user=self.careseeker)
@@ -497,7 +498,7 @@ class PaymentApiTests(TestCase):
         )
         self.assertEqual(overview.status_code, 200)
         self.assertEqual(len(overview.data["payments"]), 1)
-        self.assertEqual(overview.data["escrow"]["escrow_status"], "held")
+        self.assertEqual(overview.data["escrow"]["escrow_status"], "pending")
 
         forbidden_detail = self.outsider_client.get(f"/api/payments/{payment_id}/")
         self.assertEqual(forbidden_detail.status_code, 403)
@@ -511,10 +512,14 @@ class PaymentApiTests(TestCase):
         self.assertEqual(verified.data["status"], "completed")
         self.assertIsNotNone(verified.data["paid_at"])
         self.assertEqual(verified.data["provider_reference"], "fake_ref")
+        self.agreement.refresh_from_db()
+        self.assertEqual(self.agreement.agreement_status, "active")
+        escrow.refresh_from_db()
+        self.assertEqual(escrow.escrow_status, "held")
         self.assertTrue(
             Notification.objects.filter(
                 user=self.caretaker,
-                message__contains="held in escrow",
+                message__contains="You can start work now",
             ).exists()
         )
 
@@ -523,6 +528,13 @@ class PaymentApiTests(TestCase):
         )
         self.assertEqual(caretaker_release.status_code, 403)
 
+        early_release = self.seeker_client.post(
+            f"/api/payments/{payment_id}/release/"
+        )
+        self.assertEqual(early_release.status_code, 400)
+
+        self.agreement.agreement_status = "completed"
+        self.agreement.save(update_fields=["agreement_status"])
         released = self.seeker_client.post(f"/api/payments/{payment_id}/release/")
         self.assertEqual(released.status_code, 200, released.data)
         self.assertEqual(released.data["escrow"]["escrow_status"], "released")
@@ -561,6 +573,11 @@ class PaymentApiTests(TestCase):
         self.assertEqual(failed.data["status"], "failed")
         self.assertIn("Declined", failed.data["failure_reason"])
 
+        self.agreement.refresh_from_db()
+        self.assertEqual(self.agreement.agreement_status, "awaiting_payment")
+        escrow = EscrowTransaction.objects.get(agreement=self.agreement)
+        self.assertEqual(escrow.escrow_status, "pending")
+
     @patch("payments.services.get_gateway")
     def test_refund_by_admin(self, mock_get_gateway):
         mock_get_gateway.return_value = self.fake_gateway
@@ -591,6 +608,15 @@ class PaymentApiTests(TestCase):
         self.assertEqual(refunded.status_code, 200, refunded.data)
         self.assertEqual(refunded.data["payment"]["status"], "refunded")
         self.assertEqual(refunded.data["escrow"]["escrow_status"], "refunded")
+        from accounts.models import AdminActionLog
+
+        self.assertTrue(
+            AdminActionLog.objects.filter(
+                admin=self.admin,
+                action_type="payment_refund",
+                target_entity=payment_id,
+            ).exists()
+        )
 
     @patch("payments.services.get_gateway")
     def test_initiate_guards(self, mock_get_gateway):
@@ -635,9 +661,189 @@ class PaymentApiTests(TestCase):
 
         self.agreement.agreement_status = "active"
         self.agreement.save(update_fields=["agreement_status"])
+        active_attempt = self.seeker_client.post(
+            "/api/payments/initiate/",
+            self.initiate_payload(),
+            format="json",
+        )
+        self.assertEqual(active_attempt.status_code, 400)
         self.assertEqual(
             self.outsider_client.get(
                 f"/api/payments/agreement/{self.agreement.agreement_id}/"
             ).status_code,
             403,
         )
+
+    @patch("payments.services.get_gateway")
+    def test_admin_overview_and_admin_release(self, mock_get_gateway):
+        mock_get_gateway.return_value = self.fake_gateway
+        initiated = self.seeker_client.post(
+            "/api/payments/initiate/",
+            self.initiate_payload(),
+            format="json",
+        )
+        payment_id = initiated.data["payment"]["payment_id"]
+        self.seeker_client.post(
+            f"/api/payments/{payment_id}/verify/",
+            {"ok": "1"},
+            format="json",
+        )
+        self.agreement.agreement_status = "terminated"
+        self.agreement.save(update_fields=["agreement_status"])
+
+        forbidden = self.seeker_client.get("/api/payments/admin/overview/")
+        self.assertEqual(forbidden.status_code, 403)
+
+        overview = self.admin_client.get("/api/payments/admin/overview/")
+        self.assertEqual(overview.status_code, 200)
+        self.assertEqual(overview.data["summary"]["escrow_totals"]["held"]["count"], 1)
+        self.assertEqual(
+            overview.data["summary"]["payment_status_counts"]["completed"],
+            1,
+        )
+        self.assertEqual(len(overview.data["escrows"]), 1)
+        row = overview.data["escrows"][0]
+        self.assertEqual(row["agreement_id"], str(self.agreement.agreement_id))
+        self.assertEqual(row["latest_payment"]["gateway"], "fake")
+
+        filtered = self.admin_client.get(
+            "/api/payments/admin/overview/?escrow_status=released"
+        )
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(filtered.data["escrows"], [])
+
+        searched = self.admin_client.get(
+            "/api/payments/admin/overview/?search=Pay API Seeker"
+        )
+        self.assertEqual(len(searched.data["escrows"]), 1)
+
+        released = self.admin_client.post(f"/api/payments/{payment_id}/release/")
+        self.assertEqual(released.status_code, 200, released.data)
+        self.assertEqual(released.data["escrow"]["escrow_status"], "released")
+        from accounts.models import AdminActionLog
+
+        self.assertTrue(
+            AdminActionLog.objects.filter(
+                admin=self.admin,
+                action_type="payment_release",
+                target_entity=payment_id,
+            ).exists()
+        )
+
+class EscrowGatingTests(TestCase):
+    def setUp(self):
+        self.careseeker = User.objects.create_user(
+            phone="9877777791",
+            email="seeker@gating.test",
+            name="Gating Seeker",
+            password="TestPass123!",
+            role="careseeker",
+        )
+        self.caretaker = User.objects.create_user(
+            phone="9877777792",
+            email="caretaker@gating.test",
+            name="Gating Caretaker",
+            password="TestPass123!",
+            role="caretaker",
+        )
+        self.profile = UserProfile.objects.create(user=self.caretaker, hourly_rate=0)
+        self.vacancy = Vacancy.objects.create(
+            title="Gating test role",
+            description="Role for escrow gating tests.",
+            location="Kathmandu",
+            salary=18000,
+            posted_by=self.careseeker,
+        )
+        self.agreement = Agreement.objects.create(
+            vacancy=self.vacancy,
+            caretaker=self.profile,
+            careseeker=self.careseeker,
+            final_text="Text",
+            agreed_price=Decimal("18000.00"),
+            agreement_status="pending",
+        )
+        self.seeker_client = APIClient()
+        self.seeker_client.force_authenticate(user=self.careseeker)
+        self.caretaker_client = APIClient()
+        self.caretaker_client.force_authenticate(user=self.caretaker)
+
+    def test_caretaker_accept_creates_pending_escrow_and_blocks_work(self):
+        response = self.caretaker_client.post(
+            f"/api/agreement/{self.agreement.agreement_id}/accept/"
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(
+            response.data["agreement"]["agreement_status"],
+            "awaiting_payment",
+        )
+        escrow = EscrowTransaction.objects.get(agreement=self.agreement)
+        self.assertEqual(escrow.escrow_status, "pending")
+        self.assertEqual(escrow.total_amount, Decimal("18000.00"))
+
+        completion = self.caretaker_client.post(
+            f"/api/agreement/{self.agreement.agreement_id}/request-completion/"
+        )
+        self.assertEqual(completion.status_code, 400)
+        self.assertFalse(
+            Notification.objects.filter(
+                user=self.careseeker,
+                message__contains="Work can begin",
+            ).exists()
+        )
+
+    def test_terminate_before_funding_cancels_escrow(self):
+        self.caretaker_client.post(
+            f"/api/agreement/{self.agreement.agreement_id}/accept/"
+        )
+        response = self.seeker_client.post(
+            f"/api/agreement/{self.agreement.agreement_id}/terminate/",
+            {"reason": "Plans changed before funding."},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.agreement.refresh_from_db()
+        self.assertEqual(self.agreement.agreement_status, "terminated")
+        escrow = EscrowTransaction.objects.get(agreement=self.agreement)
+        self.assertEqual(escrow.escrow_status, "cancelled")
+
+    def test_backfill_moves_only_unfunded_active_agreements(self):
+        unfunded = Agreement.objects.create(
+            vacancy=self.vacancy,
+            caretaker=self.profile,
+            careseeker=self.careseeker,
+            final_text="Unfunded",
+            agreed_price=Decimal("18000.00"),
+            agreement_status="active",
+        )
+        funded = Agreement.objects.create(
+            vacancy=self.vacancy,
+            caretaker=self.profile,
+            careseeker=self.careseeker,
+            final_text="Funded",
+            agreed_price=Decimal("19000.00"),
+            agreement_status="active",
+        )
+        funded_escrow = EscrowTransaction.objects.create(
+            agreement=funded,
+            total_amount=Decimal("19000.00"),
+            platform_fee=Decimal("0.00"),
+            escrow_status="held",
+        )
+        Payment.objects.create(
+            escrow=funded_escrow,
+            gateway="sandbox",
+            payment_method="sandbox",
+            amount=Decimal("19000.00"),
+            status="completed",
+        )
+
+        call_command("backfill_escrow_gating")
+
+        unfunded.refresh_from_db()
+        funded.refresh_from_db()
+        self.assertEqual(unfunded.agreement_status, "awaiting_payment")
+        self.assertEqual(
+            EscrowTransaction.objects.get(agreement=unfunded).escrow_status,
+            "pending",
+        )
+        self.assertEqual(funded.agreement_status, "active")
