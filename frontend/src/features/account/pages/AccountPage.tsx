@@ -15,7 +15,7 @@ import { locationService } from "@/features/location/services/locationService";
 import LocationForm from "@/features/location/components/LocationForm";
 import { getErrorMessage } from "@/shared/utils/errors";
 import { roleLabel } from "@/shared/utils/format";
-import type { LocationPayload } from "@/shared/types";
+import type { LocationPayload } from "@/features/location/types/location";
 
 function AccountPage() {
   const queryClient = useQueryClient();

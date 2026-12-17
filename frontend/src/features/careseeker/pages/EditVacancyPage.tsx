@@ -7,7 +7,7 @@ import { ErrorState, LoadingState, PageHeader } from "@/shared/components/ui";
 import { vacancyService } from "@/features/vacancies/services/vacancyService";
 import { getErrorMessage } from "@/shared/utils/errors";
 import VacancyForm from "@/features/careseeker/components/VacancyForm";
-import type { VacancyPayload } from "@/shared/types";
+import type { VacancyPayload } from "@/features/vacancies/types/vacancy";
 
 function EditVacancyPage() {
   const { id } = useParams<{ id: string }>();

@@ -24,7 +24,7 @@ import { vacancyService } from "@/features/vacancies/services/vacancyService";
 import { applicationService } from "@/features/applications/services/applicationService";
 import { formatCurrency, formatDate } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
-import type { Vacancy } from "@/shared/types";
+import type { Vacancy } from "@/features/vacancies/types/vacancy";
 
 function FindJobsPage() {
   const queryClient = useQueryClient();

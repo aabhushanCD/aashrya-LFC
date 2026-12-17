@@ -1,4 +1,4 @@
-import type { NumericValue } from "@/shared/types";
+import type { NumericValue } from "@/shared/types/api";
 
 export function formatDate(value: string | null | undefined, options: Intl.DateTimeFormatOptions = {}): string {
   if (!value) return "—";

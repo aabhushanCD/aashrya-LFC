@@ -1,6 +1,6 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type { LocationData, LocationPayload, ResolvedLocation } from "@/shared/types";
+import type { LocationData, LocationPayload, ResolvedLocation } from "@/features/location/types/location";
 
 export const locationService = {
   async resolve(latitude: number, longitude: number): Promise<ResolvedLocation> {

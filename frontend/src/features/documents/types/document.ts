@@ -1,3 +1,5 @@
+import type { UserRole } from "@/features/auth/types/auth";
+
 export type DocumentType = "id_proof" | "address_proof" | "certificate" | "other";
 export type DocumentStatus = "pending" | "approved" | "rejected";
 
@@ -24,7 +26,7 @@ export interface PendingDocumentItem {
     name: string;
     email: string;
     phone: string;
-    role: "careseeker" | "caretaker" | "admin";
+    role: UserRole;
     account_status: string;
     is_verified: boolean;
     joined_at: string;

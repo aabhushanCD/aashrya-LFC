@@ -1,5 +1,5 @@
-import type { NumericValue } from "./api";
-import type { VerificationStatus } from "./profile";
+import type { VerificationStatus } from "@/features/profile/types/profile";
+import type { NumericValue } from "@/shared/types/api";
 
 export type ApplicationStatus = "pending" | "accepted" | "rejected";
 

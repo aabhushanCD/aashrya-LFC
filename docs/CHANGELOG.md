@@ -2,6 +2,28 @@
 
 This changelog records documentation baselines and notable repository states. It is not a product release history; no version tags or release artifacts were found in the repository.
 
+## 2026-12-17 — Feature-owned TypeScript types
+
+### Changed
+
+- Moved domain/API types out of `src/shared/types` into feature folders:
+  - `features/auth/types/auth.ts`
+  - `features/profile/types/profile.ts`
+  - `features/location/types/location.ts`
+  - `features/vacancies/types/vacancy.ts`
+  - `features/applications/types/application.ts`
+  - `features/agreements/types/agreement.ts`
+  - `features/disputes/types/dispute.ts`
+  - `features/documents/types/document.ts`
+  - `features/admin/types/admin.ts`
+- Kept only generic API primitives (`ApiErrorData`, `ApiFieldErrors`, `NumericValue`) in `shared/types/api.ts`.
+- Updated all feature/shared imports; removed the old shared type barrel and domain files.
+- Updated README and frontend/coding docs to describe feature-owned types.
+
+### Verified
+
+- `npm run typecheck`, `npm run lint`, `npm test` (6 tests), and `npm run build` pass.
+
 ## 2026-12-17 — Frontend TypeScript migration
 
 ### Changed

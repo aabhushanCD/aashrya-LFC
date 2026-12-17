@@ -6,13 +6,8 @@ import { Field, Modal } from "@/shared/components/ui";
 import { disputeService } from "@/features/disputes/services/disputeService";
 import { getErrorMessage } from "@/shared/utils/errors";
 import { formatCurrency } from "@/shared/utils/format";
-import type {
-  AgreementListItem,
-  Dispute,
-  DisputeCategory,
-  DisputeCreatePayload,
-  DisputePriority,
-} from "@/shared/types";
+import type { AgreementListItem } from "@/features/agreements/types/agreement";
+import type { Dispute, DisputeCategory, DisputeCreatePayload, DisputePriority } from "@/features/disputes/types/dispute";
 
 interface NewDisputeModalProps {
   agreements: AgreementListItem[];

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { authService } from "@/features/auth/services/authService";
-import type { AuthUser, LoginCredentials } from "@/shared/types";
+import type { AuthUser, LoginCredentials } from "@/features/auth/types/auth";
 
 interface AuthContextValue {
   user: AuthUser | null;

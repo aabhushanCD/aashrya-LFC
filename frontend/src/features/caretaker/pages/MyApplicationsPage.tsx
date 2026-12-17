@@ -14,7 +14,7 @@ import {
 import { applicationService } from "@/features/applications/services/applicationService";
 import { formatDate } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
-import type { Application } from "@/shared/types";
+import type { Application } from "@/features/applications/types/application";
 
 function MyApplicationsPage() {
   const queryClient = useQueryClient();

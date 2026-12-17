@@ -1,6 +1,6 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type { Vacancy, VacancyPayload } from "@/shared/types";
+import type { Vacancy, VacancyPayload } from "@/features/vacancies/types/vacancy";
 
 export const vacancyService = {
   async list(): Promise<Vacancy[]> {

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Briefcase, CalendarDays, ChevronRight, Flag, UserRound } from "lucide-react";
 import { StatusBadge } from "@/shared/components/ui";
 import { formatDate, formatDateTime } from "@/shared/utils/format";
-import type { Dispute, DisputePriority } from "@/shared/types";
+import type { Dispute, DisputePriority } from "@/features/disputes/types/dispute";
 
 const priorityStyles: Record<string, string> = {
   high: "bg-rose-50 text-rose-700 ring-rose-600/20",

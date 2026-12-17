@@ -1,4 +1,4 @@
-import type { ApiErrorData } from "@/shared/types";
+import type { ApiErrorData } from "@/shared/types/api";
 
 interface ErrorWithResponse {
   response?: { data?: unknown };

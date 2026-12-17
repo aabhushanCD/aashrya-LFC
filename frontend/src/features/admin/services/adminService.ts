@@ -1,11 +1,7 @@
 import axiosInstance from "@/shared/services/apiClient";
 import API_PATHS from "@/shared/services/apiEndpoints";
-import type {
-  AdminUserDetail,
-  AdminUsersResponse,
-  DocumentStatus,
-  PendingDocumentItem,
-} from "@/shared/types";
+import type { AdminUserDetail, AdminUsersResponse } from "@/features/admin/types/admin";
+import type { DocumentStatus, PendingDocumentItem } from "@/features/documents/types/document";
 
 interface VerifyDocumentResponse {
   success: boolean;

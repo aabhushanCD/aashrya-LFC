@@ -29,7 +29,7 @@ import { disputeService } from "@/features/disputes/services/disputeService";
 import { PriorityBadge } from "@/features/disputes/components/DisputeCard";
 import { formatCurrency, formatDateTime } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
-import type { Dispute, DisputeAdminUpdatePayload, DisputeCategory, DisputePriority } from "@/shared/types";
+import type { Dispute, DisputeAdminUpdatePayload, DisputeCategory, DisputePriority } from "@/features/disputes/types/dispute";
 
 interface EditDisputeModalProps {
   dispute: Dispute;

@@ -21,7 +21,7 @@ import { useAuth } from "@/features/auth/context/AuthContext";
 import { agreementService } from "@/features/agreements/services/agreementService";
 import { formatCurrency, formatDate, roleLabel } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
-import type { AgreementStatus } from "@/shared/types";
+import type { AgreementStatus } from "@/features/agreements/types/agreement";
 
 const FILTERS = ["all", "pending", "active", "completion_requested", "completed", "terminated"];
 

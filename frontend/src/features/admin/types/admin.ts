@@ -1,5 +1,5 @@
-import type { AccountStatus, UserRole } from "./auth";
-import type { UserProfile } from "./profile";
+import type { AccountStatus, UserRole } from "@/features/auth/types/auth";
+import type { UserProfile } from "@/features/profile/types/profile";
 
 export interface AdminUserListItem {
   user_id: number;
