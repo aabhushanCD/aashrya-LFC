@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
@@ -10,19 +11,24 @@ import {
   Mail,
   MapPin,
   Phone,
+  ShieldCheck,
   Star,
+  UserCheck,
+  UserX,
   Wallet,
 } from "lucide-react";
 import {
   Avatar,
   ErrorState,
   LoadingState,
+  Modal,
   PageHeader,
   StatusBadge,
 } from "@/shared/components/ui";
 import { adminService } from "@/features/admin/services/adminService";
 import { formatCurrency, formatDate, roleLabel } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
+import type { AdminUserAction } from "@/features/admin/types/admin";
 
 interface DetailRowProps {
   icon: LucideIcon;
@@ -42,8 +48,27 @@ function DetailRow({ icon: IconComponent, label, children }: DetailRowProps) {
   );
 }
 
+interface PendingAction {
+  action: AdminUserAction;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  tone: "danger" | "primary";
+}
+
+const ACTION_SUCCESS: Record<AdminUserAction, string> = {
+  suspend: "User account suspended.",
+  reactivate: "User account reactivated.",
+  verify: "User marked as verified.",
+  unverify: "User verification removed.",
+};
+
 function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [processing, setProcessing] = useState(false);
+
   const userQuery = useQuery({
     queryKey: ["admin-user", id],
     queryFn: () => adminService.user(id ?? ""),
@@ -60,6 +85,24 @@ function UserDetailPage() {
 
   const { user, profile } = userQuery.data;
 
+  const runAction = async () => {
+    if (!pendingAction) return;
+    setProcessing(true);
+    try {
+      await adminService.updateUserAction(user.id, pendingAction.action);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin-user", id ?? ""] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-users"] }),
+      ]);
+      toast.success(ACTION_SUCCESS[pendingAction.action]);
+      setPendingAction(null);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not update this account."));
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
@@ -72,7 +115,7 @@ function UserDetailPage() {
       <section className="card p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <Avatar name={user.name} size="lg" />
+            <Avatar name={user.name} size="lg" src={user.avatar_url} />
             <div className="min-w-0">
               <h2 className="truncate text-2xl font-bold text-slate-900">{user.name}</h2>
               <p className="mt-0.5 text-sm text-slate-500">User #{user.id}</p>
@@ -88,6 +131,90 @@ function UserDetailPage() {
             <p className="mt-0.5 font-semibold text-slate-800">{formatDate(user.joined_at)}</p>
           </div>
         </div>
+      </section>
+
+      <section className="card mt-6 p-6">
+        <h3 className="font-semibold text-slate-900">Administration actions</h3>
+        <p className="mt-1 text-sm text-slate-500">
+          Verification and account status changes are recorded in the admin action log.
+        </p>
+        {user.role === "admin" ? (
+          <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            Admin accounts cannot be suspended or verified from this page.
+          </p>
+        ) : (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {user.status === "suspended" ? (
+              <button
+                type="button"
+                className="btn-success"
+                onClick={() =>
+                  setPendingAction({
+                    action: "reactivate",
+                    title: "Reactivate this account?",
+                    description: `${user.name} will be able to sign in and use the platform again.`,
+                    confirmLabel: "Reactivate account",
+                    tone: "primary",
+                  })
+                }
+              >
+                <UserCheck size={16} /> Reactivate account
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-secondary text-rose-600 hover:bg-rose-50"
+                onClick={() =>
+                  setPendingAction({
+                    action: "suspend",
+                    title: "Suspend this account?",
+                    description: `${user.name} will be signed out and unable to access the platform until reactivated.`,
+                    confirmLabel: "Suspend account",
+                    tone: "danger",
+                  })
+                }
+              >
+                <UserX size={16} /> Suspend account
+              </button>
+            )}
+
+            {user.is_verified ? (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() =>
+                  setPendingAction({
+                    action: "unverify",
+                    title: "Remove verification?",
+                    description: `${user.name} will no longer be marked as a verified user.`,
+                    confirmLabel: "Remove verification",
+                    tone: "danger",
+                  })
+                }
+              >
+                <ShieldCheck size={16} /> Remove verification
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() =>
+                  setPendingAction({
+                    action: "verify",
+                    title: "Mark this user as verified?",
+                    description: `${user.name} will be marked as a verified user${
+                      profile ? " and their caretaker profile will show as verified" : ""
+                    }.`,
+                    confirmLabel: "Mark as verified",
+                    tone: "primary",
+                  })
+                }
+              >
+                <UserCheck size={16} /> Mark as verified
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -133,6 +260,33 @@ function UserDetailPage() {
           )}
         </section>
       </div>
+
+      <Modal
+        open={Boolean(pendingAction)}
+        onClose={() => !processing && setPendingAction(null)}
+        title={pendingAction?.title || ""}
+        description={pendingAction?.description || ""}
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setPendingAction(null)}
+              disabled={processing}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={pendingAction?.tone === "danger" ? "btn-danger" : "btn-primary"}
+              onClick={runAction}
+              disabled={processing}
+            >
+              {processing ? "Updating..." : pendingAction?.confirmLabel}
+            </button>
+          </>
+        }
+      />
     </div>
   );
 }

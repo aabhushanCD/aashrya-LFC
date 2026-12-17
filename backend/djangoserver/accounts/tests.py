@@ -172,3 +172,77 @@ class MarketplaceFlowTests(TestCase):
         response = self.client.get("/healthz/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "ok")
+
+
+class AuthFlowTests(TestCase):
+    def setUp(self):
+        from django.conf import settings
+
+        self.settings = settings
+        self.user = User.objects.create_user(
+            phone="9866666601",
+            email="auth@test.local",
+            name="Auth User",
+            password="TestPass123!",
+            role="careseeker",
+        )
+
+    def login_client(self):
+        client = APIClient()
+        response = client.post(
+            "/api/auth/login/",
+            {"phone": self.user.phone, "password": "TestPass123!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        return client, response
+
+    def refresh_cookie_name(self):
+        return self.settings.SIMPLE_JWT["AUTH_COOKIE_REFRESH"]
+
+    def test_weak_password_rejected_on_registration(self):
+        client = APIClient()
+        response = client.post(
+            "/api/auth/register/",
+            {
+                "phone": "9866666699",
+                "email": "weak@test.local",
+                "name": "Weak Password",
+                "password": "123",
+                "role": "careseeker",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password", response.data)
+        self.assertFalse(User.objects.filter(phone="9866666699").exists())
+
+    def test_refresh_rotates_tokens_and_blacklists_old_token(self):
+        client, login_response = self.login_client()
+        old_refresh = login_response.cookies[self.refresh_cookie_name()].value
+
+        refreshed = client.post("/api/auth/refresh/")
+        self.assertEqual(refreshed.status_code, 200)
+        new_refresh = refreshed.cookies[self.refresh_cookie_name()].value
+        self.assertNotEqual(old_refresh, new_refresh)
+
+        old_client = APIClient()
+        old_client.cookies[self.refresh_cookie_name()] = old_refresh
+        reuse = old_client.post("/api/auth/refresh/")
+        self.assertEqual(reuse.status_code, 401)
+
+    def test_refresh_requires_cookie(self):
+        response = APIClient().post("/api/auth/refresh/")
+        self.assertEqual(response.status_code, 401)
+
+    def test_logout_blacklists_refresh_token(self):
+        client, login_response = self.login_client()
+        refresh_token = login_response.cookies[self.refresh_cookie_name()].value
+
+        logout = client.post("/api/auth/logout/")
+        self.assertEqual(logout.status_code, 200)
+
+        old_client = APIClient()
+        old_client.cookies[self.refresh_cookie_name()] = refresh_token
+        reuse = old_client.post("/api/auth/refresh/")
+        self.assertEqual(reuse.status_code, 401)

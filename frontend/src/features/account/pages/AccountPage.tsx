@@ -4,12 +4,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
 import {
-  Avatar,
   ErrorState,
   LoadingState,
   PageHeader,
   StatusBadge,
 } from "@/shared/components/ui";
+import AvatarUpload from "@/features/profile/components/AvatarUpload";
 import { profileService } from "@/features/profile/services/profileService";
 import { locationService } from "@/features/location/services/locationService";
 import LocationForm from "@/features/location/components/LocationForm";
@@ -64,11 +64,13 @@ function AccountPage() {
       <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <section className="card p-6">
           <div className="flex items-center gap-4">
-            <Avatar name={account.name} size="lg" />
             <div className="min-w-0">
               <h2 className="truncate text-lg font-semibold text-slate-900">{account.name}</h2>
               <p className="text-sm text-slate-500">{roleLabel(account.role)}</p>
             </div>
+          </div>
+          <div className="mt-4">
+            <AvatarUpload name={account.name} avatarUrl={account.avatar_url} />
           </div>
 
           <dl className="mt-6 space-y-4 text-sm">

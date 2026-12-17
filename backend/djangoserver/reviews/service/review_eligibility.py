@@ -1,52 +1,40 @@
-
-from vacancy.models import Vacancy
 from django.db.models import Q
-
-from agreement.models import Agreement 
 from django.utils import timezone
+
+from agreement.models import Agreement
 from reviews.constants import REVIEW_WINDOW
+
 
 def get_completed_agreement(reviewer, reviewee, job):
     """
-    Return completed agreement if reviewer & reviewee
-    worked together on this job.
+    Return the completed agreement that connects reviewer and reviewee for the
+    given vacancy, if one exists.
     """
-    return Agreement.objects.filter(
-        status="completed",
-        application__vacancy=job
-    ).filter(
-        Q(caretaker=reviewer, careseeker=reviewee) |
-        Q(caretaker=reviewee, careseeker=reviewer)
-    ).first()
+    return (
+        Agreement.objects.filter(
+            agreement_status="completed",
+            vacancy=job,
+        )
+        .filter(
+            Q(caretaker__user=reviewer, careseeker=reviewee)
+            | Q(caretaker__user=reviewee, careseeker=reviewer)
+        )
+        .first()
+    )
+
 
 def has_completed_job(reviewer, reviewee, job) -> bool:
-    """
-    Check if reviewer and reviewee have worked together on the given job
-    by verifying a completed agreement exists.
-
-    Args:
-        reviewer: User submitting the review
-        reviewee: User being reviewed
-        job: Vacancy instance
-
-    Returns:
-        True if a completed agreement exists between the two users for this job, else False
-    """
-
-    # Check if there exists an agreement for this job where the reviewer and reviewee participated
+    """Check whether reviewer and reviewee completed an agreement for this job."""
     return get_completed_agreement(reviewer, reviewee, job) is not None
 
+
 def can_review_role(reviewer, reviewee) -> bool:
-    """
-    Returns True if reviewer is allowed to review reviewee based on roles.
-    Assumes self-review is already blocked elsewhere.
-    """
+    """Return True when reviewer is allowed to review reviewee based on roles."""
     if reviewer.role == "careseeker" and reviewee.role == "caretaker":
         return True
-    elif reviewer.role == "caretaker" and reviewee.role == "careseeker":
+    if reviewer.role == "caretaker" and reviewee.role == "careseeker":
         return True
-    else:
-        return False
+    return False
 
 
 def can_submit_review(agreement) -> bool:

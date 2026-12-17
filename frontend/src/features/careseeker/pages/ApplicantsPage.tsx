@@ -286,7 +286,7 @@ function ApplicantsPage() {
         <AgreementFormModal
           application={agreementTarget}
           onClose={() => setAgreementTarget(null)}
-          onCreated={(agreementId: string) => navigate(`/careseeker/agreements/${agreementId}`)}
+          onCreated={(agreementId: string) => navigate(`/agreements/${agreementId}`)}
         />
       )}
     </div>
