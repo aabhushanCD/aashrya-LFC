@@ -658,6 +658,24 @@ class EmailPasswordAuthTests(TestCase):
                 with self.assertRaises(EmailDeliveryError):
                     send_email(to="user@test.local", subject="Test", html="", text="")
 
+        with self.settings(DEBUG=True, RESEND_API_KEY="test_key"):
+            with patch(
+                "accounts.emails.requests.post",
+                return_value=email_mock_response(
+                    403,
+                    {"message": "The domain is not verified."},
+                ),
+            ):
+                with self.assertLogs("accounts.emails", level="WARNING") as logs:
+                    result = send_email(
+                        to="user@test.local",
+                        subject="Verify",
+                        html="",
+                        text="Verification link: http://frontend.test/verify-email?token=abc",
+                    )
+            self.assertIsNone(result)
+            self.assertIn("http://frontend.test/verify-email?token=abc", logs.output[0])
+
 
 @override_settings(
     LOGIN_MAX_FAILED_ATTEMPTS=3,

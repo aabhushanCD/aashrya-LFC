@@ -216,7 +216,7 @@ AUTH_USER_MODEL = 'accounts.User'
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 RESEND_API_URL = os.getenv("RESEND_API_URL", "https://api.resend.com/emails")
-EMAIL_FROM = os.getenv("EMAIL_FROM", "Aashrya <no-reply@aashrya.local>")
+EMAIL_FROM = os.getenv("EMAIL_FROM", "Aashrya <onboarding@resend.dev>")
 EMAIL_VERIFICATION_MAX_AGE = int(
     os.getenv("EMAIL_VERIFICATION_MAX_AGE", str(60 * 60 * 24 * 3))
 )
