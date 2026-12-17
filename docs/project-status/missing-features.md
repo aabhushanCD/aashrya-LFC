@@ -2,13 +2,7 @@
 
 This list covers functionality that is either absent from the codebase or represented only by models/placeholders. It excludes optional enhancements; items here are gaps relative to the workflows already implied by the application.
 
-Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, escrow work gating, earnings/payout workflow, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, email verification, password reset/change, throttling/lockout, API schema/documentation tooling, Celery background jobs/review scheduling, expanded backend/frontend tests, password validation, and error boundary work.
-
-## Core marketplace workflow
-
-| Missing capability | Current state | Evidence |
-|---|---|---|
-| Careseeker manage-request flow | `CareRequest` exists as a model with no views, URLs, or UI; the workflow appears superseded by `Vacancy` + `Application` + `Agreement` | `accounts/models.py` (`CareRequest`) |
+Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, escrow work gating, earnings/payout workflow, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, email verification, password reset/change, throttling/lockout, API schema/documentation tooling, Celery background jobs/review scheduling, real-time SSE updates, CareRequest cleanup, expanded backend/frontend tests, password validation, and error boundary work.
 
 ## Payments
 
@@ -21,5 +15,4 @@ Last verified against the codebase after the reviews, notifications, messaging, 
 
 | Missing capability | Current state |
 |---|---|
-| Real-time transport | No channels/websocket/SSE setup |
-| Automated tests | Backend covers marketplace, reviews, notifications, availability, profile photo, admin actions, search, agreement templates, auth, payments, location, vacancy, applications, documents, and schema generation; remaining empty stubs are disputes/services/search.services. Frontend has utility and ErrorBoundary tests (9 tests total) |
+| Automated tests | Backend covers marketplace, reviews, notifications, messaging, availability, profile photo, admin actions, search, agreement templates, auth, payments, location, vacancy, applications, documents, disputes, and schema generation (only legacy empty stub `search/services/tests.py` remains). Frontend has utility and ErrorBoundary tests (9 tests total) |

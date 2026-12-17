@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from accounts.models import User
@@ -91,3 +91,30 @@ class NotificationApiTests(TestCase):
         self.assertIsNotNone(notification)
         self.assertIn("declined", notification.message.lower())
         self.assertIn(vacancy.title, notification.message)
+
+
+class NotificationStreamTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            phone="9912000001",
+            email="stream@notifications.test",
+            name="Stream User",
+            password="TestPass123!",
+            role="caretaker",
+        )
+        notify(self.user, "First notification")
+        notify(self.user, "Second notification")
+        self.client_user = APIClient()
+        self.client_user.force_authenticate(user=self.user)
+
+    @override_settings(SSE_MAX_DURATION_SECONDS=0, SSE_POLL_INTERVAL_SECONDS=0.01)
+    def test_notification_stream_requires_auth_and_emits_unread_count(self):
+        unauthorized = APIClient().get("/api/notifications/stream/")
+        self.assertEqual(unauthorized.status_code, 401)
+
+        response = self.client_user.get("/api/notifications/stream/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("text/event-stream"))
+        body = b"".join(response.streaming_content).decode("utf-8")
+        self.assertIn("event: unread", body)
+        self.assertIn('"count": 2', body)
