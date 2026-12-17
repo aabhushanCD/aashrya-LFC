@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -290,6 +290,25 @@ class MessageFlowTests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 403)
+
+    @override_settings(SSE_MAX_DURATION_SECONDS=0, SSE_POLL_INTERVAL_SECONDS=0.01)
+    def test_message_stream_participant_only(self):
+        stream_url = f"/api/messages/agreement/{self.agreement.agreement_id}/stream/"
+        caretaker_client = self.client_for(self.caretaker)
+        self.client_for(self.caretaker).post(
+            self.thread_url,
+            {"content": "Hello stream"},
+            format="json",
+        )
+        response = caretaker_client.get(stream_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("text/event-stream"))
+        body = b"".join(response.streaming_content).decode("utf-8")
+        self.assertIn("event: update", body)
+        self.assertIn('"count": 1', body)
+
+        outsider = self.client_for(self.outsider).get(stream_url)
+        self.assertEqual(outsider.status_code, 403)
 
     def test_message_validation(self):
         caretaker_client = self.client_for(self.caretaker)

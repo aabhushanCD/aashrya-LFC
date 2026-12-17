@@ -245,6 +245,10 @@ LOGIN_MAX_FAILED_ATTEMPTS = int(os.getenv("LOGIN_MAX_FAILED_ATTEMPTS", "5"))
 LOGIN_LOCKOUT_SECONDS = int(os.getenv("LOGIN_LOCKOUT_SECONDS", "900"))
 LOGIN_FAILURE_WINDOW_SECONDS = int(os.getenv("LOGIN_FAILURE_WINDOW_SECONDS", "900"))
 
+# ==================== REAL-TIME (SSE) ====================
+SSE_MAX_DURATION_SECONDS = float(os.getenv("SSE_MAX_DURATION_SECONDS", "55"))
+SSE_POLL_INTERVAL_SECONDS = float(os.getenv("SSE_POLL_INTERVAL_SECONDS", "5"))
+
 # ==================== BACKGROUND JOBS (CELERY) ====================
 CELERY_BROKER_URL = os.getenv(
     "CELERY_BROKER_URL",

@@ -5,6 +5,7 @@ import { MessageSquare, Send } from "lucide-react";
 import { ErrorState, LoadingState } from "@/shared/components/ui";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { messageService } from "@/features/messages/services/messageService";
+import { API_BASE } from "@/shared/services/apiEndpoints";
 import { formatDateTime } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
 
@@ -23,7 +24,7 @@ function AgreementChat({ agreementId, counterpartyName }: AgreementChatProps) {
   const messagesQuery = useQuery({
     queryKey: ["agreement-messages", agreementId],
     queryFn: () => messageService.thread(agreementId),
-    refetchInterval: 10_000,
+    refetchInterval: 30_000,
   });
 
   useEffect(() => {
@@ -32,6 +33,21 @@ function AgreementChat({ agreementId, counterpartyName }: AgreementChatProps) {
       if (node) node.scrollTop = node.scrollHeight;
     }
   }, [messagesQuery.data]);
+
+  useEffect(() => {
+    if (typeof EventSource === "undefined") return;
+    const source = new EventSource(`${API_BASE}messages/agreement/${agreementId}/stream/`, {
+      withCredentials: true,
+    });
+    const handleUpdate = () => {
+      void queryClient.invalidateQueries({ queryKey: ["agreement-messages", agreementId] });
+    };
+    source.addEventListener("update", handleUpdate);
+    return () => {
+      source.removeEventListener("update", handleUpdate);
+      source.close();
+    };
+  }, [agreementId, queryClient]);
 
   const handleSend = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
