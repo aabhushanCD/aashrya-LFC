@@ -40,12 +40,14 @@ def send_email(*, to: str, subject: str, html: str, text: str):
 
     url = getattr(settings, "RESEND_API_URL", "https://api.resend.com/emails")
     payload = {
-        "from": getattr(settings, "EMAIL_FROM", "Aashrya <no-reply@aashrya.local>"),
+        "from": getattr(settings, "EMAIL_FROM", "Aashrya <onboarding@resend.dev>"),
         "to": [to],
         "subject": subject,
         "html": html,
         "text": text,
     }
+    debug_mode = bool(getattr(settings, "DEBUG", False))
+
     try:
         response = requests.post(
             url,
@@ -57,6 +59,16 @@ def send_email(*, to: str, subject: str, html: str, text: str):
             timeout=10,
         )
     except requests.RequestException as exc:
+        if debug_mode:
+            logger.warning(
+                "Could not reach Resend; logging email instead. "
+                "error=%s to=%s subject=%s text=%s",
+                exc,
+                to,
+                subject,
+                text,
+            )
+            return None
         raise EmailDeliveryError(f"Could not reach email provider: {exc}") from exc
 
     if response.status_code >= 400:
@@ -70,6 +82,16 @@ def send_email(*, to: str, subject: str, html: str, text: str):
             or body.get("detail")
             or response.text
         )
+        if debug_mode:
+            logger.warning(
+                "Resend rejected email (%s); logging email instead. "
+                "to=%s subject=%s text=%s",
+                detail,
+                to,
+                subject,
+                text,
+            )
+            return None
         raise EmailDeliveryError(f"Email provider rejected message: {detail}")
 
     try:

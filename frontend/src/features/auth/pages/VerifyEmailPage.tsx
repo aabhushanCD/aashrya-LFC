@@ -10,30 +10,33 @@ type VerifyState = "verifying" | "success" | "error";
 function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") || "";
-  const [state, setState] = useState<VerifyState>("verifying");
-  const [message, setMessage] = useState("");
+  const [state, setState] = useState<VerifyState>(token ? "verifying" : "error");
+  const [message, setMessage] = useState(
+    token ? "" : "This verification link is missing a token. Request a new email.",
+  );
   const startedRef = useRef(false);
 
   useEffect(() => {
-    if (startedRef.current) return;
+    if (!token || startedRef.current) return;
     startedRef.current = true;
 
-    if (!token) {
-      setState("error");
-      setMessage("This verification link is missing a token. Request a new email.");
-      return;
-    }
-
+    let active = true;
     authService
       .verifyEmail(token)
       .then((response) => {
+        if (!active) return;
         setState("success");
         setMessage(response.message || "Email verified. You can now sign in.");
       })
       .catch((error) => {
+        if (!active) return;
         setState("error");
         setMessage(getErrorMessage(error, "We could not verify your email."));
       });
+
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   return (

@@ -136,3 +136,9 @@ Disputes now use DRF cookie JWT authentication with participant/admin permission
 - Password reset/change increments `User.password_version`; existing access/refresh tokens are invalidated (blacklist + `pwd_ver` token claim check).
 - DRF throttling scopes protect login, registration, password reset, resend verification, and email verification. Failed logins are locked out per phone using Django cache after `LOGIN_MAX_FAILED_ATTEMPTS` failures for `LOGIN_LOCKOUT_SECONDS`.
 - Cache configuration: LocMemCache by default; set `REDIS_URL` for a shared Redis cache in multi-worker production.
+
+### Resend sender setup
+
+- Production requires a verified sending domain in Resend and `EMAIL_FROM` on that domain.
+- Before verifying a domain, Resend's `onboarding@resend.dev` sender can only deliver to the email address on the Resend account.
+- When `DEBUG=True`, email delivery failures (missing key, network error, or provider rejection) are logged to the backend console including the email body/link so local verification and reset flows still work.
