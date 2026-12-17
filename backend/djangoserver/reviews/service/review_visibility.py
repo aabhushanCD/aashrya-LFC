@@ -19,19 +19,19 @@ def update_review_visibility(job):
     Handle review visibility for a given job.
 
     Rules:
-    1. If both parties have reviewed → visible immediately
-    2. If only one review exists → visible after delay
+    1. If both parties have reviewed -> visible immediately
+    2. If only one review exists -> visible after delay
     """
+    reviews = list(Review.objects.filter(job=job))
 
-    reviews = Review.objects.filter(job=job)
-
-    # Mutual reviews → instant visibility
-    if reviews.count() == 2:
-        reviews.update(is_visible=True)
+    if len(reviews) >= 2:
+        Review.objects.filter(
+            job=job,
+            is_visible=False,
+        ).update(is_visible=True)
         return
 
-    # Single review → delayed visibility
-    review = reviews.first()
+    review = reviews[0] if reviews else None
     if not review or review.is_visible:
         return
 

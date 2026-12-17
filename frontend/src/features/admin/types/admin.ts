@@ -11,7 +11,24 @@ export interface AdminUserListItem {
   is_verified: boolean;
   is_active: boolean;
   joined_at: string;
+  avatar_url?: string | null;
   profile: UserProfile | null;
+}
+
+export type AdminUserAction = "suspend" | "reactivate" | "verify" | "unverify";
+
+export interface AgreementTemplateItem {
+  template_id: string;
+  title: string;
+  body: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AgreementTemplatePayload {
+  title: string;
+  body: string;
+  is_active: boolean;
 }
 
 export interface AdminUsersResponse {
@@ -31,6 +48,7 @@ export interface AdminUserDetail {
     is_verified: boolean;
     is_active: boolean;
     joined_at: string;
+    avatar_url?: string | null;
   };
   profile: UserProfile | null;
 }

@@ -39,10 +39,13 @@ class CaretakerSearchView(APIView):
         min_rate = request.GET.get("min_rate")
         max_rate = request.GET.get("max_rate")
         min_rating = request.GET.get("min_rating")
-        day = request.GET.get(
-            "day",
-            datetime.now().strftime("%A").lower()
-        )
+        requested_day = request.GET.get("day")
+        if requested_day is None:
+            day = datetime.now().strftime("%A").lower()
+        elif requested_day.strip().lower() in {"", "any"}:
+            day = None
+        else:
+            day = requested_day.strip().lower()
         time_str = request.GET.get("time")
         search_time = (
             datetime.strptime(time_str, "%H:%M").time()
@@ -96,12 +99,13 @@ class CaretakerSearchView(APIView):
                 continue
 
             results.append({
-                "caretaker_id": caretaker.caretaker_id,
+                "caretaker_id": caretaker.user_id,
                 "name": caretaker.user.name,
-                "rating": caretaker.rating,
+                "rating": caretaker.avg_rating,
                 "hourly_rate": caretaker.hourly_rate,
                 "distance_km": round(distance, 2),
-                "address": caretaker_location.address
+                "address": caretaker_location.address,
+                "avatar_url": caretaker.user.avatar_url,
             })
 
         # Sort nearest first

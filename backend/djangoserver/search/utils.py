@@ -27,9 +27,9 @@ def filter_by_distance(qs, user, radius_km=20):
             continue
 
         results.append({
-            "caretaker_id": caretaker.caretaker_id,
+            "caretaker_id": caretaker.user_id,
             "name": caretaker.user.name,
-            "rating": caretaker.rating,
+            "rating": caretaker.avg_rating,
             "hourly_rate": caretaker.hourly_rate,
             "distance_km": round(distance, 2),
             "address": caretaker_location.address

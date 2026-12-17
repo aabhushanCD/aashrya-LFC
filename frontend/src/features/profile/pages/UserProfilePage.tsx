@@ -29,6 +29,7 @@ import {
 } from "@/shared/components/ui";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { profileService } from "@/features/profile/services/profileService";
+import ProfileReviewsSection from "@/features/reviews/components/ProfileReviewsSection";
 import { formatCurrency, formatDate, roleLabel, roleHome } from "@/shared/utils/format";
 import { getErrorMessage } from "@/shared/utils/errors";
 
@@ -128,7 +129,7 @@ function UserProfilePage() {
           <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <div className="rounded-2xl border-4 border-white bg-white shadow-sm">
-                <Avatar name={account.name} size="lg" className="h-20 w-20 rounded-xl text-2xl" />
+                <Avatar name={account.name} size="lg" src={account.avatar_url} className="h-20 w-20 rounded-xl text-2xl" />
               </div>
               <div className="pb-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -249,6 +250,8 @@ function UserProfilePage() {
               )}
             </section>
           )}
+
+          <ProfileReviewsSection userId={account.user_id} />
         </div>
 
         <aside className="space-y-6">

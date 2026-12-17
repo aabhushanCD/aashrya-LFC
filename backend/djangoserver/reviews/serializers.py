@@ -8,20 +8,24 @@ User = get_user_model()
 
 
 class ReviewSerializer(serializers.ModelSerializer):
-    reviewer = serializers.StringRelatedField(read_only=True)
-    reviewee = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.all()
-    )
-    job = serializers.PrimaryKeyRelatedField(queryset = Vacancy.objects.all())
+    reviewer = serializers.IntegerField(source="reviewer_id", read_only=True)
+    reviewer_name = serializers.CharField(source="reviewer.name", read_only=True)
+    reviewee = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+    reviewee_name = serializers.CharField(source="reviewee.name", read_only=True)
+    job = serializers.PrimaryKeyRelatedField(queryset=Vacancy.objects.all())
+    job_title = serializers.CharField(source="job.title", read_only=True)
 
     class Meta:
         model = Review
         fields = [
             "id",
             "reviewer",
+            "reviewer_name",
             "reviewee",
+            "reviewee_name",
             "rating",
             "job",
+            "job_title",
             "comment",
             "created_at",
             "is_visible",
@@ -34,9 +38,7 @@ class ReviewSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
-        """
-        Prevent self-review
-        """
+        """Prevent self-review."""
         request = self.context.get("request")
         if request and attrs.get("reviewee") == request.user:
             raise serializers.ValidationError(

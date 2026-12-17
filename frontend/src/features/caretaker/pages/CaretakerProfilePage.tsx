@@ -4,9 +4,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import {
   BadgeCheck,
+  Clock,
   FileCheck2,
   FileText,
   MapPin,
+  Plus,
   Trash2,
   Upload,
   UserRound,
@@ -20,12 +22,28 @@ import {
   StatusBadge,
 } from "@/shared/components/ui";
 import { profileService } from "@/features/profile/services/profileService";
+import AvatarUpload from "@/features/profile/components/AvatarUpload";
 import { locationService } from "@/features/location/services/locationService";
 import LocationForm from "@/features/location/components/LocationForm";
 import { getErrorMessage } from "@/shared/utils/errors";
 import type { DocumentType, UserDocument } from "@/features/documents/types/document";
 import type { LocationPayload } from "@/features/location/types/location";
+import type { AvailabilitySlot, DayOfWeek } from "@/features/profile/types/profile";
 import type { NumericValue } from "@/shared/types/api";
+
+const DAYS: Array<{ value: DayOfWeek; label: string }> = [
+  { value: "monday", label: "Monday" },
+  { value: "tuesday", label: "Tuesday" },
+  { value: "wednesday", label: "Wednesday" },
+  { value: "thursday", label: "Thursday" },
+  { value: "friday", label: "Friday" },
+  { value: "saturday", label: "Saturday" },
+  { value: "sunday", label: "Sunday" },
+];
+
+function toTimeInput(value: string): string {
+  return value.slice(0, 5);
+}
 
 interface ProfileFormState {
   experience_years: number | string;
@@ -56,6 +74,9 @@ function CaretakerProfilePage() {
 
   const [savingLocation, setSavingLocation] = useState(false);
 
+  const [availabilitySlots, setAvailabilitySlots] = useState<AvailabilitySlot[]>([]);
+  const [savingAvailability, setSavingAvailability] = useState(false);
+
   const [uploadingType, setUploadingType] = useState<DocumentType | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UserDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -63,8 +84,73 @@ function CaretakerProfilePage() {
 
   const accountQuery = useQuery({ queryKey: ["account-me"], queryFn: profileService.me });
   const documentsQuery = useQuery({ queryKey: ["my-documents"], queryFn: profileService.documents });
+  const availabilityQuery = useQuery({ queryKey: ["my-availability"], queryFn: profileService.availability });
 
   const account = accountQuery.data;
+
+  useEffect(() => {
+    if (!availabilityQuery.data) return;
+    setAvailabilitySlots(
+      availabilityQuery.data.map((slot) => ({
+        day_of_week: slot.day_of_week,
+        start_time: toTimeInput(slot.start_time),
+        end_time: toTimeInput(slot.end_time),
+      })),
+    );
+  }, [availabilityQuery.data]);
+
+  const addAvailabilitySlot = () => {
+    setAvailabilitySlots((previous) => [
+      ...previous,
+      { day_of_week: "monday", start_time: "09:00", end_time: "17:00" },
+    ]);
+  };
+
+  const updateAvailabilitySlot = <K extends keyof AvailabilitySlot>(
+    index: number,
+    field: K,
+    value: AvailabilitySlot[K],
+  ) => {
+    setAvailabilitySlots((previous) =>
+      previous.map((slot, slotIndex) =>
+        slotIndex === index ? { ...slot, [field]: value } : slot,
+      ),
+    );
+  };
+
+  const removeAvailabilitySlot = (index: number) => {
+    setAvailabilitySlots((previous) => previous.filter((_, slotIndex) => slotIndex !== index));
+  };
+
+  const handleAvailabilitySave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    for (const slot of availabilitySlots) {
+      if (!slot.start_time || !slot.end_time) {
+        toast.error("Each availability slot needs a start and end time.");
+        return;
+      }
+      if (slot.end_time <= slot.start_time) {
+        toast.error("Each slot's end time must be later than its start time.");
+        return;
+      }
+    }
+    const keys = new Set(availabilitySlots.map((slot) => `${slot.day_of_week}-${slot.start_time}`));
+    if (keys.size !== availabilitySlots.length) {
+      toast.error("You have duplicate slots for the same day and start time.");
+      return;
+    }
+
+    setSavingAvailability(true);
+    try {
+      await profileService.updateAvailability(availabilitySlots);
+      await queryClient.invalidateQueries({ queryKey: ["my-availability"] });
+      toast.success("Weekly availability saved.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not save your availability."));
+    } finally {
+      setSavingAvailability(false);
+    }
+  };
 
   useEffect(() => {
     if (!account) return;
@@ -216,6 +302,10 @@ function CaretakerProfilePage() {
         }
       />
 
+      <div className="card mb-6 p-5 sm:p-6">
+        <AvatarUpload name={account.name} avatarUrl={account.avatar_url} />
+      </div>
+
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="card p-5 sm:p-6">
           <div className="flex items-start gap-3">
@@ -312,6 +402,105 @@ function CaretakerProfilePage() {
           </div>
         </section>
       </div>
+
+      <section className="card mt-6 p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <Clock size={19} />
+          </span>
+          <div>
+            <h2 className="font-semibold text-slate-900">Weekly availability</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Careseekers use this to find caretakers available on a specific day and time.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          {availabilityQuery.isLoading ? (
+            <LoadingState label="Loading availability..." />
+          ) : availabilityQuery.isError ? (
+            <ErrorState
+              message={getErrorMessage(availabilityQuery.error, "Availability could not be loaded.")}
+              onRetry={availabilityQuery.refetch}
+            />
+          ) : (
+            <form onSubmit={handleAvailabilitySave} className="space-y-4">
+              {availabilitySlots.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
+                  No availability added yet. Add your typical working hours so careseekers can find you.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {availabilitySlots.map((slot, index) => (
+                    <div
+                      key={`${index}-${slot.day_of_week}-${slot.start_time}`}
+                      className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-end"
+                    >
+                      <div>
+                        <label htmlFor={`availability-day-${index}`} className="label">Day</label>
+                        <select
+                          id={`availability-day-${index}`}
+                          className="select"
+                          value={slot.day_of_week}
+                          onChange={(event) =>
+                            updateAvailabilitySlot(index, "day_of_week", event.target.value as DayOfWeek)
+                          }
+                        >
+                          {DAYS.map((day) => (
+                            <option key={day.value} value={day.value}>{day.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor={`availability-start-${index}`} className="label">Start time</label>
+                        <input
+                          id={`availability-start-${index}`}
+                          type="time"
+                          className="input"
+                          value={slot.start_time}
+                          onChange={(event) =>
+                            updateAvailabilitySlot(index, "start_time", event.target.value)
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={`availability-end-${index}`} className="label">End time</label>
+                        <input
+                          id={`availability-end-${index}`}
+                          type="time"
+                          className="input"
+                          value={slot.end_time}
+                          onChange={(event) =>
+                            updateAvailabilitySlot(index, "end_time", event.target.value)
+                          }
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-ghost h-11 px-3 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                        onClick={() => removeAvailabilitySlot(index)}
+                        aria-label={`Remove availability slot ${index + 1}`}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" className="btn-secondary" onClick={addAvailabilitySlot}>
+                  <Plus size={16} /> Add time slot
+                </button>
+                <button type="submit" className="btn-primary" disabled={savingAvailability}>
+                  {savingAvailability ? "Saving..." : "Save availability"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
 
       <section className="mt-6">
         <div className="mb-4">

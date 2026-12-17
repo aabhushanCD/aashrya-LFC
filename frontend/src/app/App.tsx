@@ -16,6 +16,7 @@ import ManageVacanciesPage from "@/features/careseeker/pages/ManageVacanciesPage
 import CareseekerVacancyDetailPage from "@/features/careseeker/pages/VacancyDetailPage";
 import EditVacancyPage from "@/features/careseeker/pages/EditVacancyPage";
 import ApplicantsPage from "@/features/careseeker/pages/ApplicantsPage";
+import FindCaretakersPage from "@/features/careseeker/pages/FindCaretakersPage";
 
 import CaretakerDashboardPage from "@/features/caretaker/pages/CaretakerDashboardPage";
 import FindJobsPage from "@/features/caretaker/pages/FindJobsPage";
@@ -27,11 +28,13 @@ import DisputesPage from "@/features/disputes/pages/DisputesPage";
 import DisputeDetailPage from "@/features/disputes/pages/DisputeDetailPage";
 import AgreementsPage from "@/features/agreements/pages/AgreementsPage";
 import AgreementDetailPage from "@/features/agreements/pages/AgreementDetailPage";
+import NotificationsPage from "@/features/notifications/pages/NotificationsPage";
 
 import AdminDashboardPage from "@/features/admin/pages/AdminDashboardPage";
 import ManageUsersPage from "@/features/admin/pages/ManageUsersPage";
 import UserDetailPage from "@/features/admin/pages/UserDetailPage";
 import DocumentReviewPage from "@/features/admin/pages/DocumentReviewPage";
+import AgreementTemplatesPage from "@/features/admin/pages/AgreementTemplatesPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -64,6 +67,7 @@ const App = () => {
           <Route path="vacancies/:id" element={<CareseekerVacancyDetailPage />} />
           <Route path="vacancies/:id/edit" element={<EditVacancyPage />} />
           <Route path="applicants" element={<ApplicantsPage />} />
+          <Route path="caretakers" element={<FindCaretakersPage />} />
           <Route path="agreements" element={<AgreementsPage />} />
           <Route path="disputes" element={<DisputesPage />} />
           <Route path="profile" element={<AccountPage />} />
@@ -109,6 +113,17 @@ const App = () => {
         </Route>
 
         <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<NotificationsPage />} />
+        </Route>
+
+        <Route
           path="/disputes/:disputeId"
           element={
             <ProtectedRoute>
@@ -131,6 +146,7 @@ const App = () => {
           <Route path="manage-user" element={<ManageUsersPage />} />
           <Route path="view-user/:id" element={<UserDetailPage />} />
           <Route path="document-requests" element={<DocumentReviewPage />} />
+          <Route path="templates" element={<AgreementTemplatesPage />} />
           <Route path="disputes" element={<DisputesPage />} />
           <Route path="profile" element={<AccountPage />} />
         </Route>

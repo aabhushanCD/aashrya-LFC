@@ -1,10 +1,21 @@
-from django.urls import path 
-from .views import ReviewCreateAPIView, ReviewUpdateAPIView, ReviewDeleteAPIView, ReviewListAPIView, ReviewDetailAPIView
+from django.urls import path
+
+from .views import (
+    ReviewCreateAPIView,
+    ReviewDeleteAPIView,
+    ReviewDetailAPIView,
+    ReviewListAPIView,
+    ReviewMineAPIView,
+    ReviewUpdateAPIView,
+    ReviewVisibilityUpdateAPIView,
+)
 
 urlpatterns = [
-    path("reviews/", ReviewCreateAPIView.as_view(), name="review-create"),
-    path("reviews/<int:pk>/update", ReviewUpdateAPIView.as_view(), name="review-update"),
-    path("reviews/<int:pk>/delete/", ReviewDeleteAPIView.as_view(), name="review-delete"),
-    path("reviews/user/<int:user_id>/", ReviewListAPIView.as_view(), name="review-list-by-user"),
-    path("reviews/<int:pk>/", ReviewDetailAPIView.as_view(), name="review-detail"),
+    path("", ReviewCreateAPIView.as_view(), name="review-create"),
+    path("mine/", ReviewMineAPIView.as_view(), name="review-mine"),
+    path("visibility/update/", ReviewVisibilityUpdateAPIView.as_view(), name="review-visibility-update"),
+    path("user/<int:user_id>/", ReviewListAPIView.as_view(), name="review-list-by-user"),
+    path("<int:pk>/", ReviewDetailAPIView.as_view(), name="review-detail"),
+    path("<int:pk>/update/", ReviewUpdateAPIView.as_view(), name="review-update"),
+    path("<int:pk>/delete/", ReviewDeleteAPIView.as_view(), name="review-delete"),
 ]

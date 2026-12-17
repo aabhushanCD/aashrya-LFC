@@ -11,11 +11,11 @@ urlpatterns = [
     path('api/search/', include('search.urls')),
     path('api/location/', include('location.urls')),
     path('api/',include('caretakers.urls')),
-    # path('api/reviews/', include('reviews.urls')),
+    path('api/reviews/', include('reviews.urls')),
+    path('api/notifications/', include('notifications.urls')),
     path('api/disputes/', include('disputes.urls')),
     path('', home),
     
-    # path('api/reviews/', include('reviews.urls')),
     path('api/agreement/', include('agreement.urls')),
     
     
