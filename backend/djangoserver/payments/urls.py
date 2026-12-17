@@ -8,11 +8,17 @@ from .views import (
     PaymentRefundView,
     PaymentReleaseView,
     PaymentVerifyView,
+    SandboxCheckoutView,
 )
 
 urlpatterns = [
     path("gateways/", PaymentGatewayListView.as_view(), name="payment-gateways"),
     path("initiate/", PaymentInitiateView.as_view(), name="payment-initiate"),
+    path(
+        "sandbox/checkout/<str:payment_id>/",
+        SandboxCheckoutView.as_view(),
+        name="sandbox-checkout",
+    ),
     path(
         "agreement/<uuid:agreement_id>/",
         AgreementPaymentOverviewView.as_view(),

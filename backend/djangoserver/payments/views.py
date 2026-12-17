@@ -1,4 +1,6 @@
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils.html import escape
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -126,6 +128,80 @@ class PaymentInitiateView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class SandboxCheckoutView(APIView):
+    """Simple local checkout page used by the sandbox payment adapter."""
+
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request, payment_id):
+        payment = get_object_or_404(
+            Payment.objects.select_related("escrow__agreement__vacancy"),
+            payment_id=payment_id,
+            gateway="sandbox",
+        )
+        if payment.status != "pending":
+            return HttpResponse(
+                "This sandbox payment is no longer pending.",
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        payload = payment.gateway_payload or {}
+        return_url = str(payload.get("return_url") or "")
+        cancel_url = str(payload.get("cancel_url") or return_url or "#")
+        if not return_url:
+            return HttpResponse(
+                "Sandbox payment is missing a return URL.",
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        def with_result(url, result):
+            separator = "&" if "?" in url else "?"
+            return f"{url}{separator}sandbox_result={result}"
+
+        success_url = escape(with_result(return_url, "success"))
+        failure_url = escape(with_result(return_url, "failure"))
+        escape_cancel = escape(cancel_url)
+        agreement = payment.escrow.agreement
+        title = escape(agreement.vacancy.title)
+        amount = escape(str(payment.amount))
+
+        html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandbox payment</title>
+  <style>
+    body {{ font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a;
+           display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }}
+    .card {{ background: white; border: 1px solid #e2e8f0; border-radius: 16px;
+             max-width: 440px; width: calc(100% - 32px); padding: 28px; }}
+    h1 {{ margin: 0 0 8px; font-size: 20px; }}
+    p {{ color: #475569; font-size: 14px; line-height: 1.5; }}
+    .amount {{ font-size: 26px; font-weight: 700; margin: 18px 0; color: #0f172a; }}
+    a.button {{ display: block; text-align: center; padding: 11px 14px; border-radius: 10px;
+                text-decoration: none; font-weight: 600; font-size: 14px; margin-top: 10px; }}
+    .success {{ background: #059669; color: white; }}
+    .failure {{ background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }}
+    .cancel {{ color: #64748b; }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sandbox payment</h1>
+    <p>This is a local test checkout. No real money will be charged.</p>
+    <p><strong>{title}</strong></p>
+    <div class="amount">Rs. {amount}</div>
+    <a class="button success" href="{success_url}">Simulate successful payment</a>
+    <a class="button failure" href="{failure_url}">Simulate failed payment</a>
+    <a class="button cancel" href="{escape_cancel}">Cancel and return</a>
+  </div>
+</body>
+</html>"""
+        return HttpResponse(html)
 
 
 class PaymentDetailView(APIView):
