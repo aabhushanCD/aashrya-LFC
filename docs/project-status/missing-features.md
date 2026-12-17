@@ -2,7 +2,7 @@
 
 This list covers functionality that is either absent from the codebase or represented only by models/placeholders. It excludes optional enhancements; items here are gaps relative to the workflows already implied by the application.
 
-Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, escrow work gating, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, email verification, password reset/change, throttling/lockout, password validation, and error boundary work.
+Last verified against the codebase after the reviews, notifications, messaging, payments gateway adapters, escrow work gating, availability, profile photo, admin actions, agreement templates, admin registration, auth refresh/blacklist, email verification, password reset/change, throttling/lockout, API schema/documentation tooling, expanded backend/frontend tests, password validation, and error boundary work.
 
 ## Core marketplace workflow
 
@@ -27,7 +27,6 @@ Last verified against the codebase after the reviews, notifications, messaging, 
 
 | Missing capability | Current state |
 |---|---|
-| API schema/documentation tooling | No OpenAPI/drf-spectacular configuration |
 | Real-time transport | No channels/websocket/SSE setup |
 | Background job processing | No Celery/RQ/scheduler (needed for scheduled review visibility and future async work) |
-| Automated tests | Backend covers marketplace, reviews, notifications, availability, profile photo, admin actions, search, agreement templates, and auth rotation/blacklist; several app test files remain empty stubs. Frontend has a few utility/component tests only |
+| Automated tests | Backend covers marketplace, reviews, notifications, availability, profile photo, admin actions, search, agreement templates, auth, payments, location, vacancy, applications, documents, and schema generation; remaining empty stubs are disputes/services/search.services. Frontend has utility and ErrorBoundary tests (9 tests total) |

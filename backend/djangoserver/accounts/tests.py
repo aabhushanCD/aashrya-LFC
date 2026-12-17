@@ -786,3 +786,23 @@ class LoginProtectionTests(TestCase):
             )
             self.assertEqual(throttled.status_code, 429)
             self.assertIn("detail", throttled.data)
+
+class ApiSchemaTests(TestCase):
+    def test_schema_and_documentation_endpoints(self):
+        cache.clear()
+        client = APIClient()
+        schema = client.get("/api/schema/")
+        self.assertEqual(schema.status_code, 200)
+        content = schema.content.decode("utf-8")
+        self.assertIn("openapi:", content)
+        self.assertIn("/api/auth/login/", content)
+        self.assertIn("/api/payments/initiate/", content)
+        self.assertIn("cookieAuth", content)
+
+        swagger = client.get("/api/schema/swagger-ui/")
+        self.assertEqual(swagger.status_code, 200)
+        self.assertIn(b"swagger", swagger.content.lower())
+
+        redoc = client.get("/api/schema/redoc/")
+        self.assertEqual(redoc.status_code, 200)
+        self.assertIn(b"redoc", redoc.content.lower())
