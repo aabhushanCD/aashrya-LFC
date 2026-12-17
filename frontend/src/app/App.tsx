@@ -29,6 +29,7 @@ import DisputeDetailPage from "@/features/disputes/pages/DisputeDetailPage";
 import AgreementsPage from "@/features/agreements/pages/AgreementsPage";
 import AgreementDetailPage from "@/features/agreements/pages/AgreementDetailPage";
 import NotificationsPage from "@/features/notifications/pages/NotificationsPage";
+import PaymentResultPage from "@/features/payments/pages/PaymentResultPage";
 
 import AdminDashboardPage from "@/features/admin/pages/AdminDashboardPage";
 import ManageUsersPage from "@/features/admin/pages/ManageUsersPage";
@@ -110,6 +111,17 @@ const App = () => {
           }
         >
           <Route index element={<AgreementDetailPage />} />
+        </Route>
+
+        <Route
+          path="/payments/result/:paymentId"
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<PaymentResultPage />} />
         </Route>
 
         <Route

@@ -1,0 +1,59 @@
+# Payment Gateways
+
+Payments use a pluggable adapter architecture under `backend/djangoserver/payments/gateways/`.
+
+## Supported providers
+
+| Provider | Code | Methods | Redirect flow |
+|---|---|---|---|
+| Khalti | `khalti` | `khalti_wallet`, `ebanking` | Redirect URL from ePayment initiate API |
+| eSewa | `esewa` | `esewa_wallet` | Signed form POST (`form_url` + `form_fields`) |
+| Stripe | `stripe` | `card` | Redirect URL to Stripe Checkout |
+
+Providers can be enabled/disabled independently and new providers can be added without changing payment models or API views.
+
+## Architecture
+
+- `payments/gateways/base.py` — `PaymentGateway` contract, result dataclasses, and `PaymentGatewayError`.
+- `payments/gateways/registry.py` — maps provider codes to adapter classes; reads `settings.PAYMENT_GATEWAYS`.
+- `payments/gateways/{khalti,esewa,stripe}.py` — provider-specific adapters.
+- `payments/services.py` — provider-agnostic escrow and payment state transitions (`initiate_payment`, `verify_payment`, `release_payment`, `refund_payment`).
+- `payments/views.py` / `payments/urls.py` — REST endpoints.
+
+Each adapter implements:
+
+- `initiate(payment, escrow, agreement, return_url, cancel_url)` -> redirect URL or form POST details.
+- `verify(payment, data)` -> normalized `completed` / `pending` / `failed` result plus provider references.
+- `refund(payment, amount, reason)` -> optional; raises unsupported when the provider has no API refund flow.
+
+## Adding a provider
+
+1. Create an adapter in `payments/gateways/<code>.py` subclassing `PaymentGateway`.
+2. Define `code`, `name`, `methods`, and `required_config_keys()`.
+3. Implement `initiate`, `verify`, and optionally `refund`.
+4. Register the class in `GATEWAY_CLASSES` in `payments/gateways/registry.py`.
+5. Add its config entry to `PAYMENT_GATEWAYS` in `djangoserver/settings.py` and document env vars in `.env.example`.
+6. Add adapter/API tests under `payments/tests.py` mocking provider HTTP calls.
+
+## Configuration
+
+Environment variables (see `backend/djangoserver/.env.example`):
+
+- `KHALTI_ENABLED`, `KHALTI_SECRET_KEY`, `KHALTI_BASE_URL`
+- `ESEWA_ENABLED`, `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_FORM_URL`, `ESEWA_STATUS_URL`
+- `STRIPE_ENABLED`, `STRIPE_SECRET_KEY`, `STRIPE_CURRENCY`, `STRIPE_API_BASE`
+- `PAYMENT_PLATFORM_FEE_PERCENT` (default `0`)
+
+`GET /api/payments/gateways/` returns only enabled providers with their methods and whether required credentials are configured. Unconfigured providers are shown in the UI as disabled.
+
+## API endpoints
+
+- `GET /api/payments/gateways/` — list enabled providers and methods.
+- `POST /api/payments/initiate/` — start a payment for an active agreement (`agreement_id`, `gateway`, `method`, `return_url`, `cancel_url`).
+- `GET /api/payments/agreement/<agreement_id>/` — escrow + payment history for participants.
+- `GET /api/payments/<payment_id>/` — payment detail for participants/admin.
+- `POST /api/payments/<payment_id>/verify/` — verify with provider and update payment/escrow state.
+- `POST /api/payments/<payment_id>/release/` — careseeker/admin releases completed escrow.
+- `POST /api/payments/<payment_id>/refund/` — admin refunds completed, unreleased payment.
+
+The frontend redirects provider callbacks to `/payments/result/:paymentId`, which calls the verify endpoint with the callback query parameters.
