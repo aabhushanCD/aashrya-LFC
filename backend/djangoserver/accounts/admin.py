@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AdminActionLog, Availability, CareRequest, User
+from .models import AdminActionLog, Availability, User
 
 
 @admin.register(User)
@@ -17,13 +17,6 @@ class AvailabilityAdmin(admin.ModelAdmin):
     list_display = ("caretaker", "day_of_week", "start_time", "end_time")
     list_filter = ("day_of_week",)
     search_fields = ("caretaker__user__name",)
-
-
-@admin.register(CareRequest)
-class CareRequestAdmin(admin.ModelAdmin):
-    list_display = ("request_id", "vendor", "care_type", "status", "start_date", "end_date")
-    list_filter = ("care_type", "status")
-    search_fields = ("vendor__name", "description")
 
 
 @admin.register(AdminActionLog)

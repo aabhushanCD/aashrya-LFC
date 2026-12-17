@@ -246,43 +246,6 @@ class Location(models.Model):
         return f"{self.user.name} - {self.address}"
 
 
-# ==================== CARE REQUESTS ====================
-
-class CareRequest(models.Model):
-    """Care service requests from vendors"""
-    
-    CARE_TYPES = (
-        ('elder_care', 'Elder Care'),
-        ('child_care', 'Child Care'),
-        ('disabled_care', 'Disabled Care'),
-        ('pet_care', 'Pet Care'),
-        ('other', 'Other'),
-    )
-    
-    STATUS_CHOICES = (
-        ('pending', 'Pending'),
-        ('accepted', 'Accepted'),
-        ('rejected', 'Rejected'),
-        ('completed', 'Completed'),
-        ('cancelled', 'Cancelled'),
-    )
-    
-    request_id = models.CharField( primary_key=True, default=uuid.uuid4, editable=False)
-    vendor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='care_requests')
-    care_type = models.CharField(max_length=50, choices=CARE_TYPES)
-    description = models.TextField()
-    start_date = models.DateTimeField()
-    end_date = models.DateTimeField()
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    
-    class Meta:
-        db_table = 'care_requests'
-        ordering = ['-start_date']
-    
-    def __str__(self):
-        return f"Request {self.request_id} by {self.vendor.name}"
-
-
 # # ==================== AGREEMENTS ====================
 
 # class Agreement(models.Model):

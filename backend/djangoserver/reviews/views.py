@@ -1,4 +1,9 @@
+import json
+import time
+
+from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.http import StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -305,3 +310,65 @@ class ReviewVisibilityUpdateAPIView(APIView):
             {"detail": "Review visibility updated successfully."},
             status=status.HTTP_200_OK,
         )
+
+
+class AgreementMessageStreamView(APIView):
+    """Server-Sent Events stream signaling new messages in an agreement thread."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, agreement_id):
+        agreement = get_object_or_404(
+            Agreement.objects.select_related("caretaker__user", "careseeker"),
+            agreement_id=agreement_id,
+        )
+        participant_ids = {agreement.careseeker_id, agreement.caretaker.user_id}
+        if request.user.id not in participant_ids:
+            return Response(
+                {"error": "You are not a participant in this agreement."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        max_seconds = float(getattr(settings, "SSE_MAX_DURATION_SECONDS", 55))
+        interval = float(getattr(settings, "SSE_POLL_INTERVAL_SECONDS", 5))
+
+        def event_stream():
+            last_seen = None
+            started = time.monotonic()
+            while True:
+                messages = Message.objects.filter(agreement=agreement)
+                count = messages.count()
+                latest = (
+                    messages.order_by("-sent_at")
+                    .values_list("message_id", "sent_at")
+                    .first()
+                )
+                signature = (
+                    count,
+                    str(latest[0]) if latest else None,
+                    latest[1].isoformat() if latest and latest[1] else None,
+                )
+                if signature != last_seen:
+                    last_seen = signature
+                    yield (
+                        "event: update\ndata: "
+                        + json.dumps(
+                            {
+                                "count": count,
+                                "last_message_id": signature[1],
+                            }
+                        )
+                        + "\n\n"
+                    )
+                if time.monotonic() - started >= max_seconds:
+                    break
+                yield ": heartbeat\n\n"
+                time.sleep(interval)
+
+        response = StreamingHttpResponse(
+            event_stream(),
+            content_type="text/event-stream",
+        )
+        response["Cache-Control"] = "no-cache"
+        response["X-Accel-Buffering"] = "no"
+        return response
