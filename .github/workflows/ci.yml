@@ -91,7 +91,7 @@ jobs:
           VITE_API_BASE_URL: http://localhost:8000/api/
         run: npm run build
       - name: Upload frontend build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend/dist
