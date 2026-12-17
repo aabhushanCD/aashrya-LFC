@@ -344,3 +344,217 @@ def refund_payment(*, payment, user, reason: str = ""):
         f'Payment for "{agreement.vacancy.title}" was refunded by an administrator.',
     )
     return payment
+
+
+# ==================== EARNINGS & PAYOUTS ====================
+
+PAYOUT_METHODS = {"bank_transfer", "esewa", "khalti"}
+
+
+def get_or_create_caretaker_profile(user):
+    from caretakers.models import UserProfile
+
+    profile, _ = UserProfile.objects.get_or_create(
+        user=user,
+        defaults={"hourly_rate": 0},
+    )
+    return profile
+
+
+def caretaker_earnings(profile):
+    from .models import PayoutRequest
+
+    completed_payments = list(
+        Payment.objects.filter(
+            escrow__agreement__caretaker=profile,
+            status="completed",
+        ).select_related(
+            "escrow",
+            "escrow__agreement",
+            "escrow__agreement__vacancy",
+        )
+    )
+    released_payments = [
+        payment
+        for payment in completed_payments
+        if payment.escrow.escrow_status == "released"
+    ]
+    held_payments = [
+        payment
+        for payment in completed_payments
+        if payment.escrow.escrow_status in {"held", "disputed"}
+    ]
+
+    released_total = sum(
+        (payment.amount for payment in released_payments),
+        Decimal("0.00"),
+    )
+    held_total = sum(
+        (payment.amount for payment in held_payments),
+        Decimal("0.00"),
+    )
+
+    payouts = list(
+        PayoutRequest.objects.filter(caretaker=profile)
+        .select_related("processed_by")
+        .order_by("-requested_at")
+    )
+    pending_payouts = [
+        payout for payout in payouts if payout.status in {"requested", "processing"}
+    ]
+    pending_total = sum((payout.amount for payout in pending_payouts), Decimal("0.00"))
+    paid_total = sum(
+        (payout.amount for payout in payouts if payout.status == "paid"),
+        Decimal("0.00"),
+    )
+    available = released_total - pending_total - paid_total
+    if available < Decimal("0.00"):
+        available = Decimal("0.00")
+
+    return {
+        "released_total": released_total,
+        "held_total": held_total,
+        "pending_total": pending_total,
+        "paid_total": paid_total,
+        "available_balance": available,
+        "released_payments": released_payments,
+        "held_payments": held_payments,
+        "payouts": payouts,
+    }
+
+
+def request_payout(*, user, amount, method, account_name, account_number):
+    from .models import PayoutRequest
+
+    if getattr(user, "role", None) != "caretaker":
+        raise PaymentGatewayError(
+            "Only caretakers can request payouts.",
+            status_code=403,
+        )
+
+    try:
+        payout_amount = Decimal(str(amount)).quantize(Decimal("0.01"))
+    except Exception as exc:
+        raise PaymentGatewayError("Enter a valid payout amount.", status_code=400) from exc
+    if payout_amount <= Decimal("0.00"):
+        raise PaymentGatewayError("Payout amount must be greater than zero.", status_code=400)
+
+    method = (method or "").strip().lower()
+    if method not in PAYOUT_METHODS:
+        raise PaymentGatewayError("Unsupported payout method.", status_code=400)
+
+    account_name = (account_name or "").strip()
+    account_number = (account_number or "").strip()
+    if not account_name or not account_number:
+        raise PaymentGatewayError(
+            "Account name and account number are required.",
+            status_code=400,
+        )
+    if len(account_name) > 120 or len(account_number) > 80:
+        raise PaymentGatewayError("Account details are too long.", status_code=400)
+
+    profile = get_or_create_caretaker_profile(user)
+    summary = caretaker_earnings(profile)
+    if payout_amount > summary["available_balance"]:
+        raise PaymentGatewayError(
+            f"Amount exceeds available balance of Rs. {summary['available_balance']}.",
+            status_code=400,
+        )
+
+    payout = PayoutRequest.objects.create(
+        caretaker=profile,
+        amount=payout_amount,
+        method=method,
+        account_name=account_name,
+        account_number=account_number,
+    )
+    notify_admins(
+        f"New payout request of Rs. {payout.amount} from {user.name} via {method}."
+    )
+    return payout
+
+
+def process_payout(*, payout, admin_user, status, note="", rejection_reason=""):
+    if not is_admin(admin_user):
+        raise PaymentGatewayError("Only admins can process payouts.", status_code=403)
+    if status not in {"processing", "paid", "rejected"}:
+        raise PaymentGatewayError("Invalid payout status.", status_code=400)
+    if payout.status in {"paid", "rejected"}:
+        raise PaymentGatewayError(
+            "This payout request has already been finalised.",
+            status_code=400,
+        )
+    if payout.status == status:
+        raise PaymentGatewayError(
+            "Payout request is already in this state.",
+            status_code=400,
+        )
+
+    note = (note or "").strip()
+    rejection_reason = (rejection_reason or "").strip()
+    caretaker_user = payout.caretaker.user
+
+    if status == "rejected":
+        reason = rejection_reason or note or "Rejected by administrator."
+        payout.status = "rejected"
+        payout.rejection_reason = reason
+        payout.note = note
+        payout.processed_at = timezone.now()
+        payout.processed_by = admin_user
+        payout.save(
+            update_fields=[
+                "status",
+                "rejection_reason",
+                "note",
+                "processed_at",
+                "processed_by",
+                "updated_at",
+            ]
+        )
+        AdminActionLog.objects.create(
+            admin=admin_user,
+            action_type="payout_rejected",
+            target_entity=str(payout.payout_id),
+        )
+        notify(
+            caretaker_user,
+            f"Your payout request for Rs. {payout.amount} was rejected: {reason}",
+        )
+        return payout
+
+    if status == "processing":
+        payout.status = "processing"
+        payout.note = note
+        payout.processed_by = admin_user
+        payout.save(
+            update_fields=["status", "note", "processed_by", "updated_at"]
+        )
+        notify(
+            caretaker_user,
+            f"Your payout request for Rs. {payout.amount} is being processed.",
+        )
+        return payout
+
+    payout.status = "paid"
+    payout.note = note
+    payout.processed_at = timezone.now()
+    payout.processed_by = admin_user
+    payout.save(
+        update_fields=[
+            "status",
+            "note",
+            "processed_at",
+            "processed_by",
+            "updated_at",
+        ]
+    )
+    AdminActionLog.objects.create(
+        admin=admin_user,
+        action_type="payout_paid",
+        target_entity=str(payout.payout_id),
+    )
+    notify(
+        caretaker_user,
+        f"Your payout of Rs. {payout.amount} has been marked paid.",
+    )
+    return payout
