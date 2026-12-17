@@ -65,14 +65,39 @@ INSTALLED_APPS = [
 ]
 
 REST_FRAMEWORK = {
-     "DEFAULT_AUTHENTICATION_CLASSES": (
+    "DEFAULT_AUTHENTICATION_CLASSES": (
         "accounts.authentication.CookieJWTAuthentication",
     ),
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.getenv("THROTTLE_ANON_RATE", "300/min"),
+        "user": os.getenv("THROTTLE_USER_RATE", "1200/hour"),
+        "login": os.getenv("THROTTLE_LOGIN_RATE", "10/min"),
+        "register": os.getenv("THROTTLE_REGISTER_RATE", "5/min"),
+        "password_reset": os.getenv("THROTTLE_PASSWORD_RESET_RATE", "5/hour"),
+        "resend_verification": os.getenv("THROTTLE_RESEND_VERIFICATION_RATE", "18/hour"),
+        "verify_email": os.getenv("THROTTLE_VERIFY_EMAIL_RATE", "20/min"),
+        "change_password": os.getenv("THROTTLE_CHANGE_PASSWORD_RATE", "10/hour"),
+    },
 }
-#     'DEFAULT_AUTHENTICATION_CLASSES': (
-#         'rest_framework_simplejwt.authentication.JWTAuthentication',
-#     ),
-# }
+
+CACHES = {
+    "default": {
+        "BACKEND": os.getenv(
+            "CACHE_BACKEND",
+            "django.core.cache.backends.locmem.LocMemCache",
+        ),
+        "LOCATION": os.getenv("CACHE_LOCATION", "aashrya-cache"),
+    }
+}
+if os.getenv("REDIS_URL"):
+    CACHES["default"] = {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.getenv("REDIS_URL"),
+    }
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
@@ -186,6 +211,20 @@ CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
 
 
 AUTH_USER_MODEL = 'accounts.User'
+
+# ==================== AUTH / EMAIL ====================
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+RESEND_API_URL = os.getenv("RESEND_API_URL", "https://api.resend.com/emails")
+EMAIL_FROM = os.getenv("EMAIL_FROM", "Aashrya <onboarding@resend.dev>")
+EMAIL_VERIFICATION_MAX_AGE = int(
+    os.getenv("EMAIL_VERIFICATION_MAX_AGE", str(60 * 60 * 24 * 3))
+)
+PASSWORD_RESET_TIMEOUT = int(os.getenv("PASSWORD_RESET_TIMEOUT", str(60 * 60)))
+
+LOGIN_MAX_FAILED_ATTEMPTS = int(os.getenv("LOGIN_MAX_FAILED_ATTEMPTS", "5"))
+LOGIN_LOCKOUT_SECONDS = int(os.getenv("LOGIN_LOCKOUT_SECONDS", "900"))
+LOGIN_FAILURE_WINDOW_SECONDS = int(os.getenv("LOGIN_FAILURE_WINDOW_SECONDS", "900"))
 
 # ==================== PAYMENTS ====================
 PAYMENT_PLATFORM_FEE_PERCENT = float(os.getenv("PAYMENT_PLATFORM_FEE_PERCENT", "0"))

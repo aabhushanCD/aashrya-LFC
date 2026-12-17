@@ -32,7 +32,7 @@ interface SignUpForm {
 }
 
 function SignUpPage() {
-  const { user, loading: authLoading, login } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialRole: SignUpRole = searchParams.get("role") === "caretaker" ? "caretaker" : "careseeker";
@@ -77,13 +77,16 @@ function SignUpPage() {
     if (Object.keys(nextErrors).length) return;
 
     setSubmitting(true);
-    const credentials = { phone: form.phone.trim(), password: form.password };
     try {
       await authService.register({
         ...form,
         name: form.name.trim(),
-        phone: credentials.phone,
+        phone: form.phone.trim(),
         email: form.email.trim(),
+      });
+      toast.success("Account created. Check your email to verify your account.");
+      navigate(`/check-email?email=${encodeURIComponent(form.email.trim())}`, {
+        replace: true,
       });
     } catch (error) {
       const fieldErrors = getFieldErrors(error);
@@ -94,17 +97,6 @@ function SignUpPage() {
           form: getErrorMessage(error, "Registration failed. Please try again."),
         });
       }
-      setSubmitting(false);
-      return;
-    }
-
-    try {
-      const signedInUser = await login(credentials);
-      toast.success("Your account is ready.");
-      navigate(roleHome(signedInUser.role), { replace: true });
-    } catch {
-      toast.success("Account created. Please sign in to continue.");
-      navigate("/sign-in", { replace: true });
     } finally {
       setSubmitting(false);
     }

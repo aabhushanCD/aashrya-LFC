@@ -7,6 +7,7 @@ export interface AuthUser {
   email: string;
   phone: string;
   role: UserRole;
+  email_verified?: boolean;
   avatar_url?: string | null;
 }
 
