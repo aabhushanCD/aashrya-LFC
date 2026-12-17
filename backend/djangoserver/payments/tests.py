@@ -21,6 +21,7 @@ from payments.gateways.base import (
 )
 from payments.gateways.esewa import EsewaGateway
 from payments.gateways.khalti import KhaltiGateway
+from payments.gateways.sandbox import SandboxGateway
 from payments.gateways.stripe import StripeGateway
 from payments.models import EscrowTransaction, Payment
 from vacancy.models import Vacancy
@@ -311,6 +312,42 @@ class PaymentGatewayAdapterTests(TestCase):
         self.assertTrue(refunded.success)
         self.assertEqual(refunded.provider_reference, "re_test_1")
 
+    def test_sandbox_gateway_flow(self):
+        gateway = SandboxGateway({"base_url": "http://backend.test"})
+        result = gateway.initiate(
+            payment=self.payment,
+            escrow=self.escrow,
+            agreement=self.agreement,
+            return_url="http://front/payments/result/pid",
+            cancel_url="http://front/agreements/1",
+        )
+        self.assertEqual(
+            result.redirect_url,
+            f"http://backend.test/api/payments/sandbox/checkout/{self.payment.payment_id}/",
+        )
+        self.assertEqual(result.payload["return_url"], "http://front/payments/result/pid")
+        self.assertEqual(result.payload["cancel_url"], "http://front/agreements/1")
+
+        success = gateway.verify(payment=self.payment, data={"sandbox_result": "success"})
+        self.assertTrue(success.success)
+        self.assertEqual(success.status, "completed")
+        self.assertEqual(
+            success.provider_reference,
+            f"sandbox_ref_{self.payment.payment_id}",
+        )
+
+        failure = gateway.verify(payment=self.payment, data={"sandbox_result": "failure"})
+        self.assertFalse(failure.success)
+        self.assertEqual(failure.status, "failed")
+
+        pending = gateway.verify(payment=self.payment, data={})
+        self.assertFalse(pending.success)
+        self.assertEqual(pending.status, "pending")
+
+        refunded = gateway.refund(payment=self.payment, reason="Test")
+        self.assertTrue(refunded.success)
+        self.assertEqual(refunded.status, "refunded")
+
 
 @override_settings(
     PAYMENT_GATEWAYS={
@@ -399,6 +436,30 @@ class PaymentApiTests(TestCase):
         }
         payload.update(overrides)
         return payload
+
+    def test_sandbox_checkout_page(self):
+        escrow = EscrowTransaction.objects.create(
+            agreement=self.agreement,
+            total_amount=Decimal("15000.00"),
+            platform_fee=Decimal("0.00"),
+        )
+        payment = Payment.objects.create(
+            escrow=escrow,
+            gateway="sandbox",
+            payment_method="sandbox",
+            amount=Decimal("15000.00"),
+            status="pending",
+            gateway_payload={
+                "return_url": f"http://localhost:5173/payments/result/{escrow.agreement_id}",
+                "cancel_url": "http://localhost:5173/agreements/back",
+            },
+        )
+        response = APIClient().get(f"/api/payments/sandbox/checkout/{payment.payment_id}/")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn("Simulate successful payment", content)
+        self.assertIn("sandbox_result=success", content)
+        self.assertIn("sandbox_result=failure", content)
 
     def test_gateway_listing(self):
         response = self.seeker_client.get("/api/payments/gateways/")

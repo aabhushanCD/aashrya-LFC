@@ -6,6 +6,7 @@ Payments use a pluggable adapter architecture under `backend/djangoserver/paymen
 
 | Provider | Code | Methods | Redirect flow |
 |---|---|---|---|
+| Sandbox (local test mode) | `sandbox` | `sandbox` | Backend `/api/payments/sandbox/checkout/<payment_id>/` page, no external network |
 | Khalti | `khalti` | `khalti_wallet`, `ebanking` | Redirect URL from ePayment initiate API |
 | eSewa | `esewa` | `esewa_wallet` | Signed form POST (`form_url` + `form_fields`) |
 | Stripe | `stripe` | `card` | Redirect URL to Stripe Checkout |
@@ -39,8 +40,10 @@ Each adapter implements:
 
 Environment variables (see `backend/djangoserver/.env.example`):
 
+- `SANDBOX_PAYMENT_ENABLED` (defaults to `DEBUG`), `SANDBOX_BACKEND_BASE_URL` (default `http://localhost:8000`)
 - `KHALTI_ENABLED`, `KHALTI_SECRET_KEY`, `KHALTI_BASE_URL`
 - `ESEWA_ENABLED`, `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_FORM_URL`, `ESEWA_STATUS_URL`
+  - Note: eSewa's test host `rc-epay.esewa.com.np` is sometimes unreachable; use the Sandbox gateway for local testing when it is unavailable.
 - `STRIPE_ENABLED`, `STRIPE_SECRET_KEY`, `STRIPE_CURRENCY`, `STRIPE_API_BASE`
 - `PAYMENT_PLATFORM_FEE_PERCENT` (default `0`)
 

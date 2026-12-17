@@ -3,11 +3,12 @@ from django.conf import settings
 from .base import PaymentGatewayError
 from .esewa import EsewaGateway
 from .khalti import KhaltiGateway
+from .sandbox import SandboxGateway
 from .stripe import StripeGateway
 
 GATEWAY_CLASSES = {
     gateway.code: gateway
-    for gateway in (KhaltiGateway, EsewaGateway, StripeGateway)
+    for gateway in (SandboxGateway, KhaltiGateway, EsewaGateway, StripeGateway)
 }
 
 

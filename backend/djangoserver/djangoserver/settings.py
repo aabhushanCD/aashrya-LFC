@@ -191,6 +191,10 @@ AUTH_USER_MODEL = 'accounts.User'
 PAYMENT_PLATFORM_FEE_PERCENT = float(os.getenv("PAYMENT_PLATFORM_FEE_PERCENT", "0"))
 
 PAYMENT_GATEWAYS = {
+    "sandbox": {
+        "enabled": env_bool("SANDBOX_PAYMENT_ENABLED", DEBUG),
+        "base_url": os.getenv("SANDBOX_BACKEND_BASE_URL", "http://localhost:8000"),
+    },
     "khalti": {
         "enabled": env_bool("KHALTI_ENABLED", True),
         "secret_key": os.getenv("KHALTI_SECRET_KEY", ""),
