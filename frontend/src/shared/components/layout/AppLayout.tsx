@@ -37,7 +37,7 @@ function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background text-foreground">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
@@ -46,25 +46,25 @@ function AppLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-border bg-card transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-border px-5">
           <NavLink to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Heart size={18} fill="currentColor" />
             </span>
             <span>
-              <span className="block text-lg font-bold leading-none text-slate-900">Aashrya</span>
-              <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              <span className="block text-lg font-bold leading-none text-foreground">Aashrya</span>
+              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Care marketplace
               </span>
             </span>
           </NavLink>
           <button
             type="button"
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-2 text-muted-foreground hover:bg-muted lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close navigation"
           >
@@ -73,11 +73,11 @@ function AppLayout() {
         </div>
 
         <div className="px-4 pt-5">
-          <div className="rounded-xl bg-blue-50 px-3.5 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-500">
+          <div className="rounded-xl bg-primary/10 px-3.5 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
               Signed in as
             </p>
-            <p className="mt-0.5 text-sm font-semibold text-blue-900">{roleLabel(role)}</p>
+            <p className="mt-0.5 text-sm font-semibold text-foreground">{roleLabel(role)}</p>
           </div>
         </div>
 
@@ -101,31 +101,31 @@ function AppLayout() {
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-4">
-          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+        <div className="border-t border-border p-4">
+          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
             <Avatar name={user?.name} size="sm" src={user?.avatar_url} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
-              <p className="truncate text-xs text-slate-500">{user?.phone}</p>
+              <p className="truncate text-sm font-semibold text-foreground">{user?.name}</p>
+              <p className="truncate text-xs text-muted-foreground">{user?.phone}</p>
             </div>
           </div>
         </div>
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-72">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-xl p-2 text-muted-foreground hover:bg-muted lg:hidden"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation"
             >
               <Menu size={20} />
             </button>
             <div>
-              <p className="text-sm font-semibold text-slate-900">{activeLabel}</p>
-              <p className="hidden text-xs text-slate-500 sm:block">
+              <p className="text-sm font-semibold text-foreground">{activeLabel}</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">
                 Welcome back, {user?.name?.split(" ")[0]}
               </p>
             </div>
@@ -137,36 +137,36 @@ function AppLayout() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((value) => !value)}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm hover:bg-slate-50"
+                className="flex items-center gap-2 rounded-xl border border-border bg-card px-2.5 py-2 text-sm hover:bg-muted"
                 aria-expanded={menuOpen}
               >
                 <Avatar name={user?.name} size="sm" src={user?.avatar_url} />
-                <span className="hidden max-w-32 truncate font-medium text-slate-700 sm:block">
+                <span className="hidden max-w-32 truncate font-medium text-foreground sm:block">
                   {user?.name}
                 </span>
-                <ChevronDown size={16} className="text-slate-400" />
+                <ChevronDown size={16} className="text-muted-foreground" />
               </button>
 
               {menuOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-                  <div className="absolute right-0 z-20 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  <div className="absolute right-0 z-20 mt-2 w-60 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-xl">
                     <div className="px-3 py-2">
-                      <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
-                      <p className="truncate text-xs text-slate-500">{user?.email}</p>
+                      <p className="truncate text-sm font-semibold text-foreground">{user?.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
                     </div>
-                    <div className="my-1 border-t border-slate-100" />
+                    <div className="my-1 border-t border-border" />
                     <Link
                       to={`/users/${user?.id}`}
                       onClick={closeNavigation}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
                     >
                       <UserRound size={16} /> View my profile
                     </Link>
                     <button
                       type="button"
                       onClick={() => { closeNavigation(); handleLogout(); }}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                     >
                       <LogOut size={16} /> Sign out
                     </button>

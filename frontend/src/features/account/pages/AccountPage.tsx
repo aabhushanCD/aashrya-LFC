@@ -11,6 +11,7 @@ import {
 } from "@/shared/components/ui";
 import AvatarUpload from "@/features/profile/components/AvatarUpload";
 import ChangePasswordSection from "@/features/account/components/ChangePasswordSection";
+import AppearanceSettingsCard from "@/features/settings/components/AppearanceSettingsCard";
 import { profileService } from "@/features/profile/services/profileService";
 import { locationService } from "@/features/location/services/locationService";
 import LocationForm from "@/features/location/components/LocationForm";
@@ -66,8 +67,8 @@ function AccountPage() {
         <section className="card p-6">
           <div className="flex items-center gap-4">
             <div className="min-w-0">
-              <h2 className="truncate text-lg font-semibold text-slate-900">{account.name}</h2>
-              <p className="text-sm text-slate-500">{roleLabel(account.role)}</p>
+              <h2 className="truncate text-lg font-semibold text-foreground">{account.name}</h2>
+              <p className="text-sm text-muted-foreground">{roleLabel(account.role)}</p>
             </div>
           </div>
           <div className="mt-4">
@@ -76,18 +77,18 @@ function AccountPage() {
 
           <dl className="mt-6 space-y-4 text-sm">
             <div className="flex items-center gap-3">
-              <Phone size={16} className="text-slate-400" />
-              <dt className="w-16 shrink-0 text-slate-500">Phone</dt>
-              <dd className="font-medium text-slate-800">{account.phone}</dd>
+              <Phone size={16} className="text-muted-foreground" />
+              <dt className="w-16 shrink-0 text-muted-foreground">Phone</dt>
+              <dd className="font-medium text-foreground">{account.phone}</dd>
             </div>
             <div className="flex items-center gap-3">
-              <Mail size={16} className="text-slate-400" />
-              <dt className="w-16 shrink-0 text-slate-500">Email</dt>
-              <dd className="truncate font-medium text-slate-800">{account.email}</dd>
+              <Mail size={16} className="text-muted-foreground" />
+              <dt className="w-16 shrink-0 text-muted-foreground">Email</dt>
+              <dd className="truncate font-medium text-foreground">{account.email}</dd>
             </div>
             <div className="flex items-center gap-3">
-              <Mail size={16} className="text-slate-400" />
-              <dt className="w-16 shrink-0 text-slate-500">Email status</dt>
+              <Mail size={16} className="text-muted-foreground" />
+              <dt className="w-16 shrink-0 text-muted-foreground">Email status</dt>
               <dd>
                 <StatusBadge
                   status={account.email_verified === false ? "pending" : "verified"}
@@ -96,26 +97,26 @@ function AccountPage() {
               </dd>
             </div>
             <div className="flex items-center gap-3">
-              <ShieldCheck size={16} className="text-slate-400" />
-              <dt className="w-16 shrink-0 text-slate-500">Account</dt>
+              <ShieldCheck size={16} className="text-muted-foreground" />
+              <dt className="w-16 shrink-0 text-muted-foreground">Account</dt>
               <dd><StatusBadge status={account.status} /></dd>
             </div>
             <div className="flex items-center gap-3">
-              <UserRound size={16} className="text-slate-400" />
-              <dt className="w-16 shrink-0 text-slate-500">Role</dt>
-              <dd className="font-medium capitalize text-slate-800">{account.role}</dd>
+              <UserRound size={16} className="text-muted-foreground" />
+              <dt className="w-16 shrink-0 text-muted-foreground">Role</dt>
+              <dd className="font-medium capitalize text-foreground">{account.role}</dd>
             </div>
           </dl>
         </section>
 
         <section className="card p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <MapPin size={19} />
             </span>
             <div>
-              <h2 className="font-semibold text-slate-900">Your location</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <h2 className="font-semibold text-foreground">Your location</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Used for distance-based caretaker search when available.
               </p>
             </div>
@@ -134,6 +135,10 @@ function AccountPage() {
       </div>
 
       <div className="mt-6">
+        <AppearanceSettingsCard />
+      </div>
+
+      <div className="mt-6">
         <ChangePasswordSection />
       </div>
     </div>
@@ -141,3 +146,4 @@ function AccountPage() {
 }
 
 export default AccountPage;
+

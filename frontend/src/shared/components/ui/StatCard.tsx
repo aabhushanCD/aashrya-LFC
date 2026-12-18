@@ -4,12 +4,12 @@ import type { ReactNode } from "react";
 type StatTone = "blue" | "emerald" | "amber" | "violet" | "rose" | "slate";
 
 const toneStyles: Record<StatTone, string> = {
-  blue: "bg-blue-50 text-blue-600",
-  emerald: "bg-emerald-50 text-emerald-600",
-  amber: "bg-amber-50 text-amber-600",
-  violet: "bg-violet-50 text-violet-600",
-  rose: "bg-rose-50 text-rose-600",
-  slate: "bg-slate-100 text-slate-600",
+  blue: "bg-primary/10 text-primary",
+  emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  violet: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+  rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+  slate: "bg-muted text-muted-foreground",
 };
 
 interface StatCardProps {
@@ -25,9 +25,9 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "blue" }: Stat
     <div className="card p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{value}</p>
-          {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">{value}</p>
+          {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
         </div>
         {Icon && (
           <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${toneStyles[tone]}`}>

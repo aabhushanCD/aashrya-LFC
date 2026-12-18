@@ -23,6 +23,7 @@ import {
 } from "@/shared/components/ui";
 import { profileService } from "@/features/profile/services/profileService";
 import AvatarUpload from "@/features/profile/components/AvatarUpload";
+import AppearanceSettingsCard from "@/features/settings/components/AppearanceSettingsCard";
 import { locationService } from "@/features/location/services/locationService";
 import LocationForm from "@/features/location/components/LocationForm";
 import { getErrorMessage } from "@/shared/utils/errors";
@@ -291,7 +292,7 @@ function CaretakerProfilePage() {
         description="A complete, verified profile helps careseekers feel confident choosing you."
         actions={
           <>
-            <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600">
+            <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-medium text-muted-foreground">
               <BadgeCheck size={16} className={verificationStatus === "verified" ? "text-emerald-500" : "text-amber-500"} />
               Verification: <StatusBadge status={verificationStatus} />
             </span>
@@ -302,6 +303,10 @@ function CaretakerProfilePage() {
         }
       />
 
+      <div className="mb-6">
+        <AppearanceSettingsCard />
+      </div>
+
       <div className="card mb-6 p-5 sm:p-6">
         <AvatarUpload name={account.name} avatarUrl={account.avatar_url} />
       </div>
@@ -309,12 +314,12 @@ function CaretakerProfilePage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="card p-5 sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <UserRound size={19} />
             </span>
             <div>
-              <h2 className="font-semibold text-slate-900">Professional profile</h2>
-              <p className="mt-1 text-sm text-slate-500">Shown to careseekers when you apply to their vacancies.</p>
+              <h2 className="font-semibold text-foreground">Professional profile</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Shown to careseekers when you apply to their vacancies.</p>
             </div>
           </div>
 
@@ -378,8 +383,8 @@ function CaretakerProfilePage() {
               <MapPin size={19} />
             </span>
             <div>
-              <h2 className="font-semibold text-slate-900">Service location</h2>
-              <p className="mt-1 text-sm text-slate-500">Where you are based, used for nearby caretaker search.</p>
+              <h2 className="font-semibold text-foreground">Service location</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Where you are based, used for nearby caretaker search.</p>
             </div>
           </div>
 
@@ -393,8 +398,8 @@ function CaretakerProfilePage() {
             />
           </div>
 
-          <div className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-            <p className="font-semibold text-slate-800">Verification status</p>
+          <div className="mt-6 rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">
+            <p className="font-semibold text-foreground">Verification status</p>
             <p className="mt-1 leading-relaxed">
               Documents are reviewed by an administrator. Once approved, the document status below changes to{" "}
               <span className="font-medium text-emerald-700">approved</span>.
@@ -409,8 +414,8 @@ function CaretakerProfilePage() {
             <Clock size={19} />
           </span>
           <div>
-            <h2 className="font-semibold text-slate-900">Weekly availability</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <h2 className="font-semibold text-foreground">Weekly availability</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               Careseekers use this to find caretakers available on a specific day and time.
             </p>
           </div>
@@ -427,7 +432,7 @@ function CaretakerProfilePage() {
           ) : (
             <form onSubmit={handleAvailabilitySave} className="space-y-4">
               {availabilitySlots.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
+                <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-muted-foreground">
                   No availability added yet. Add your typical working hours so careseekers can find you.
                 </p>
               ) : (
@@ -435,7 +440,7 @@ function CaretakerProfilePage() {
                   {availabilitySlots.map((slot, index) => (
                     <div
                       key={`${index}-${slot.day_of_week}-${slot.start_time}`}
-                      className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-end"
+                      className="grid gap-3 rounded-xl border border-border p-3 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-end"
                     >
                       <div>
                         <label htmlFor={`availability-day-${index}`} className="label">Day</label>
@@ -504,8 +509,8 @@ function CaretakerProfilePage() {
 
       <section className="mt-6">
         <div className="mb-4">
-          <h2 className="text-lg font-semibold text-slate-900">Verification documents</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-foreground">Verification documents</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             Upload PDF, JPG, or PNG files up to 10 MB. You can replace a document at any time; replacements return to pending review.
           </p>
         </div>
@@ -518,23 +523,23 @@ function CaretakerProfilePage() {
               <article key={type.value} className="card flex flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-muted-foreground">
                       <FileText size={18} />
                     </span>
                     <div>
-                      <h3 className="font-semibold text-slate-900">{type.label}</h3>
-                      <p className="mt-0.5 text-xs text-slate-500">{type.hint}</p>
+                      <h3 className="font-semibold text-foreground">{type.label}</h3>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{type.hint}</p>
                     </div>
                   </div>
                   {document && <StatusBadge status={document.status} />}
                 </div>
 
                 {document ? (
-                  <div className="mt-4 rounded-xl bg-slate-50 px-3.5 py-3">
-                    <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                      <FileCheck2 size={16} className="text-slate-400" /> Document uploaded
+                  <div className="mt-4 rounded-xl bg-muted/40 px-3.5 py-3">
+                    <div className="flex items-center gap-2 text-sm font-medium text-foreground/80">
+                      <FileCheck2 size={16} className="text-muted-foreground" /> Document uploaded
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">Uploaded {new Date(document.uploaded_at).toLocaleDateString()}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Uploaded {new Date(document.uploaded_at).toLocaleDateString()}</p>
                     <a
                       href={document.file_url}
                       target="_blank"
@@ -550,7 +555,7 @@ function CaretakerProfilePage() {
                     )}
                   </div>
                 ) : (
-                  <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-3.5 py-4 text-center text-sm text-slate-500">
+                  <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-3.5 py-4 text-center text-sm text-muted-foreground">
                     No document uploaded yet.
                   </p>
                 )}
@@ -604,3 +609,5 @@ function CaretakerProfilePage() {
 }
 
 export default CaretakerProfilePage;
+
+
