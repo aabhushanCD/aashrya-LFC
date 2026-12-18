@@ -126,6 +126,7 @@ SIMPLE_JWT = {
     'AUTH_COOKIE': 'access_token',  # name of access token cookie
     'AUTH_COOKIE_REFRESH': 'refresh_token',  # optional refresh cookie
     'AUTH_COOKIE_SECURE': env_bool("COOKIE_SECURE", not DEBUG),  # True for HTTPS
+    'AUTH_COOKIE_SAMESITE': os.getenv("AUTH_COOKIE_SAMESITE", "Lax"),  # Use "None" for cross-site frontend/backend
     'AUTH_COOKIE_HTTP_ONLY': True,
     'AUTH_COOKIE_PATH': '/',
 }
