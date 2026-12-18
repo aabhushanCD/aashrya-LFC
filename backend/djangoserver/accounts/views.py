@@ -50,12 +50,13 @@ def set_jwt_cookies(response, user):
     access = refresh.access_token
     access["pwd_ver"] = password_version
 
+    cookie_samesite = settings.SIMPLE_JWT.get("AUTH_COOKIE_SAMESITE", "Lax")
     response.set_cookie(
         key=settings.SIMPLE_JWT["AUTH_COOKIE"],
         value=str(access),
         httponly=True,
         secure=settings.SIMPLE_JWT["AUTH_COOKIE_SECURE"],
-        samesite="Lax",
+        samesite=cookie_samesite,
         path=settings.SIMPLE_JWT["AUTH_COOKIE_PATH"],
     )
     response.set_cookie(
@@ -63,7 +64,7 @@ def set_jwt_cookies(response, user):
         value=str(refresh),
         httponly=True,
         secure=settings.SIMPLE_JWT["AUTH_COOKIE_SECURE"],
-        samesite="Lax",
+        samesite=cookie_samesite,
         path=settings.SIMPLE_JWT["AUTH_COOKIE_PATH"],
     )
     return response
