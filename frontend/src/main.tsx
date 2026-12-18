@@ -7,6 +7,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from "./features/auth/context/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider, useTheme } from "./features/settings/context/ThemeContext";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element #root not found");
@@ -22,18 +23,21 @@ const queryClient = new QueryClient({
   },
 });
 
+function ThemedToastContainer() {
+  const { resolvedMode } = useTheme();
+  return <ToastContainer position="bottom-right" autoClose={3000} theme={resolvedMode} />;
+}
+
 root.render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <ToastContainer
-            position="bottom-right"
-            autoClose={3000}
-            theme="light"
-          />
-          <App />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <ThemedToastContainer />
+            <App />
+          </AuthProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>,

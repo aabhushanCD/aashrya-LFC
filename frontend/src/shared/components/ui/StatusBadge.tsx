@@ -1,31 +1,31 @@
 const statusStyles: Record<string, string> = {
-  open: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  accepted: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  approved: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  verified: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  verified_pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  active: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  awaiting_payment: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  completed: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  completion_requested: "bg-violet-50 text-violet-700 ring-violet-600/20",
-  under_review: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  resolved: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  rejected: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  closed: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  cancelled: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  terminated: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  held: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  released: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  refunded: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  disputed: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  failed: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  initiated: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  requested: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  processing: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  suspended: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  open: "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400",
+  pending: "bg-amber-500/10 text-amber-700 ring-amber-600/20 dark:text-amber-400",
+  accepted: "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400",
+  approved: "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400",
+  verified: "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400",
+  verified_pending: "bg-amber-500/10 text-amber-700 ring-amber-600/20 dark:text-amber-400",
+  active: "bg-primary/10 text-primary ring-primary/20",
+  awaiting_payment: "bg-amber-500/10 text-amber-700 ring-amber-600/20 dark:text-amber-400",
+  completed: "bg-primary/10 text-primary ring-primary/20",
+  completion_requested: "bg-violet-500/10 text-violet-700 ring-violet-600/20 dark:text-violet-400",
+  under_review: "bg-primary/10 text-primary ring-primary/20",
+  resolved: "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400",
+  rejected: "bg-rose-500/10 text-rose-700 ring-rose-600/20 dark:text-rose-400",
+  closed: "bg-muted text-muted-foreground ring-border",
+  cancelled: "bg-muted text-muted-foreground ring-border",
+  terminated: "bg-rose-500/10 text-rose-700 ring-rose-600/20 dark:text-rose-400",
+  held: "bg-primary/10 text-primary ring-primary/20",
+  released: "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400",
+  refunded: "bg-rose-500/10 text-rose-700 ring-rose-600/20 dark:text-rose-400",
+  disputed: "bg-rose-500/10 text-rose-700 ring-rose-600/20 dark:text-rose-400",
+  failed: "bg-rose-500/10 text-rose-700 ring-rose-600/20 dark:text-rose-400",
+  initiated: "bg-muted text-muted-foreground ring-border",
+  requested: "bg-amber-500/10 text-amber-700 ring-amber-600/20 dark:text-amber-400",
+  processing: "bg-primary/10 text-primary ring-primary/20",
+  paid: "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:text-emerald-400",
+  suspended: "bg-rose-500/10 text-rose-700 ring-rose-600/20 dark:text-rose-400",
+  inactive: "bg-muted text-muted-foreground ring-border",
 };
 
 interface StatusBadgeProps {
@@ -38,7 +38,7 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${
-        statusStyles[key] || "bg-slate-100 text-slate-600 ring-slate-500/20"
+        statusStyles[key] || "bg-muted text-muted-foreground ring-border"
       }`}
     >
       {label || (status ? key.replace(/_/g, " ") : "Unknown")}

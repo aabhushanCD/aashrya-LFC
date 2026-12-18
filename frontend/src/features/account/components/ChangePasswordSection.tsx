@@ -63,14 +63,14 @@ function ChangePasswordSection() {
 
   return (
     <section className="card p-6">
-      <h2 className="font-semibold text-slate-900">Change password</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <h2 className="font-semibold text-foreground">Change password</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
         Changing your password signs you out of all devices.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5 max-w-lg space-y-4" noValidate>
         {errors.form && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-700">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-200">
             {errors.form}
           </div>
         )}

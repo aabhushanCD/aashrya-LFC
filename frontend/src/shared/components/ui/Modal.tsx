@@ -29,18 +29,18 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${size === "lg" ? "max-w-2xl" : "max-w-lg"} rounded-2xl bg-white p-6 shadow-2xl`}
+        className={`relative w-full ${size === "lg" ? "max-w-2xl" : "max-w-lg"} rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl`}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
-        <h2 className="pr-8 text-lg font-semibold text-slate-900">{title}</h2>
-        {description && <p className="mt-1.5 text-sm text-slate-500">{description}</p>}
+        <h2 className="pr-8 text-lg font-semibold text-foreground">{title}</h2>
+        {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
         <div className="mt-5">{children}</div>
         {footer && <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div>}
       </div>
