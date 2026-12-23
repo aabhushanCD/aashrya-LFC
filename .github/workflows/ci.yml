@@ -46,7 +46,7 @@ jobs:
       run:
         working-directory: backend/djangoserver
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -74,7 +74,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -103,7 +103,7 @@ jobs:
     name: Security
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check for tracked environment and local database files
         run: |
           tracked=$(git ls-files | grep -E '(^|/)(\.env(\..*)?|[^/]+\.env|db\.sqlite3|.*\.sqlite3)$' | grep -vE '\.env\.example$' || true)
